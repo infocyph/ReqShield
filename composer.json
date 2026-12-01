@@ -34,7 +34,7 @@
     "require-dev": {
         "infocyph/dblayer": "^6.1.3",
         "infocyph/phpforge": "dev-main@dev",
-        "infocyph/runwire": "^3.0"
+        "infocyph/runwire": "^3.0 || ^4.0"
     },
     "conflict": {
         "infocyph/dblayer": "<6.0"
