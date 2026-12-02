@@ -288,3 +288,21 @@ test('wildcard casts keep leaf-only result projections flat', function () {
             ->and($result->typed())->toBe(['rows.2.quantity' => 0]);
     }
 });
+
+test('strict nested validation removes unknown descendants from unrelated array fields', function () {
+    $builder = Validator::make([
+        'user' => 'array',
+        'meta.id' => 'integer',
+    ])->strict()->setFailFast(false);
+    $input = ['user' => ['private' => true], 'meta' => ['id' => 1]];
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $result = $validator->validate($input);
+
+        expect($result->fails())->toBeTrue()
+            ->and($result->hasError('user.private'))->toBeTrue()
+            ->and($result->validated()['user'])->toBe([])
+            ->and($result->safe()['user'])->toBe([])
+            ->and($result->typed()['user'])->toBe([]);
+    }
+});

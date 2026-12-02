@@ -272,3 +272,7 @@ Source inspection identified three concrete boundaries: physical nesting checks 
 ### B07b — style-gate correction
 
 Hosted B06d guard 143207973625 passed 406 tests / 4691 assertions; PHP 8.4 and 8.5 analysis passed. B07a guard [143208728347](https://github.com/infocyph/ReqShield/actions/runs/46807388882/job/143208728347) passed 412 tests / 4717 assertions. Both guards stopped at Pint (ordered_class_elements in RuleExpressionParser, blank_line_before_statement in NestedValidator). Reorder the final parser's private methods after protected methods, alphabetical within visibility, and separate the wildcard try block. No behavior changes. FLOW-02: final revision verification pending.
+
+### B07c — strict projection with unrelated nested schema paths
+
+The explicit-ancestor shortcut in finalizeValidatedProjection skipped parent pruning for a nested schema when an array field had no declared child, even though strict unknown-field checking can report concrete errors under it. Keep the fast direct-unset path for non-nested plans only; for a nested plan with errors, use existing bounded ancestor pruning. No-error and flat paths retain their existing shortcuts. Mutable/compiled regression asserts that a strict unknown descendant cannot survive in validated, safe or typed output of an unrelated declared array. SEC-01 / REQUEST-01 / PERF-06: current-head CI pending.

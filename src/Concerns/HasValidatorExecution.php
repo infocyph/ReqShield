@@ -24,7 +24,7 @@ trait HasValidatorExecution
             return;
         }
 
-        if (!$plan->hasExplicitAncestorFields && $this->afterCallbacks === []) {
+        if (!$plan->hasNestedRules && !$plan->hasExplicitAncestorFields && $this->afterCallbacks === []) {
             foreach (array_keys($context['errors']) as $field) {
                 unset($context['validated'][$field]);
             }
