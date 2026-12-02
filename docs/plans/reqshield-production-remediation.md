@@ -226,3 +226,7 @@ Release guard job 143172235609 failed syntax validation at CoreRulesTest.php:137
 ### B03w — final analyzer/style residuals
 
 At `01447f1`, release guard job 143172916863 passed 389 tests / 4547 assertions; only Pint separation failed in the residual style queue. Analyzer job 143172994346 reported PHPStan 3 and Psalm 5. Restore explicit invokable-object narrowing, format the remaining callable string key, document the three propagated runtime exceptions and two fixture throw sites, and remove the orphaned section divider. No analyzer suppressions or gate changes. Eight diagnostics plus one style issue form a smaller final corrective batch; hosted verification pending.
+
+### B03x — exhaustive callable identity narrowing
+
+Verified head `dfa7348`: [8.5 analysis job 143174500569](https://github.com/infocyph/ReqShield/actions/runs/46797288099/job/143174500569) reports one PHPStan argument.type diagnostic, no failing Psalm result; identical PHPStan failure on 8.4 and 8.6. Release guard passed 389 tests / 4547 assertions before analysis failed. All six QA and three benchmark jobs, native DB parity, FPM, soak and docs passed. Native callable accepts only strings, arrays, closures and invokable objects; the latter three already return. Describe the proven remaining callable-string type rather than use a redundant check or implicit formatting. Cache key bytes, signature, and behavior unchanged. FLOW-02 / TYPE-01 / COMPAT-02: hosted verification pending. Single-finding corrective batch.

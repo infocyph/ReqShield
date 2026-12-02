@@ -320,7 +320,9 @@ trait HasValidatorInternals
             return 'invokable:' . $callback::class . '#' . spl_object_id($callback);
         }
 
-        return sprintf('callable:%s', $callback);
+        // The other native callable forms have already returned.
+        /** @var callable-string $callback */
+        return 'callable:' . $callback;
     }
 
     /**
