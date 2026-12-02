@@ -96,7 +96,7 @@ Seekable uploaded streams use bounded reads and restore their cursor.
 These checks are not filesystem authorization or malware detection.
 
 Host-owned Runwire Contexts
---------------------------
+---------------------------
 
 The optional Runwire entry point checks runtime PID, request identity,
 completion and cancellation, and live scope state. It does not create

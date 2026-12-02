@@ -105,7 +105,7 @@ raw input separate when it is genuinely needed. See :doc:`handling-results`
 and :doc:`nested-validation`.
 
 Sanitizers, Paths and Resource Limits
-------------------------------------
+-------------------------------------
 
 Direct field pipelines run first. Each subsequent wildcard sanitizer
 sees the current structure, including replacements and removals made by
