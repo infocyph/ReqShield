@@ -571,11 +571,6 @@ class Sanitizer
         return self::filteredString(filter_var($value, FILTER_SANITIZE_URL));
     }
 
-    private static function filteredString(string|false $value): string
-    {
-        return $value === false ? '' : $value;
-    }
-
     /** @param array<int, mixed> $allowedTags */
     protected static function allowedTagString(array $allowedTags): string
     {
@@ -648,4 +643,9 @@ class Sanitizer
     // Slug & Identifiers
     // ============================================
 
+
+    private static function filteredString(string|false $value): string
+    {
+        return $value === false ? '' : $value;
+    }
 }

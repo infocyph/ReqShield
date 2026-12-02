@@ -214,3 +214,7 @@ Release guard job 143170816777 failed syntax validation on the accidentally trun
 ### B03u — residual source propagation and subclass contracts
 
 Documented 15 remaining source exception sites across 5 methods on analyzer job 143169742547. Reconcile numeric alias/error key types and avoid reindexing numeric aliases; add actual regression tests for public MessageBag/FieldAlias and built-in context hook override. Native int types on four existing protected cache constants intentionally require matching types on consumer subclass overrides. This is a compatibility change that must be included in release version selection and migration notes, not silently shipped; no merge or release authorized. FLOW-02 / TYPE-01 / COMPAT-02 pending hosted verification. Callable narrowing attempted with string branch before final invokable; verify both analyzers.
+
+### B03v — residual Pint ordering
+
+Release guard job 143171705070 passed 387 tests / 4540 assertions but reported two ordered_class_elements issues. Move new private helpers to their alphabetic/visibility position; no behavior change. Corrective commit, hosted verification pending.

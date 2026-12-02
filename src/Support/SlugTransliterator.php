@@ -22,11 +22,6 @@ final class SlugTransliterator
         return $value;
     }
 
-    private static function translatedOrOriginal(string|false $translated, string $original): string
-    {
-        return $translated === false || $translated === '' || $translated === '0' ? $original : $translated;
-    }
-
     private static function normalizeLibiconvLetters(string $value): string
     {
         // libiconv can emit accent markers (e.g. é => 'e). Remove only
@@ -36,5 +31,10 @@ final class SlugTransliterator
             '',
             self::translatedOrOriginal(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $match[0]), $match[0]),
         ), $value) ?? $value;
+    }
+
+    private static function translatedOrOriginal(string|false $translated, string $original): string
+    {
+        return $translated === false || $translated === '' || $translated === '0' ? $original : $translated;
     }
 }
