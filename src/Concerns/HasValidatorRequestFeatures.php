@@ -85,6 +85,7 @@ trait HasValidatorRequestFeatures
     /**
      * @param array<int|string,mixed> $data
      * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \InvalidArgumentException
      */
     protected function assertInputWithinLimits(array $data): void
     {

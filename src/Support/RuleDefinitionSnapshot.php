@@ -29,6 +29,7 @@ final class RuleDefinitionSnapshot
      * @template TKey of array-key
      * @param array<TKey,mixed> $definitions
      * @return array<TKey,mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     public static function map(array $definitions): array
     {

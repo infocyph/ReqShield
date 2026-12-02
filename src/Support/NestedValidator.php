@@ -33,6 +33,8 @@ final class NestedValidator
      * @param array<string,array{path:string,segments:list<string>,rule:mixed,is_wildcard:bool}> $parsedRules
      *
      * @return array<string,mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \InvalidArgumentException
      */
     public static function expandWildcards(
         array $data,

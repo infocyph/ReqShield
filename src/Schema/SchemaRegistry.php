@@ -19,6 +19,7 @@ final class SchemaRegistry
     /**
      * @param array<array-key,mixed> $schemas
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenSchemaRegistryException
      */
     public function __construct(array $schemas = [])
     {

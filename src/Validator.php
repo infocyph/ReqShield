@@ -170,6 +170,7 @@ class Validator
      * @param array<string,class-string<RuleContract>> $customRules
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
      */
     public function __construct(
         array $rules,
@@ -261,6 +262,7 @@ class Validator
     /**
      * @param array<int|string,mixed> $rules
      * @param array<string,class-string<RuleContract>> $customRules
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     public static function compile(
         array $rules,
@@ -330,6 +332,7 @@ class Validator
     /**
      * @param array<int|string,mixed> $rules
      * @param array<int|string,mixed> $data
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     public static function fromArray(
         array $rules,
@@ -396,6 +399,7 @@ class Validator
      * @param array<int|string,mixed> $rules
      * @param array<string,class-string<RuleContract>> $customRules
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     public static function make(
         array $rules,
@@ -550,6 +554,7 @@ class Validator
     /**
      * @param array<string,mixed> $casts
      * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
      */
     public function setCasts(array $casts): self
     {
@@ -769,6 +774,7 @@ class Validator
     /**
      * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
      */
     public function useFragment(string $name, string $prefix = ''): self
     {
@@ -810,7 +816,14 @@ class Validator
         return $this;
     }
 
-    /** @param array<int|string,mixed> $data */
+    /**
+     * @param array<int|string,mixed> $data
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     public function validate(array $data): ValidationResult
     {
         return $this->validateInternal($data, null);
@@ -818,6 +831,11 @@ class Validator
 
     /**
      * @param array<int|string,mixed> $data
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     public function validateWithRunwire(
         array $data,
@@ -921,6 +939,7 @@ class Validator
      * @return array{0:array<int|string,mixed>,1:ValidationPlan,2:array<int|string,mixed>|null}
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function prepareValidationDataAndSchema(array $data, ?\Infocyph\ReqShield\Support\RunwireExecution $execution = null): array
     {

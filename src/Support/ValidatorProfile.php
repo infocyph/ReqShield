@@ -80,6 +80,10 @@ final readonly class ValidatorProfile
         return new self(self::normalizeOptions($options));
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \InvalidArgumentException
+     */
     public function apply(Validator $validator): Validator
     {
         $this->applyExecution($validator);
@@ -395,6 +399,9 @@ final readonly class ValidatorProfile
         return $normalized;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     private function applyExecution(Validator $validator): void
     {
         if (isset($this->options['fail_fast'])) {
@@ -407,6 +414,7 @@ final readonly class ValidatorProfile
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
      */
     private function applyInput(Validator $validator): void
     {
@@ -428,6 +436,7 @@ final readonly class ValidatorProfile
 
     /**
      * @throws \InvalidArgumentException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
      */
     private function applyLimits(Validator $validator): void
     {
@@ -444,6 +453,9 @@ final readonly class ValidatorProfile
         );
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     private function applyMessages(Validator $validator): void
     {
         $aliases = $this->options['aliases'] ?? [];
@@ -462,6 +474,7 @@ final readonly class ValidatorProfile
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
      */
     private function applyOutput(Validator $validator): void
     {
@@ -473,6 +486,9 @@ final readonly class ValidatorProfile
         }
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     private function applyUnknownFields(Validator $validator): void
     {
         if (($this->options['strip_unknown'] ?? false) === true) {

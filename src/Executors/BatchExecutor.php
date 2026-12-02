@@ -36,6 +36,7 @@ final class BatchExecutor
      * @param-out array<int,Failure> $failures
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
      */
     public function executeBatch(
         array $batch,

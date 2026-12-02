@@ -201,6 +201,7 @@ final class WildcardPath
      * @param list<string> $path
      * @param list<string> $schemaSegments
      * @throws \InvalidArgumentException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
      */
     protected static function expandWildcardBranch(
         array &$expanded,

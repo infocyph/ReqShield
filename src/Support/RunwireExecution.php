@@ -32,7 +32,12 @@ final readonly class RunwireExecution
         $this->checkpoint();
     }
 
-    /** @param list<callable(mixed):mixed> $pipeline */
+    /**
+     * @param list<callable(mixed):mixed> $pipeline
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     public function applyPipeline(mixed $value, array $pipeline): mixed
     {
         foreach ($pipeline as $callback) {

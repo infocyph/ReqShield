@@ -314,12 +314,17 @@ trait HasValidatorInternals
             return 'invokable:' . $callback::class . '#' . spl_object_id($callback);
         }
 
-        return 'callable:' . $callback;
+        if (is_string($callback)) {
+            return 'callable:' . $callback;
+        }
+
+        throw new \LogicException('Unsupported callable type.');
     }
 
     /**
      * @param array<string,mixed> $map
      * @return array<string,list<callable(mixed):mixed>>
+     * @throws \InvalidArgumentException
      */
     protected function compileSanitizerMap(array $map): array
     {
@@ -357,7 +362,12 @@ trait HasValidatorInternals
         return $cached;
     }
 
-    /** @param array<int, mixed> $args */
+    /**
+     * @param array<int, mixed> $args
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     protected function invokeCallbackWithSupportedArity(
         callable $callback,
         array $args,
@@ -545,6 +555,7 @@ trait HasValidatorInternals
      *   1:array<string,mixed>,
      *   2:array<string,mixed>
      * }
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function normalizeRuleDefinitions(array $rules): array
     {

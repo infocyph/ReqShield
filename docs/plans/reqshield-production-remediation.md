@@ -158,3 +158,7 @@ Documented 83 exception findings across 37 methods, checked actual propagation s
 ### B03n — native extension, rule and validation type boundaries
 
 Declared ext-filter as required (unconditional calls), iconv/intl optional; documented installation requirements. Corrected optional profile map narrowing, image result shapes, explicit dimensions truthiness, regex empty-pattern guards, UUID range bounds, enum class verification, wildcard capture fallback and reference returns; replaced deprecated ReflectionMethod form and redundant iteration values. Target approximately 50 diagnostics across source and manifest. No detector changes; existing public signatures retained. Hosted verification pending.
+
+### B03o — next propagation wave and callable regression
+
+Verified B03n baseline on job 143159943561: Psalm 282 (down 49), PHPStan 2 (callable cache key narrowing regression). Restore explicit string guard to preserve PHPStan correctness and fail-closed behavior. Documented 82 propagated source throw-site findings across 44 declarations after checking callee sites. No gate changes; future transitive diagnostics require fresh CI. FLOW-02 / COMPAT-04 / TYPE-02 pending verification.
