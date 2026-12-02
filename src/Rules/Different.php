@@ -12,6 +12,7 @@ class Different extends BaseRule
 {
     public function __construct(protected string $otherField) {}
 
+    #[\Override]
     public function cost(): int
     {
         return 2;
@@ -22,11 +23,13 @@ class Different extends BaseRule
         return $this->otherField;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be different from $this->otherField.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

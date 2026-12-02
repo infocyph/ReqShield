@@ -9,16 +9,19 @@ namespace Infocyph\ReqShield\Rules;
  */
 class Exclude extends BaseRule
 {
+    #[\Override]
     public function cost(): int
     {
         return 1;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} will be excluded from validated data.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

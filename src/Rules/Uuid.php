@@ -19,11 +19,13 @@ class Uuid extends BaseRule
         $this->versionPattern = $this->buildVersionPattern();
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 15;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         $count = count($this->allowedVersions);
@@ -59,6 +61,7 @@ class Uuid extends BaseRule
         return "The {$field} must be a valid UUID (version {$versionList}).";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

@@ -8,6 +8,7 @@ use Infocyph\ReqShield\Support\MimeTypeResolver;
 
 class Mimes extends AbstractMimeTypeListRule
 {
+    #[\Override]
     public function cost(): int
     {
         return 25;
@@ -24,6 +25,7 @@ class Mimes extends AbstractMimeTypeListRule
         return $resolved;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be one of these types: " . implode(
@@ -32,6 +34,7 @@ class Mimes extends AbstractMimeTypeListRule
         ) . '.';
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

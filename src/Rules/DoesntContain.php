@@ -22,16 +22,19 @@ class DoesntContain extends BaseRule
         ));
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 5;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must not contain the specified values.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

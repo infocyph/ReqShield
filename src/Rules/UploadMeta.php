@@ -16,16 +16,19 @@ class UploadMeta extends BaseRule
         $this->maxFilenameLength = $candidate > 0 ? $candidate : 255;
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 12;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must contain valid upload metadata.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

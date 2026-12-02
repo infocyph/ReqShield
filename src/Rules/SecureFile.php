@@ -28,16 +28,19 @@ class SecureFile extends BaseRule
         $this->uploadMetaRule = clone $this->uploadMetaRule;
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 65;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be a secure uploaded file.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

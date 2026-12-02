@@ -23,11 +23,13 @@ class Ip extends BaseRule
         $this->buildFlags();
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 10;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         // Private IP messages (grouped)
@@ -65,6 +67,7 @@ class Ip extends BaseRule
         };
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

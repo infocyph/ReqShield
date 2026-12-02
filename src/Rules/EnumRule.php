@@ -10,6 +10,7 @@ final class EnumRule extends BaseRule
         private readonly string $enumClass,
     ) {}
 
+    #[\Override]
     public function cost(): int
     {
         return 20;
@@ -20,12 +21,14 @@ final class EnumRule extends BaseRule
         return $this->enumClass;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be a valid enum value.";
     }
 
     /** @param array<int|string,mixed> $data */
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($field, $data);

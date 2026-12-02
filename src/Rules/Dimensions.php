@@ -16,16 +16,19 @@ class Dimensions extends AbstractImageFileRule
         protected string|int|null $maxHeight = 0,
     ) {}
 
+    #[\Override]
     public function cost(): int
     {
         return 65;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must meet dimension requirements.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);
