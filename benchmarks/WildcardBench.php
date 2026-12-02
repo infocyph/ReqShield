@@ -22,6 +22,7 @@ final class WildcardBench
      * @throws \InvalidArgumentException
      * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     public function __construct()
     {
@@ -34,7 +35,14 @@ final class WildcardBench
         );
     }
 
-    /** @param array{size:int} $params */
+    /**
+     * @param array{size:int} $params
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['wildcard', 'multi-wildcard'])]
     #[Bench\ParamProviders(['provideExpansionSizes'])]
     public function benchMultipleWildcardExpansion(array $params): void

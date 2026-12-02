@@ -170,3 +170,7 @@ Targeted 35 benchmark throw-site diagnostics and 11 externally discovered PhpBen
 ### B03p — transitive public and internal source exceptions
 
 Verified analysis 143163359431: PHPStan zero again; Psalm 382, increased by newly exposed transitive exception contracts (235) despite removal of benchmark dead-code diagnostics. Addressed 97 source diagnostics across 38 declarations on this exact baseline. Existing behavior unchanged. QA style issue in ResolverBench recorded for next benchmark correction. FLOW-02 / COMPAT-04 / TYPE-02 pending verification.
+
+### B04j — benchmark propagation and resolver QA
+
+Addressed 68 exception diagnostics across 31 methods on analyzer job 143163359431, excluding ValidatorBench for its own batch. Corrected ResolverBench import order (Pint failure job 143163359415), removed unused compiler property; bound method closure retains compiler for benchmark lifetime. No runtime library behavior or quality gate changes. FLOW-02 / PERF-06 pending hosted verification.

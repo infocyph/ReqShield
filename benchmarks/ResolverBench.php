@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Infocyph\ReqShield\Benchmarks;
 
 use Closure;
-use ReflectionMethod;
 use Infocyph\ReqShield\Enums\BuiltinRule;
 use Infocyph\ReqShield\Support\SchemaCompiler;
 use PhpBench\Attributes as Bench;
+use ReflectionMethod;
 
 /**
  * PhpBench discovers this entry point from the benchmark directory.
@@ -20,21 +20,23 @@ use PhpBench\Attributes as Bench;
 #[Bench\Warmup(1)]
 final class ResolverBench
 {
-    private SchemaCompiler $compiler;
-
     /** @var Closure(string): string */
     private Closure $resolveRuleClass;
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function __construct()
     {
         SchemaCompiler::clearResolvedBuiltinRuleClassCache();
-        $this->compiler = new SchemaCompiler();
-        $this->compiler->compile([
+        $compiler = new SchemaCompiler();
+        $compiler->compile([
             'email' => 'required|email|max:255',
         ]);
 
         $method = new ReflectionMethod(SchemaCompiler::class, 'resolveRuleClass');
-        $resolve = $method->getClosure($this->compiler);
+        $resolve = $method->getClosure($compiler);
         $this->resolveRuleClass = static function (string $ruleName) use ($resolve): string {
             $class = $resolve($ruleName);
             if (!is_string($class)) {

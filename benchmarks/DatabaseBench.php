@@ -78,6 +78,8 @@ final class DatabaseBench
 
     /**
      * @throws \RuntimeException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     #[Bench\Groups(['database', 'dblayer-sqlite-constrained-bind-limit'])]
     public function benchConstrainedDatabaseBatch(): void
@@ -93,6 +95,8 @@ final class DatabaseBench
     /**
      * @param array{size:int} $params
      * @throws \RuntimeException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     #[Bench\ParamProviders(['provideBatchSizes'])]
     public function benchDatabaseBatch(array $params): void
@@ -108,6 +112,8 @@ final class DatabaseBench
     /**
      * @param array{size:int} $params
      * @throws \RuntimeException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     #[Bench\ParamProviders(['provideBatchSizes'])]
     public function benchDatabaseUniqueBatch(array $params): void
@@ -146,6 +152,7 @@ final class DatabaseBench
 
     /**
      * @throws \RuntimeException
+     * @throws \InvalidArgumentException
      */
     #[Bench\Groups(['database', 'dblayer-native-provider-direct'])]
     public function benchNativeProviderDirectConnection(): void
@@ -166,6 +173,7 @@ final class DatabaseBench
 
     /**
      * @throws \RuntimeException
+     * @throws \InvalidArgumentException
      */
     #[Bench\Groups(['database', 'dblayer-native-provider-resolver'])]
     public function benchNativeProviderResolver(): void

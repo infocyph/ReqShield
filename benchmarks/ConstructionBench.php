@@ -39,6 +39,7 @@ final class ConstructionBench
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     public function __construct()
     {
@@ -58,6 +59,7 @@ final class ConstructionBench
     /**
      * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     #[Bench\Groups(['construction', 'conditional-schema'])]
     public function benchConditionalSchema(): void
@@ -68,6 +70,7 @@ final class ConstructionBench
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     #[Bench\Groups(['construction', 'custom-rule'])]
     public function benchCustomRule(): void
@@ -77,6 +80,7 @@ final class ConstructionBench
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     #[Bench\Groups(['construction', 'fifty-fields'])]
     public function benchFiftyFields(): void
@@ -86,6 +90,7 @@ final class ConstructionBench
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     #[Bench\Groups(['construction', 'object-schema'])]
     public function benchObjectSchema(): void
@@ -95,6 +100,7 @@ final class ConstructionBench
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     #[Bench\Groups(['construction', 'one-field'])]
     public function benchOneField(): void
@@ -104,6 +110,7 @@ final class ConstructionBench
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     #[Bench\Groups(['construction', 'one-hundred-fields'])]
     public function benchOneHundredFields(): void
@@ -113,6 +120,7 @@ final class ConstructionBench
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     #[Bench\Groups(['construction', 'ten-fields'])]
     public function benchTenFields(): void
@@ -120,6 +128,13 @@ final class ConstructionBench
         Validator::make($this->tenFields);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['construction', 'validator-reuse'])]
     public function benchValidatorReuse(): void
     {

@@ -20,6 +20,7 @@ final class ImplicitBench
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     public function __construct()
     {
@@ -32,6 +33,13 @@ final class ImplicitBench
         ]);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['implicit', 'active'])]
     public function benchActiveConditionalRules(): void
     {
@@ -43,6 +51,13 @@ final class ImplicitBench
         ]);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['implicit', 'inactive'])]
     public function benchInactiveConditionalRules(): void
     {

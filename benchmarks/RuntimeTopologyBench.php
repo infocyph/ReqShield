@@ -35,6 +35,9 @@ final class RuntimeTopologyBench
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenSchemaRegistryException
+     * @throws \InvalidArgumentException
      */
     public function __construct()
     {
@@ -70,6 +73,8 @@ final class RuntimeTopologyBench
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \InvalidArgumentException
      */
     #[Bench\Groups(['runtime-topology', 'profile-apply'])]
     public function benchProfileApply(): void
@@ -81,6 +86,8 @@ final class RuntimeTopologyBench
      * @throws \InvalidArgumentException
      * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     #[Bench\Groups(['runtime-topology', 'raw-setters'])]
     public function benchRawSetterConfiguration(): void

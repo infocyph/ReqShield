@@ -20,6 +20,7 @@ final class CastingBench
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     public function __construct()
     {
@@ -30,7 +31,11 @@ final class CastingBench
         ]);
     }
 
-    /** @throws \RuntimeException */
+    /**
+     * @throws \RuntimeException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['casting', 'compiled-pipeline'])]
     public function benchCompiledCasts(): void
     {
