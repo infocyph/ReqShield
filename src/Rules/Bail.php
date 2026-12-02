@@ -9,16 +9,19 @@ namespace Infocyph\ReqShield\Rules;
  */
 class Bail extends BaseRule
 {
+    #[\Override]
     public function cost(): int
     {
         return 1;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} stops validation on first failure.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

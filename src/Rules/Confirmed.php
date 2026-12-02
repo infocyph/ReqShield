@@ -10,16 +10,19 @@ namespace Infocyph\ReqShield\Rules;
  */
 class Confirmed extends BaseRule
 {
+    #[\Override]
     public function cost(): int
     {
         return 2;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} confirmation does not match.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

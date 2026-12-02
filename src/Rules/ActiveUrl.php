@@ -26,16 +26,19 @@ class ActiveUrl extends BaseRule
         self::$dnsCache = [];
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 150;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be an active URL.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

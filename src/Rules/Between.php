@@ -15,16 +15,19 @@ class Between extends BaseRule
         protected int|float $max,
     ) {}
 
+    #[\Override]
     public function cost(): int
     {
         return 3;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be between {$this->min} and {$this->max}.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);
