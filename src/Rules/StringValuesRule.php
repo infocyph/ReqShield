@@ -14,6 +14,7 @@ abstract class StringValuesRule extends BaseRule
         $this->values = array_values($values);
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 5;

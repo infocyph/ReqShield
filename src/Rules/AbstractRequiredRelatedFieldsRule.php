@@ -9,6 +9,7 @@ abstract class AbstractRequiredRelatedFieldsRule extends FieldListRule
     /** @param array<array-key, mixed> $data */
     abstract protected function isRequiredFromRelatedFields(array $data): bool;
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

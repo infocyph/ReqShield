@@ -10,6 +10,7 @@ namespace Infocyph\ReqShield\Rules;
  */
 class RequiredIf extends AbstractComparisonConditionRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} field is required when {$this->otherField} is "
@@ -17,6 +18,7 @@ class RequiredIf extends AbstractComparisonConditionRule
     }
 
     /** @param array<array-key, mixed> $data */
+    #[\Override]
     protected function passesWhenConditionApplies(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($field, $data);

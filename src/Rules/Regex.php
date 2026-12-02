@@ -10,11 +10,13 @@ namespace Infocyph\ReqShield\Rules;
  */
 class Regex extends AbstractRegexPatternRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} format is invalid.";
     }
 
+    #[\Override]
     protected function isPatternResultValid(int|false $result): bool
     {
         return $result === 1;

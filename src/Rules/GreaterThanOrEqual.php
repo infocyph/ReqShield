@@ -9,11 +9,13 @@ namespace Infocyph\ReqShield\Rules;
  */
 class GreaterThanOrEqual extends NumericFieldComparisonRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be greater than or equal to {$this->otherField}.";
     }
 
+    #[\Override]
     protected function compareValues(mixed $value, mixed $other): bool
     {
         return $value >= $other;

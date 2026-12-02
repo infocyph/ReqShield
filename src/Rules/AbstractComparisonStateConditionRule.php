@@ -10,6 +10,7 @@ abstract class AbstractComparisonStateConditionRule extends AbstractComparisonCo
     abstract protected function validStates(): array;
 
     /** @param array<array-key, mixed> $data */
+    #[\Override]
     protected function passesWhenConditionApplies(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($field, $data);

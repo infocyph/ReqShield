@@ -13,11 +13,13 @@ abstract class DateComparisonRule extends BaseRule
         \DateTimeImmutable $referenceDate,
     ): bool;
 
+    #[\Override]
     public function cost(): int
     {
         return 25;
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

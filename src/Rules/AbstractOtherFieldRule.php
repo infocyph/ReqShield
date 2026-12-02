@@ -8,6 +8,7 @@ abstract class AbstractOtherFieldRule extends BaseRule
 {
     public function __construct(protected string $otherField) {}
 
+    #[\Override]
     public function cost(): int
     {
         return $this->ruleCost();

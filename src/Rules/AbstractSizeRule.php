@@ -10,11 +10,13 @@ abstract class AbstractSizeRule extends BaseRule
 
     abstract protected function passesForSize(int|float|string $size): bool;
 
+    #[\Override]
     public function cost(): int
     {
         return 2;
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

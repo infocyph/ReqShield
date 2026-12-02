@@ -8,6 +8,7 @@ abstract class AbstractPresentWithRule extends FieldListRule
 {
     abstract protected function requiresAllFields(): bool;
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

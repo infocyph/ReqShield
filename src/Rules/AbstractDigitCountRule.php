@@ -10,11 +10,13 @@ abstract class AbstractDigitCountRule extends BaseRule
 
     abstract protected function passesForDigitCount(int $count): bool;
 
+    #[\Override]
     public function cost(): int
     {
         return 5;
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

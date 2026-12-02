@@ -8,6 +8,7 @@ abstract class AbstractTrimmedStringRule extends BaseRule
 {
     abstract protected function passesNormalized(string $value): bool;
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

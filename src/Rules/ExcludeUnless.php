@@ -9,6 +9,7 @@ namespace Infocyph\ReqShield\Rules;
  */
 class ExcludeUnless extends AbstractComparisonConditionRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} will be excluded unless {$this->otherField} is "
@@ -16,6 +17,7 @@ class ExcludeUnless extends AbstractComparisonConditionRule
     }
 
     /** @param array<array-key, mixed> $data */
+    #[\Override]
     protected function passesWhenConditionApplies(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

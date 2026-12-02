@@ -23,11 +23,13 @@ abstract class AbstractRegexPatternRule extends BaseRule
 
     abstract protected function isPatternResultValid(int|false $result): bool;
 
+    #[\Override]
     public function cost(): int
     {
         return 20;
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);
