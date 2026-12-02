@@ -306,3 +306,31 @@ test('strict nested validation removes unknown descendants from unrelated array 
             ->and($result->typed()['user'])->toBe([]);
     }
 });
+
+test('import-style parent array casts are consistent across reused validators', function () {
+    $builder = Validator::make([
+        'items' => 'required|array',
+        'items.*.sku' => 'required|string',
+        'items.*.quantity' => 'required|integer|min:1|max:20',
+    ])->setCasts(['items.*.quantity' => 'integer'])->stripUnknown();
+    $input = ['items' => [
+        ['sku' => 'A', 'quantity' => '2', 'internal_price' => 0],
+        ['sku' => 'B', 'quantity' => '3'],
+    ], 'is_admin' => true];
+    $expected = [
+        ['sku' => 'A', 'quantity' => 2],
+        ['sku' => 'B', 'quantity' => 3],
+    ];
+    $invalid = $input;
+    $invalid['items'][1]['quantity'] = 0;
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $result = $validator->validate($input);
+        expect($result->passes())->toBeTrue()
+            ->and($result->typed()['items'])->toBe($expected)
+            ->and($result->typed()['items.0.quantity'])->toBe(2)
+            ->and($result->typed())->not->toHaveKey('is_admin')
+            ->and($validator->validate($invalid)->fails())->toBeTrue()
+            ->and($validator->validate($input)->typed()['items'])->toBe($expected);
+    }
+});

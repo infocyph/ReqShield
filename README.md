@@ -289,10 +289,13 @@ $result = $validator->validate($data);
 Nested paths are detected automatically and optimized targeted traversal is the default.
 Use `setNestedFlattenMode('all')` only when full flattening is required.
 
-Associative wildcard keys are supported, but keys containing `.`, `,` or `|`
-throw `InvalidArgumentException` before rule evaluation because those delimiters
+Associative wildcard keys are supported, but empty keys and keys containing `.`, `,`, `|` or `*`
+throw `InvalidArgumentException` before rule evaluation because they
 cannot safely represent a captured dependency path. This applies to mutable
-and compiled validators. See [nested validation](docs/nested-validation.rst).
+and compiled validators. Nested leaf results retain dotted keys; explicitly validated
+array parents contain the same cast descendants in `typed()`. `validated()` and
+`safe()` remain uncast. See [nested validation](docs/nested-validation.rst) and
+[handling results](docs/handling-results.rst).
 
 ### Custom Field Names
 

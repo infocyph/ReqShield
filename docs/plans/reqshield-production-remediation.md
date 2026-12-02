@@ -30,15 +30,15 @@ One logical batch = one commit; target 50–100 related analyzer diagnostics (no
 | Batch | Scope and required deliverables | Status |
 | --- | --- | --- |
 | B00 | Baseline inventory, feedback and representative CI logs, preliminary source mapping, open PR | Initial audit recorded; PR #23 opened |
-| B01 | Reproduce consumer REQ-001–003 on exact installed package; compare fixture/contract and identify confirmed defects; inspect all remaining source/tests/docs/probes; track file coverage | Pending |
+| B01 | Reproduce consumer REQ-001–003 on exact installed package; compare fixture/contract and identify confirmed defects; inspect all remaining source/tests/docs/probes; track file coverage | Source/fixture classification recorded; exact historical package inventory and full file-by-file signoff open |
 | B02 | QA/tooling: exact Rector correction, PHPForge standard gates, PHP 8.4/8.5/8.6 matrix coverage, missing concurrency cancellation, action versions and release guard; verify dev dependency floors and latest compatible published DBLayer/Runwire, runtime optionality | Verified on f3b86b4 |
 | B03 | Static analysis source queue, real type/boundary/throws/override corrections in logical batches; distinguish extension/public contracts from internal final/unused candidates; audit ext requirements; PHPStan/Psalm counts per PHP | Zero verified on f3b86b4 (all three PHP versions) |
 | B04 | Static analysis test/fixture/benchmark/probe queue, legitimate namespaces/overrides and checked resource creation, no reduced scan scope | Verified on f3b86b4 |
 | B05 | REQ-001 wildcard/cast/projection contract: direct/compiled parity, overlapping parent/leaf, unknown stripping, sparse/associative keys, invalid cast errors, exact output shape and ordering | Verified on f3b86b4 (B05a/b/c) |
-| B06 | REQ-002/003 sanitizers, size, registry, Unicode/parser: verify ordering and zero/false/null, arrays/uploads, native PHP regex semantics and limits, rule metadata, direct/compiled parity | B06a/b/c verified on f3b86b4; B06d parser submitted; limits pending |
-| B07 | REQ-004 security and DB/Runwire integration: hostile input, bounded expansion/flattening, isolation, native candidate comparisons in SQLite/MySQL/PostgreSQL, cancellation, lifecycle and optional integration | Pending |
-| B08 | Full PHPForge 13-family structural and hot-path review: remove only genuinely redundant internal types/files/call hops with caller evidence; preserve public contracts; measure allocation, regex/flatten/plan caches, repeated rule passes and DB batching | Pending |
-| B09 | Docs, README, upgrade/compatibility notes, examples, API/JSON Schema/OpenAPI exports and distribution; consumer feedback evidence/fixture handoff | Pending |
+| B06 | REQ-002/003 sanitizers, size, registry, Unicode/parser: verify ordering and zero/false/null, arrays/uploads, native PHP regex semantics and limits, rule metadata, direct/compiled parity | B06a–d verified functionally; limit regression B07a verified by guard a124d71 |
+| B07 | REQ-004 security and DB/Runwire integration: hostile input, bounded expansion/flattening, isolation, native candidate comparisons in SQLite/MySQL/PostgreSQL, cancellation, lifecycle and optional integration | B07a–c implemented; guard/QA/parity passed on a124d71; latest soak pending |
+| B08 | Full PHPForge 13-family structural and hot-path review: remove only genuinely redundant internal types/files/call hops with caller evidence; preserve public contracts; measure allocation, regex/flatten/plan caches, repeated rule passes and DB batching | B08a/b implemented; targeted review; full inventory signoff/performance pending |
+| B09 | Docs, README, upgrade/compatibility notes, examples, API/JSON Schema/OpenAPI exports and distribution; consumer feedback evidence/fixture handoff | B09a/b submitted; final verification pending |
 | B10 | Hosted full QA/analyzer/benchmarks/docs/DB parity/persistent soak/host RPM/release acceptance; published-package consumer qualification (PHP 8.5 and supported upstream versions); choose version from proven compatibility impact; final tracker audit | Pending |
 
 ## Engineering rule applicability and verification
@@ -288,3 +288,18 @@ ValidationPlan previously copied an accumulating dependency list on each compile
 ### B09a — align regex schema exports with the native parser
 
 B08b candidate a124d71 passed release guard 46807931876, all Security & Standards jobs 46807932484, native DB parity 46807931890 and docs 46807931907; FPM and soak were still running at review. The previous schema exporter stripped symmetric delimiters with a separate regular expression but returned paired-delimiter patterns verbatim. Reuse the now-correct internal delimiter scanner for extraction and preserve the existing protected normalizer and fallback. The scanner distinguishes missing closing delimiters from a closing delimiter at end of string. Direct JSON Schema/OpenAPI export tests assert exact pattern bodies for nested paired, pipe and escaped delimiters. Document the existing loss of PHP modifiers and dialect differences rather than claim cross-engine equivalence. STRUCT-01 / COMPAT-02 / TYPE-01: hosted verification pending.
+
+### B09b — consumer handoff and migration contract
+
+Historical consumer fixture source c5c5efa and run 45661843498 classified by exact observed assertions:
+
+| Job | Classification | Follow-up |
+| --- | --- | --- |
+| 139376650621 | DataImport explicitly declares items parent; stale uncast parent confirmed by B05 | New import-style direct/compiled regression (same nested typed values, rejected quantity, request reuse and unknown stripping). Retest published candidate with Foundation/DTO integration. |
+| 139376720146 / 139376719809 | Leaf-only contacts/rows rules expect a nested parent despite existing flat public result contract | Fix consumer expected arrays to dotted keys, or explicitly declare and validate parent when nested parent output is intended; retain independent values and unknown-field assertions. Do not manually coerce typed results. |
+| 139376717610 | Leaf-only sanitizer expected nested output | New direct/wildcard exact dotted-result and input-immutability regression using the historical payload; separately correct consumer fixture shape. |
+| 139376719844 | Actual numeric identity bug (size:2 with size metadata 2048) | B06a verified; preserve historical size-only upload metadata interpretation. Arrays with a numeric size key cannot be disambiguated by the existing size-only API; document explicit count callback for ordinary records. |
+| 139376721267 | Correct InputLimitException not caught by ValidationException fixture | Consumer must catch InputLimitException and retain bound assertion. B07a adds changed-limit/cache and exact-budget regressions. |
+| 139376722328 / 139376886688 / 139376887427 | Letters-only Bengali pattern excludes combining marks | Correct positive fixture or explicitly request letters plus marks; B06d preserves PCRE semantics and adds separate real delimiter regressions. |
+
+Exact historical installed package version is not established from the logs inspected; the run's artifacts are listed but the package inventory was not recovered. No claim of historical-package replay. Foundation and testbed changes remain outside this PR; no external repo mutation. B09 updates README/security/migration/size docs. Typed protected cache constants are a real subclass BC break; disclose before selecting release version (major under strict SemVer unless compatibility is restored or a different policy is explicitly accepted). No version bump/tag/merge performed.

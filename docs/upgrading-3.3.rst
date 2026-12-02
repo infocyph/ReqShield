@@ -77,3 +77,36 @@ Validate strict-field behavior, safe results, SQL type parity, custom
 mutable-rule cloning, and host cancellation paths in your application.
 Use :doc:`benchmark` for the production-host
 throughput, engine matrix, soak and final-commit acceptance requirements.
+
+Changes after 3.3.1
+-------------------
+
+The production-remediation candidate retains PHP 8.4+ and validates against
+DBLayer 6.2 and Runwire 4.0.1. Both remain optional runtime dependencies.
+See :doc:`installation` and :doc:`runwire-integration` for the current
+reference dependency chain; the older installation commands above describe
+the historical 3.3 release.
+
+* Leaf-only validation returns dotted keys as before. Explicitly validated
+  array ancestors now reflect descendant casts in typed output; raw validated
+  and safe output remains uncast. Unknown descendants are removed from every
+  independently validated parent under strip/strict policies.
+* Direct sanitizer pipelines precede wildcard pipelines. Later pipelines see
+  earlier parent replacements, not the original child snapshot.
+* Dotted paths count toward logical input depth. Wildcard expansion limits count
+  generated targets per pattern, including overlapping patterns; explicit fields
+  do not consume that budget. Empty or asterisk-containing member keys are
+  rejected. Oversized inputs throw ``InputLimitException``.
+* The exact-size rule compares numeric magnitude instead of int/float identity.
+  Size-only upload metadata retains the historical kilobyte interpretation.
+* PHP regex delimiters and nested paired delimiters are parsed according to
+  native PHP behavior. Schema exports are descriptive, not equivalent PCRE
+  enforcement.
+* Applications subclassing Validator and SchemaCompiler must declare the
+  matching native ``int`` type if overriding the protected cache constants
+  MAX_COMPILED_SCHEMA_CACHE, MAX_PROCESS_PLAN_CACHE, MAX_WILDCARD_SCHEMA_CACHE
+  or MAX_RESOLVED_RULE_CACHE. This is a subclass compatibility change and
+  must be considered in release version selection.
+
+See :doc:`handling-results`, :doc:`nested-validation`, :doc:`sanitization`
+and :doc:`advanced-features`.

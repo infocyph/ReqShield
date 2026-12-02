@@ -308,3 +308,28 @@ test('shared nested lookup preserves missing null false and zero distinctions', 
         ->and(NestedValidator::flattenForPaths($data, ['parent.null', 'parent.zero', 'parent.missing']))
         ->toBe(['parent.null' => null, 'parent.zero' => 0]);
 });
+
+test('direct then wildcard sanitizers preserve leaf-only dotted projection on reuse', function () {
+    $builder = Validator::make(['groups.*.members.*.code' => 'required|string'])
+        ->setSanitizers([
+            'groups.0.members.0.code' => [static fn(string $value): string => $value . '-direct'],
+            'groups.*.members.*.code' => ['trim', 'lowercase'],
+        ]);
+    $data = ['groups' => [
+        ['members' => [['code' => ' A'], ['code' => ' B ']]],
+        ['members' => [['code' => ' C ']]],
+    ]];
+    $expected = [
+        'groups.0.members.0.code' => 'a-direct',
+        'groups.0.members.1.code' => 'b',
+        'groups.1.members.0.code' => 'c',
+    ];
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $result = $validator->validate($data);
+        expect($result->passes())->toBeTrue()
+            ->and($result->safe())->toBe($expected)
+            ->and($validator->validate($data)->safe())->toBe($expected);
+    }
+    expect($data['groups'][0]['members'][0]['code'])->toBe(' A');
+});

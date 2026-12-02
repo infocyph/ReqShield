@@ -78,9 +78,11 @@ remain accessible through ``validated()``, ``safe()`` or typed output
 merely because a parent array passed. Strict unknown-field handling
 also covers integer root keys.
 Unknown-field policies inspect both original and sanitized structures,
-including fields introduced by JSON decoding. Wildcard member keys cannot
-contain dots, commas or pipes, which would make dependency paths ambiguous
-or change the textual rule grammar.
+including fields introduced by JSON decoding. Wildcard member keys must be
+non-empty and cannot contain dots, commas, pipes or asterisks, which would make
+dependency paths ambiguous or change the textual rule grammar. Logical dotted
+paths obey the same depth limit as nested arrays, and wildcard plan caches
+are isolated by the configured expansion budget.
 
 MIME content detection rejects empty, NUL-containing and stream-wrapper upload
 paths before filesystem access. This prevents upload metadata from opening an

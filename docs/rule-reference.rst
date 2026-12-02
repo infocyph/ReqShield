@@ -317,11 +317,15 @@ The field under validation must have a size matching the given value.
 Exact size compares numeric magnitude rather than PHP representation: integer
 and float measurements of the same size are equivalent. Numeric strings are
 measured numerically, other strings by multibyte character length, arrays by
-count, and upload size metadata by kilobytes.
+count, and upload size metadata by kilobytes. For compatibility a numeric
+``size`` array entry (including a size-only map) is treated as upload metadata;
+ordinary records with that key should use an explicit count rule or callback
+when collection cardinality is intended. Size alone does not establish that
+an upload is authentic or safe.
 
 .. code-block:: php
 
-    'pin' => 'size:4',           // Exactly 4 digits
+    'pin' => 'digits:4',         // Exactly 4 digits
     'name' => 'string|size:10',  // Exactly 10 characters
 
 digits
