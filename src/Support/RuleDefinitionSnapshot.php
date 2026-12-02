@@ -126,6 +126,9 @@ final class RuleDefinitionSnapshot
             || ($value::class === \DateTimeImmutable::class && new \ReflectionObject($value)->getProperties() === []);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     private static function value(mixed $definition, string $field): mixed
     {
         if ($definition instanceof Rule) {

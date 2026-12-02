@@ -14,6 +14,8 @@ final class WildcardPath
      * @param list<string> $segments
      * @param list<string> $path
      * @param list<string> $schemaSegments
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \InvalidArgumentException
      */
     public static function expandWildcardSegments(
         array &$expanded,

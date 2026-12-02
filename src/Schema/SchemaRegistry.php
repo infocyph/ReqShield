@@ -49,6 +49,7 @@ final class SchemaRegistry
     /**
      * @param array<int|string,mixed> $schema
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenSchemaRegistryException
      */
     public function define(string $name, array $schema): self
     {
@@ -67,7 +68,11 @@ final class SchemaRegistry
         return $this;
     }
 
-    /** @param array<int|string,mixed> $schema */
+    /**
+     * @param array<int|string,mixed> $schema
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenSchemaRegistryException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function extend(string $name, array $schema): self
     {
         $this->assertMutable('extend');
@@ -108,6 +113,9 @@ final class SchemaRegistry
         return $this->snapshotSchema($this->schemas[$name]);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function has(string $name): bool
     {
         return array_key_exists($this->name($name), $this->schemas);
@@ -120,6 +128,7 @@ final class SchemaRegistry
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenSchemaRegistryException
      */
     public function remove(string $name): self
     {
@@ -141,6 +150,7 @@ final class SchemaRegistry
     /**
      * @param array<int|string,mixed> $schema
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenSchemaRegistryException
      */
     public function replace(string $name, array $schema): self
     {
@@ -159,7 +169,10 @@ final class SchemaRegistry
         return $this;
     }
 
-    /** @return array<string,mixed>|null */
+    /**
+     * @return array<string,mixed>|null
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function schema(string $name): ?array
     {
         $name = $this->name($name);

@@ -29,6 +29,13 @@ final class DatabaseBench
 
     private Validator $uniqueValidator;
 
+    /**
+     * @throws \Infocyph\DBLayer\Exceptions\ConnectionException
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
+     * @throws \Infocyph\DBLayer\Exceptions\SecurityException
+     * @throws \InvalidArgumentException
+     * @throws \Throwable
+     */
     public function __construct()
     {
         DB::resetRuntimeState();
@@ -64,6 +71,9 @@ final class DatabaseBench
         ], DBLayerDatabaseProvider::fromConnection($constrained));
     }
 
+    /**
+     * @throws \RuntimeException
+     */
     #[Bench\Groups(['database', 'dblayer-sqlite-constrained-bind-limit'])]
     public function benchConstrainedDatabaseBatch(): void
     {
@@ -75,7 +85,10 @@ final class DatabaseBench
         }
     }
 
-    /** @param array{size:int} $params */
+    /**
+     * @param array{size:int} $params
+     * @throws \RuntimeException
+     */
     #[Bench\ParamProviders(['provideBatchSizes'])]
     public function benchDatabaseBatch(array $params): void
     {
@@ -87,7 +100,10 @@ final class DatabaseBench
         }
     }
 
-    /** @param array{size:int} $params */
+    /**
+     * @param array{size:int} $params
+     * @throws \RuntimeException
+     */
     #[Bench\ParamProviders(['provideBatchSizes'])]
     public function benchDatabaseUniqueBatch(array $params): void
     {
@@ -99,6 +115,16 @@ final class DatabaseBench
         }
     }
 
+    /**
+     * @throws \Infocyph\CacheLayer\Exceptions\CacheInvalidArgumentException
+     * @throws \Infocyph\DBLayer\Exceptions\ConnectionException
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
+     * @throws \Infocyph\DBLayer\Exceptions\SecurityException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \RuntimeException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['database', 'dblayer-direct-baseline'])]
     public function benchDirectDBLayerExistsBaseline(): void
     {
@@ -113,6 +139,9 @@ final class DatabaseBench
         }
     }
 
+    /**
+     * @throws \RuntimeException
+     */
     #[Bench\Groups(['database', 'dblayer-native-provider-direct'])]
     public function benchNativeProviderDirectConnection(): void
     {
@@ -130,6 +159,9 @@ final class DatabaseBench
         }
     }
 
+    /**
+     * @throws \RuntimeException
+     */
     #[Bench\Groups(['database', 'dblayer-native-provider-resolver'])]
     public function benchNativeProviderResolver(): void
     {

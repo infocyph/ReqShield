@@ -222,6 +222,9 @@ final readonly class ValidationResult
         ];
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\DtoMappingException
+     */
     public function toDTO(): object
     {
         $payload = $this->typed();

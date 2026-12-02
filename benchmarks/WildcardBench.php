@@ -13,6 +13,9 @@ final class WildcardBench
 {
     private Validator $validator;
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     public function __construct()
     {
         $this->validator = Validator::make([

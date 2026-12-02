@@ -27,6 +27,9 @@ final class RuntimeTopologyBench
     /** @var array<string,string> */
     private array $validData;
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function __construct()
     {
         $this->rules = [
@@ -65,6 +68,9 @@ final class RuntimeTopologyBench
         $this->profile->apply(Validator::make($this->rules));
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     #[Bench\Groups(['runtime-topology', 'raw-setters'])]
     public function benchRawSetterConfiguration(): void
     {
@@ -75,6 +81,9 @@ final class RuntimeTopologyBench
             ->limits(maxFields: 100);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     #[Bench\Groups(['runtime-topology', 'registry-lookup'])]
     public function benchRegistryLookup(): void
     {

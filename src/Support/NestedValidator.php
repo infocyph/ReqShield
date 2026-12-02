@@ -6,7 +6,10 @@ namespace Infocyph\ReqShield\Support;
 
 final class NestedValidator
 {
-    /** @param array<int|string,mixed> $data */
+    /**
+     * @param array<int|string,mixed> $data
+     * @throws \InvalidArgumentException
+     */
     public static function assertNoConflictingPaths(array $data): void
     {
         $stack = [[$data, '']];

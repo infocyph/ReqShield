@@ -18,6 +18,11 @@ final readonly class RunwireExecution
 {
     private ?TaskLocal $scopeProbe;
 
+    /**
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     public function __construct(
         public RuntimeContext $runtime,
         public ?RequestContext $request = null,
@@ -74,6 +79,9 @@ final readonly class RunwireExecution
      * @template T
      * @param callable():T $callback
      * @return T
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     public function invoke(callable $callback): mixed
     {

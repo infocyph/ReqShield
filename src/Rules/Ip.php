@@ -17,6 +17,9 @@ class Ip extends BaseRule
 
     protected bool $publicOnly = false;
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     public function __construct(string ...$options)
     {
         $this->parseOptions($options);

@@ -150,3 +150,7 @@ Release guard on `d414dda` (job 143150206039) passed 387 tests / 4344 assertions
 ### B03l — propagated source exception contracts
 
 Verified baseline `febc2ba`: PHPStan zero; Psalm 367; all six QA matrix and three benchmark jobs green, documentation, database parity, PHP-FPM regression and Runwire soak passed. Documented 70 propagated throw-site diagnostics across 45 methods using actual call sites and declared callee exceptions. No behavioral or gate changes. FLOW-02 / COMPAT-04 / TYPE-02 pending final-head verification.
+
+### B03m — remaining source and benchmark propagation
+
+Documented 83 exception findings across 37 methods, checked actual propagation sites against analysis job 143153968701. Existing exception behavior and performance subjects preserved. Remaining test-level exceptions and later transitive findings require fresh CI. COMPAT-04 / FLOW-02 / TYPE-02 pending verification.

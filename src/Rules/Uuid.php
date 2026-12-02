@@ -14,6 +14,9 @@ class Uuid extends BaseRule
 
     protected string $versionPattern;
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     public function __construct(string|int|null $version = null)
     {
         $this->parseVersionSpec($version);

@@ -69,7 +69,10 @@ final readonly class ValidatorProfile
         private array $options,
     ) {}
 
-    /** @param array<string,mixed> $options */
+    /**
+     * @param array<string,mixed> $options
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
+     */
     public static function fromArray(array $options = []): self
     {
         self::assertKnownOptions($options);
@@ -259,6 +262,7 @@ final readonly class ValidatorProfile
     /**
      * @param array<string,mixed> $options
      * @return ProfileOptions
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
      */
     private static function normalizeOptions(array $options): array
     {
@@ -401,6 +405,9 @@ final readonly class ValidatorProfile
         }
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     private function applyInput(Validator $validator): void
     {
         if (($this->options['casts'] ?? []) !== []) {
@@ -417,6 +424,9 @@ final readonly class ValidatorProfile
         }
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     private function applyLimits(Validator $validator): void
     {
         $limits = $this->options['limits'] ?? [];
@@ -445,6 +455,9 @@ final readonly class ValidatorProfile
         }
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     private function applyOutput(Validator $validator): void
     {
         if (isset($this->options['throw_on_failure'])) {

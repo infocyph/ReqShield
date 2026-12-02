@@ -59,7 +59,10 @@ class Sanitizer
     // Batch Operations
     // ============================================
 
-    /** @param array<int, mixed> $sanitizers */
+    /**
+     * @param array<int, mixed> $sanitizers
+     * @throws \InvalidArgumentException
+     */
     public static function apply(mixed $value, array $sanitizers): mixed
     {
         $resolved = self::resolvePipelineCallables(array_values($sanitizers));
@@ -177,6 +180,7 @@ class Sanitizer
     /**
      * @param array<int,mixed> $sanitizers
      * @return list<callable(mixed):mixed>
+     * @throws \InvalidArgumentException
      */
     public static function compile(array $sanitizers): array
     {
