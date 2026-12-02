@@ -59,12 +59,17 @@ final class WildcardPath
         );
     }
 
+    public static function normalizeIndexedField(string $field): string
+    {
+        return preg_replace('/\.\d+(?=\.|$)/', '.*', $field) ?? $field;
+    }
+
     /**
      * Canonicalize only root dotted paths, retaining literal nested member keys
      * for wildcard capture validation. The caller checks input collisions first.
      *
      * @param array<int|string,mixed> $data
-     * @param callable(array<int|string,mixed>):void|null $assertBounds
+     * @param (callable(array<int|string,mixed>):void)|null $assertBounds
      * @return array<int|string,mixed>
      */
     public static function normalizeInput(array $data, ?callable $assertBounds = null): array
@@ -93,11 +98,6 @@ final class WildcardPath
         }
 
         return $data;
-    }
-
-    public static function normalizeIndexedField(string $field): string
-    {
-        return preg_replace('/\.\d+(?=\.|$)/', '.*', $field) ?? $field;
     }
 
     /** @return non-empty-string */
