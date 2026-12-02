@@ -219,6 +219,7 @@ trait HasValidatorInternals
      * @param RuleMap $activeRules
      * @param array<int|string, mixed> $data
      * @return RuleMap
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function applyWhenRuntimeRules(
         array $activeRules,
@@ -259,7 +260,10 @@ trait HasValidatorInternals
         return $activeRules;
     }
 
-    /** @return array<int|string, mixed> */
+    /**
+     * @return array<int|string, mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     protected function assertRuleDefinitionIsArray(
         string $field,
         mixed $definition,
@@ -274,6 +278,9 @@ trait HasValidatorInternals
         );
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     protected function assertRuleFieldIsString(mixed $field): string
     {
         if (is_string($field)) {
@@ -286,6 +293,9 @@ trait HasValidatorInternals
         );
     }
 
+    /**
+     * @throws \LogicException
+     */
     protected function callableArityCacheKey(callable $callback): string
     {
         if ($callback instanceof \Closure) {
@@ -562,7 +572,10 @@ trait HasValidatorInternals
         return [$normalized, $schemaSanitizers, $schemaCasts];
     }
 
-    /** @return string|array<int, mixed> */
+    /**
+     * @return string|array<int, mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     protected function normalizeRuleList(string $field, mixed $rules): string|array
     {
         if (is_string($rules)) {
@@ -617,6 +630,7 @@ trait HasValidatorInternals
     /**
      * @param array<int|string, mixed> $rules
      * @return RuleMap
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function normalizeRuntimeRules(array $rules): array
     {
@@ -779,6 +793,7 @@ trait HasValidatorInternals
      * @param array<int|string,mixed>|null $activeRules
      *
      * @return array{0:array<int|string,mixed>,1:ValidationPlan}
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
      */
     protected function prepareNestedData(
         array $data,

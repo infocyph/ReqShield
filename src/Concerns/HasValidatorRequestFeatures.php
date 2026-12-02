@@ -36,7 +36,10 @@ trait HasValidatorRequestFeatures
         return [];
     }
 
-    /** @return array<int|string,mixed> */
+    /**
+     * @return array<int|string,mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\UnsupportedRequestObjectException
+     */
     protected static function serverRequestData(object $request): array
     {
         $payload = [];
@@ -69,6 +72,9 @@ trait HasValidatorRequestFeatures
         return $payload;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     */
     protected function assertInputDepthAllowed(int $depth): void
     {
         if ($depth > $this->maxDepth) {
@@ -76,7 +82,10 @@ trait HasValidatorRequestFeatures
         }
     }
 
-    /** @param array<int|string,mixed> $data */
+    /**
+     * @param array<int|string,mixed> $data
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     */
     protected function assertInputWithinLimits(array $data): void
     {
         $fields = 0;

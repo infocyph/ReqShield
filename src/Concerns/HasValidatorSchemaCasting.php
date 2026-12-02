@@ -284,6 +284,9 @@ trait HasValidatorSchemaCasting
         );
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function applyNamedSanitizerCast(string $cast, mixed $value): mixed
     {
         if (!method_exists(Sanitizer::class, $cast)) {
@@ -340,6 +343,9 @@ trait HasValidatorSchemaCasting
         }
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function castDateTime(mixed $value): \DateTimeImmutable
     {
         $date = $this->castToDateTimeImmutable($value);
@@ -350,6 +356,9 @@ trait HasValidatorSchemaCasting
         return $date;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function castJson(mixed $value): mixed
     {
         if (!is_string($value)) {
@@ -382,6 +391,7 @@ trait HasValidatorSchemaCasting
     /**
      * @template T of \UnitEnum
      * @param class-string<T> $enumClass
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
      */
     protected function castToEnum(mixed $value, string $enumClass): mixed
     {
@@ -409,6 +419,9 @@ trait HasValidatorSchemaCasting
         throw new CastException("Value cannot be cast to enum '{$enumClass}'.");
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function castToFloat(mixed $value): float
     {
         if (is_float($value)) {
@@ -426,6 +439,9 @@ trait HasValidatorSchemaCasting
         throw new CastException('Value cannot be cast to float.');
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function castToInt(mixed $value): int
     {
         $cast = \Infocyph\ReqShield\Support\InputCaster::tryInteger($value);
@@ -464,7 +480,10 @@ trait HasValidatorSchemaCasting
         return $compiled;
     }
 
-    /** @return callable(mixed):mixed */
+    /**
+     * @return callable(mixed):mixed
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function compileSingleCast(mixed $cast): callable
     {
         if (is_callable($cast)) {

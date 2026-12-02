@@ -16,7 +16,10 @@ final class SchemaRegistry
     /** @var array<string,array<string,mixed>> */
     private array $schemas = [];
 
-    /** @param array<array-key,mixed> $schemas */
+    /**
+     * @param array<array-key,mixed> $schemas
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function __construct(array $schemas = [])
     {
         foreach ($schemas as $name => $schema) {
@@ -43,7 +46,10 @@ final class SchemaRegistry
         return $schemas;
     }
 
-    /** @param array<int|string,mixed> $schema */
+    /**
+     * @param array<int|string,mixed> $schema
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function define(string $name, array $schema): self
     {
         $this->assertMutable('define');
@@ -85,7 +91,10 @@ final class SchemaRegistry
         return $this;
     }
 
-    /** @return array<string,mixed> */
+    /**
+     * @return array<string,mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function get(string $name): array
     {
         $name = $this->name($name);
@@ -109,6 +118,9 @@ final class SchemaRegistry
         return $this->frozen;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function remove(string $name): self
     {
         $this->assertMutable('remove');
@@ -126,7 +138,10 @@ final class SchemaRegistry
         return $this;
     }
 
-    /** @param array<int|string,mixed> $schema */
+    /**
+     * @param array<int|string,mixed> $schema
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function replace(string $name, array $schema): self
     {
         $this->assertMutable('replace');
@@ -154,6 +169,9 @@ final class SchemaRegistry
             : null;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenSchemaRegistryException
+     */
     private function assertMutable(string $operation): void
     {
         if ($this->frozen) {
@@ -161,6 +179,9 @@ final class SchemaRegistry
         }
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     private function name(string $name): string
     {
         $normalized = trim($name);
@@ -177,6 +198,7 @@ final class SchemaRegistry
     /**
      * @param array<int|string,mixed> $schema
      * @return array<string,mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     private function normalizeSchema(array $schema): array
     {

@@ -166,6 +166,7 @@ class Validator
     /**
      * @param array<int|string,mixed> $rules
      * @param array<string,class-string<RuleContract>> $customRules
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     public function __construct(
         array $rules,
@@ -284,7 +285,10 @@ class Validator
         return $composed;
     }
 
-    /** @param array<int|string,mixed> $rules */
+    /**
+     * @param array<int|string,mixed> $rules
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public static function defineFragment(string $name, array $rules): void
     {
         if (isset(static::$fragments[$name])) {
@@ -294,7 +298,10 @@ class Validator
         static::$fragments[$name] = $rules;
     }
 
-    /** @return array<int|string,mixed> */
+    /**
+     * @return array<int|string,mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public static function fragment(string $name, string $prefix = ''): array
     {
         if (!isset(static::$fragments[$name])) {
@@ -476,6 +483,9 @@ class Validator
         return $this->frozen;
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     public function limits(
         int $maxDepth = 32,
         int $maxFields = 10_000,
@@ -559,6 +569,9 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function setDtoClass(?string $class): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -616,6 +629,9 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function setNestedFlattenMode(string $mode): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -768,6 +784,9 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     */
     protected function assertDatabaseProviderAvailable(ValidationPlan $plan, bool $available): void
     {
         if (!$plan->requiresDatabase || $available) {
@@ -781,6 +800,9 @@ class Validator
         }
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     protected function assertMutable(string $operation): void
     {
         if ($this->frozen) {
@@ -893,7 +915,10 @@ class Validator
         return $plan;
     }
 
-    /** @param array<string,array<int,string>> $errors */
+    /**
+     * @param array<string,array<int,string>> $errors
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     */
     protected function throwIfValidationShouldFail(
         ValidationResult $result,
         array $errors,

@@ -184,6 +184,9 @@ final readonly class ValidationResult
         return $safe;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     */
     public function throw(): self
     {
         if ($this->fails()) {
@@ -340,6 +343,7 @@ final readonly class ValidationResult
     /**
      * @param class-string $class
      * @param array<int|string,mixed> $payload
+     * @throws \Infocyph\ReqShield\Exceptions\DtoMappingException
      */
     protected function buildDto(string $class, array $payload): object
     {
@@ -383,6 +387,7 @@ final readonly class ValidationResult
     /**
      * @param \ReflectionClass<object> $reflection
      * @param array<int|string,mixed> $payload
+     * @throws \InvalidArgumentException
      */
     protected function instantiateDto(
         \ReflectionClass $reflection,

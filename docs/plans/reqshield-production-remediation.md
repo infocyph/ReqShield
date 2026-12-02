@@ -104,3 +104,7 @@ Target 52 fixture-internal diagnostics (InternalClass/InternalProperty/InternalM
 ### B04c — namespace regression correction
 
 Hosted run 46788244511 on `3073f50` reports Psalm 628 (down 105) and PHPStan 226 (up one), QA red because NewFeatureScopeTest's native stdClass was not qualified after namespacing. Qualify the native class; preserve the exception assertion. Reference integrity and Pest must be reverified. No gate changes. This is a one-defect corrective commit, not an artificially padded analyzer batch.
+
+### B03g — explicit source exception contracts
+
+Documented 75 direct throw-site diagnostics across 56 methods in 10 source files, from PHP 8.5 analysis job 143143922031. Each diagnostic line checked for an actual throw and enclosing method; existing parameter/return PHPDoc preserved. No exception behavior altered. Newly visible transitive contracts require later verification; FLOW-02, COMPAT-04, TYPE-02 pending CI.

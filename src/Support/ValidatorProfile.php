@@ -118,7 +118,10 @@ final readonly class ValidatorProfile
         return $this->options;
     }
 
-    /** @param array<string,mixed> $options */
+    /**
+     * @param array<string,mixed> $options
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
+     */
     private static function assertKnownOptions(array $options): void
     {
         foreach (array_keys($options) as $key) {
@@ -158,7 +161,10 @@ final readonly class ValidatorProfile
         };
     }
 
-    /** @return Limits */
+    /**
+     * @return Limits
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
+     */
     private static function limits(mixed $value): array
     {
         $limits = self::associativeArray($value);
@@ -202,6 +208,9 @@ final readonly class ValidatorProfile
         return $packs;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
+     */
     private static function nestedMode(mixed $value): string
     {
         $mode = is_string($value) && $value !== '' ? $value : 'all';
@@ -320,6 +329,9 @@ final readonly class ValidatorProfile
         return is_string($value) && $value !== '' ? $value : null;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
+     */
     private static function positiveInt(mixed $value, string $name): int
     {
         if (!is_int($value) && !(is_string($value) && preg_match('/^\d+$/D', $value) === 1)) {

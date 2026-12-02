@@ -41,6 +41,9 @@ final class RuleDefinitionSnapshot
         return $snapshot;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public static function rule(Rule $rule, string $field = 'rule'): Rule
     {
         if (!new \ReflectionObject($rule)->isCloneable()) {
@@ -64,6 +67,9 @@ final class RuleDefinitionSnapshot
         return $snapshot;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     private static function assertInspectable(object $value, string $field): void
     {
         $reflection = new \ReflectionObject($value);
@@ -78,6 +84,7 @@ final class RuleDefinitionSnapshot
     /**
      * @param array<array-key,mixed> $values
      * @param array<int,object> $objects
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     private static function collectArray(array $values, array &$objects, string $field, int $depth): void
     {
@@ -89,7 +96,10 @@ final class RuleDefinitionSnapshot
         }
     }
 
-    /** @param array<int,object> $objects */
+    /**
+     * @param array<int,object> $objects
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     private static function collectObjects(mixed $value, array &$objects, string $field, int $depth = 0): void
     {
         if ($depth > 64 || is_resource($value)) {

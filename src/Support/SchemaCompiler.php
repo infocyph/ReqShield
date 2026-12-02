@@ -314,6 +314,7 @@ class SchemaCompiler
     /**
      * @param class-string<Rule>|string $class
      * @phpstan-assert class-string<Rule> $class
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function assertRuleClass(string $ruleName, string $class): void
     {
@@ -400,6 +401,9 @@ class SchemaCompiler
         return $params;
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     protected function coerceIntegerParameter(mixed $parameter): int
     {
         $value = filter_var($parameter, FILTER_VALIDATE_INT);
@@ -410,6 +414,9 @@ class SchemaCompiler
         return $value;
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     protected function coerceNumberParameter(mixed $parameter): int|float
     {
         if (!is_numeric($parameter)) {
@@ -446,7 +453,10 @@ class SchemaCompiler
         return $builder->build();
     }
 
-    /** @param array<int,mixed> $params */
+    /**
+     * @param array<int,mixed> $params
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     */
     protected function createRuleInstance(string $name, array $params): Rule
     {
         if ($name === 'unique' && count($params) > 2) {
@@ -558,6 +568,9 @@ class SchemaCompiler
         ));
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     protected function parseRule(mixed $rule): Rule
     {
         // Already a Rule object
@@ -600,6 +613,7 @@ class SchemaCompiler
 
     /**
      * @return class-string<Rule>
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
      */
     protected function resolveRuleClass(string $ruleName): string
     {
