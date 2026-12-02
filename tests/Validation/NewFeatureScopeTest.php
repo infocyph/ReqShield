@@ -10,6 +10,7 @@ use Infocyph\ReqShield\Exceptions\UnsupportedRequestObjectException;
 use Infocyph\ReqShield\Support\ValidationContext;
 use Infocyph\ReqShield\Tests\Fixtures\ReqShieldState;
 use Infocyph\ReqShield\Tests\Fixtures\ReqShieldStatus;
+use PHPUnit\Framework\Assert;
 
 test('request helper static constructors validate arrays', function () {
     $schema = ['email' => 'required|email'];
@@ -23,21 +24,25 @@ test('request helper static constructors validate arrays', function () {
 
 test('server request helper resolves psr style accessors', function () {
     $request = new class {
+        /** @return array{status:string} */
         public function getQueryParams(): array
         {
             return ['status' => 'draft'];
         }
 
+        /** @return array{name:string} */
         public function getParsedBody(): array
         {
             return ['name' => 'Article'];
         }
 
+        /** @return array<never,never> */
         public function getUploadedFiles(): array
         {
             return [];
         }
 
+        /** @return array{author_id:int} */
         public function getAttributes(): array
         {
             return ['author_id' => 10];
@@ -67,7 +72,9 @@ test('strict unknown mode rejects non schema fields', function () {
 
     expect($result->fails())->toBeTrue();
     expect($result->errors())->toHaveKey('unexpected');
-    expect($result->failures()[0]['rule'])->toBe('unknown');
+    $failure = $result->failures()[0];
+    Assert::assertIsArray($failure);
+    expect($failure['rule'])->toBe('unknown');
 });
 
 test('allow unknown false behaves like strict mode', function () {
@@ -80,7 +87,9 @@ test('allow unknown false behaves like strict mode', function () {
 
     expect($result->fails())->toBeTrue();
     expect($result->errors())->toHaveKey('unexpected');
-    expect($result->failures()[0]['rule'])->toBe('unknown');
+    $failure = $result->failures()[0];
+    Assert::assertIsArray($failure);
+    expect($failure['rule'])->toBe('unknown');
 });
 
 test('strip unknown mode removes non schema fields without failing', function () {
@@ -127,7 +136,11 @@ test('enum rules are exported as json schema enum values', function () {
         'status' => 'required|enum:' . ReqShieldStatus::class,
     ])->exportSchema('json_schema');
 
-    expect($schema['properties']['status']['enum'])->toEqual(['draft', 'published']);
+    $properties = $schema['properties'];
+    Assert::assertIsArray($properties);
+    $status = $properties['status'];
+    Assert::assertIsArray($status);
+    expect($status['enum'])->toEqual(['draft', 'published']);
 });
 
 test('after validation callback can append cross field failures', function () {
@@ -135,8 +148,10 @@ test('after validation callback can append cross field failures', function () {
         'start_date' => 'required|date',
         'end_date' => 'required|date',
     ])->after(function (ValidationContext $ctx): void {
-        $start = (string) $ctx->get('start_date', '');
-        $end = (string) $ctx->get('end_date', '');
+        $start = $ctx->get('start_date', '');
+        $end = $ctx->get('end_date', '');
+        Assert::assertIsString($start);
+        Assert::assertIsString($end);
         if ($start !== '' && $end !== '' && $start > $end) {
             $ctx->addFailure('end_date', 'after', 'End date must be after start date.', $end);
         }

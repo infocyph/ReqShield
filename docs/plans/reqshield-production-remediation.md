@@ -132,3 +132,7 @@ Marked 49 remaining registered built-ins plus Validator and Sanitizer as existin
 ### B04e — schema, compiled and profile test contracts
 
 Targeted 55 PHPStan diagnostics in five test suites (17 registry, 15 rule snapshots, 9 compiled, 9 schema export, 5 profile) by executable type assertions and a precise stdClass fixture contract. Reuse existing mutable audit rule with matching field data; all isolation and export assertions retained. No source behavior or detector changes. FLOW-02 / TYPE-01: CI pending.
+
+### B04f — validation, stress and dependency assertions
+
+Release guard on `b916dd9` (job 143149555077) passed 387 tests / 4217 assertions, PHPStan 177 (down 48). Targeted 54 remaining PHPStan diagnostics across advanced payload options, callback/schema statistics, new feature scope, cache stress and native dependency manifest tests. Required optional keys are explicitly asserted (including nullable values), test callbacks normalize only known input types, cache caps and reflection data are runtime checked. No production changes, no removed test expectations. FLOW-02 / TYPE-01 / COMPAT-04 pending hosted verification.

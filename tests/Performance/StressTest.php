@@ -6,6 +6,7 @@ use Infocyph\ReqShield\Rules\Callback;
 use Infocyph\ReqShield\Support\RuleExpressionParser;
 use Infocyph\ReqShield\Tests\Fixtures\Performance\StressDto;
 use Infocyph\ReqShield\Validator;
+use PHPUnit\Framework\Assert;
 
 test('wildcard schema cache stays capped under shape churn', function () {
     $validator = Validator::make([
@@ -15,7 +16,8 @@ test('wildcard schema cache stays capped under shape churn', function () {
 
     $ref = new ReflectionClass($validator);
     $wildcardProp = $ref->getProperty('wildcardSchemaCache');
-    $cap = (int)$ref->getConstant('MAX_WILDCARD_SCHEMA_CACHE');
+    $cap = $ref->getConstant('MAX_WILDCARD_SCHEMA_CACHE');
+    Assert::assertIsInt($cap);
 
     foreach (range(1, 96) as $size) {
         $users = [];
@@ -31,7 +33,7 @@ test('wildcard schema cache stays capped under shape churn', function () {
     }
 
     $cache = $wildcardProp->getValue($validator);
-    expect($cache)->toBeArray();
+    Assert::assertIsArray($cache);
     expect(count($cache))->toBeLessThanOrEqual($cap);
 })->group('stress');
 
@@ -41,7 +43,8 @@ test('compiled schema cache stays capped for dynamic runtime rules', function ()
     ])->when(
         true,
         static function (array $data): array {
-            $variant = (string)($data['variant'] ?? 'none');
+            $variant = $data['variant'] ?? 'none';
+            Assert::assertTrue(is_string($variant) || is_int($variant));
 
             return [
                 "dynamic_{$variant}" => 'nullable|string|max:20',
@@ -51,7 +54,8 @@ test('compiled schema cache stays capped for dynamic runtime rules', function ()
 
     $ref = new ReflectionClass($validator);
     $compiledProp = $ref->getProperty('compiledSchemaCache');
-    $cap = (int)$ref->getConstant('MAX_COMPILED_SCHEMA_CACHE');
+    $cap = $ref->getConstant('MAX_COMPILED_SCHEMA_CACHE');
+    Assert::assertIsInt($cap);
 
     foreach (range(1, 120) as $variant) {
         $result = $validator->validate([
@@ -63,7 +67,7 @@ test('compiled schema cache stays capped for dynamic runtime rules', function ()
     }
 
     $cache = $compiledProp->getValue($validator);
-    expect($cache)->toBeArray();
+    Assert::assertIsArray($cache);
     expect(count($cache))->toBeLessThanOrEqual($cap);
 })->group('stress');
 
@@ -120,14 +124,18 @@ test('long-running validator workloads keep process caches bounded', function ()
         $validatorReflection = new ReflectionClass(Validator::class);
         $parserReflection = new ReflectionClass(RuleExpressionParser::class);
 
-        expect(count($validatorReflection->getStaticPropertyValue('processPlanCache')))
-            ->toBeLessThanOrEqual((int)$validatorReflection->getConstant('MAX_PROCESS_PLAN_CACHE'))
-            ->and(count($validatorReflection->getStaticPropertyValue('callableMaxArityCache')))
-            ->toBeLessThanOrEqual((int)$validatorReflection->getConstant('MAX_CALLABLE_ARITY_CACHE'))
-            ->and(count($parserReflection->getStaticPropertyValue('parseCache')))
-            ->toBeLessThanOrEqual((int)$parserReflection->getConstant('MAX_PARSED_RULE_CACHE'))
-            ->and(count($parserReflection->getStaticPropertyValue('splitCache')))
-            ->toBeLessThanOrEqual((int)$parserReflection->getConstant('MAX_PARSED_RULE_CACHE'));
+        foreach ([
+            [$validatorReflection, 'processPlanCache', 'MAX_PROCESS_PLAN_CACHE'],
+            [$validatorReflection, 'callableMaxArityCache', 'MAX_CALLABLE_ARITY_CACHE'],
+            [$parserReflection, 'parseCache', 'MAX_PARSED_RULE_CACHE'],
+            [$parserReflection, 'splitCache', 'MAX_PARSED_RULE_CACHE'],
+        ] as [$reflection, $property, $constant]) {
+            $cache = $reflection->getStaticPropertyValue($property);
+            $cap = $reflection->getConstant($constant);
+            Assert::assertIsArray($cache);
+            Assert::assertIsInt($cap);
+            expect(count($cache))->toBeLessThanOrEqual($cap);
+        }
     } finally {
         Validator::clearFragments();
         Validator::clearPlanCache();
