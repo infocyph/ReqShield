@@ -194,3 +194,7 @@ Release guard on `8ff0df1` (job 143165534983) passed 387 tests / 4536 assertions
 ### B03r — validation context, regex metadata and compatibility boundaries
 
 Release guard on `3bb85fc` (job 143166721801) passed 387 tests / 4534 assertions; PHPStan zero, Psalm 182; six QA and three benchmark jobs passed. Reconcile context optional execution and per-field batch flags, document nonempty generated regexes, accurately account for numeric PHP array keys in MessageBag, remove redundant conversions, document consistent constructor already enforced by PHPStan, and preserve public/extension class finality. Four protected cache constants are intentionally not changed yet: adding a native type changes subclass override requirements. FLOW-02 / TYPE-01 / COMPAT-02 / STRUCT-14 pending CI; actual diagnostic delta to be recorded.
+
+### B04n — final benchmark propagation on 3bb85fc baseline
+
+Documented 90 benchmark throw-site diagnostics across 23 methods from analyzer job 143166978151, matching actual operations. Full baseline PHPStan passed, QA/benchmarks/DB parity/soak/FPM/docs passed, Psalm 182. No benchmark workload changes. FLOW-02 / PERF-06 pending hosted verification.

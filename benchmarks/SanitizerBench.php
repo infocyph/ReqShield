@@ -21,6 +21,9 @@ final class SanitizerBench
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     public function __construct()
     {

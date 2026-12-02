@@ -38,6 +38,9 @@ final class RuntimeTopologyBench
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      * @throws \Infocyph\ReqShield\Exceptions\FrozenSchemaRegistryException
      * @throws \InvalidArgumentException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     * @throws \RuntimeException
      */
     public function __construct()
     {
@@ -65,6 +68,13 @@ final class RuntimeTopologyBench
         );
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['runtime-topology', 'compiled-reuse'])]
     public function benchCompiledReuse(): void
     {
@@ -75,6 +85,9 @@ final class RuntimeTopologyBench
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      * @throws \InvalidArgumentException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     * @throws \RuntimeException
      */
     #[Bench\Groups(['runtime-topology', 'profile-apply'])]
     public function benchProfileApply(): void
@@ -88,6 +101,7 @@ final class RuntimeTopologyBench
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\CastException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \RuntimeException
      */
     #[Bench\Groups(['runtime-topology', 'raw-setters'])]
     public function benchRawSetterConfiguration(): void

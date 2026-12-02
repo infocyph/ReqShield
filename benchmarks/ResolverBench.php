@@ -26,6 +26,7 @@ final class ResolverBench
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
      */
     public function __construct()
     {

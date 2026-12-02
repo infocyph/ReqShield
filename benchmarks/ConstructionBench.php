@@ -40,6 +40,9 @@ final class ConstructionBench
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     public function __construct()
     {
@@ -50,6 +53,13 @@ final class ConstructionBench
         $this->reused = Validator::make($this->fiftyFields);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['construction', 'compiled-reuse'])]
     public function benchCompiledReuse(): void
     {
@@ -60,6 +70,9 @@ final class ConstructionBench
      * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     #[Bench\Groups(['construction', 'conditional-schema'])]
     public function benchConditionalSchema(): void
@@ -71,6 +84,9 @@ final class ConstructionBench
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     #[Bench\Groups(['construction', 'custom-rule'])]
     public function benchCustomRule(): void
@@ -81,6 +97,9 @@ final class ConstructionBench
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     #[Bench\Groups(['construction', 'fifty-fields'])]
     public function benchFiftyFields(): void
@@ -91,6 +110,9 @@ final class ConstructionBench
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     #[Bench\Groups(['construction', 'object-schema'])]
     public function benchObjectSchema(): void
@@ -101,6 +123,9 @@ final class ConstructionBench
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     #[Bench\Groups(['construction', 'one-field'])]
     public function benchOneField(): void
@@ -111,6 +136,9 @@ final class ConstructionBench
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     #[Bench\Groups(['construction', 'one-hundred-fields'])]
     public function benchOneHundredFields(): void
@@ -121,6 +149,9 @@ final class ConstructionBench
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     #[Bench\Groups(['construction', 'ten-fields'])]
     public function benchTenFields(): void

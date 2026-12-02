@@ -153,6 +153,8 @@ final class DatabaseBench
     /**
      * @throws \RuntimeException
      * @throws \InvalidArgumentException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     #[Bench\Groups(['database', 'dblayer-native-provider-direct'])]
     public function benchNativeProviderDirectConnection(): void
@@ -174,6 +176,8 @@ final class DatabaseBench
     /**
      * @throws \RuntimeException
      * @throws \InvalidArgumentException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     #[Bench\Groups(['database', 'dblayer-native-provider-resolver'])]
     public function benchNativeProviderResolver(): void
