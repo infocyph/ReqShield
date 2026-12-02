@@ -33,7 +33,7 @@ final class AuditDatabaseProvider implements DatabaseProvider
      * @return list<int>
      * @throws \InvalidArgumentException
      */
-    private function responsestring $table, array $checks): array
+    private function response(string $table, array $checks): array
     {
         if ($table === '') {
             throw new \InvalidArgumentException('Database table cannot be empty.');

@@ -206,3 +206,7 @@ Resolve iconv/ICU truthiness without dropping cross-platform libiconv handling, 
 ### B03t — filter result type reconciliation
 
 Release guard 143169655408 on `104e179` passed 387 tests / 4534 assertions; PHPStan reported two return-type regressions because its filter_var signature admits false where Psalm inferred only string. Explicitly normalize the native string|false result at a shared private boundary, preserving prior false-to-empty semantics without suppressions. Two-finding corrective commit; pending hosted verification.
+
+### B04o — repair fixture signature
+
+Release guard job 143170816777 failed syntax validation on the accidentally truncated opening parenthesis in AuditDatabaseProvider::response. Restored the original signature; retain its new exception docblock. This is a single-defect corrective commit, not an artificially padded batch. Hosted verification pending.
