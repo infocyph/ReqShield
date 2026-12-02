@@ -999,6 +999,9 @@ class Validator
      * @throws \InvalidArgumentException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
      * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function prepareValidationDataAndSchema(array $data, ?\Infocyph\ReqShield\Support\RunwireExecution $execution = null): array
     {

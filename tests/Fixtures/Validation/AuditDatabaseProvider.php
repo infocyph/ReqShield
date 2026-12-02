@@ -13,12 +13,14 @@ final class AuditDatabaseProvider implements DatabaseProvider
 
     public function __construct(private readonly bool $returnUnknownId = false) {}
 
+    /** @throws \InvalidArgumentException */
     #[\Override]
     public function batchExists(string $table, array $checks): array
     {
         return $this->response($table, $checks);
     }
 
+    /** @throws \InvalidArgumentException */
     #[\Override]
     public function batchUnique(string $table, array $checks): array
     {

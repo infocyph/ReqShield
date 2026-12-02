@@ -316,11 +316,11 @@ trait HasValidatorInternals
             return 'array:' . $target . '::' . $callback[1];
         }
 
-        if (is_string($callback)) {
-            return 'callable:' . $callback;
+        if (is_object($callback)) {
+            return 'invokable:' . $callback::class . '#' . spl_object_id($callback);
         }
 
-        return 'invokable:' . $callback::class . '#' . spl_object_id($callback);
+        return sprintf('callable:%s', $callback);
     }
 
     /**

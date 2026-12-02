@@ -639,11 +639,6 @@ class Sanitizer
         return \Infocyph\ReqShield\Support\SanitizerCallableResolver::resolve($sanitizer);
     }
 
-    // ============================================
-    // Slug & Identifiers
-    // ============================================
-
-
     private static function filteredString(string|false $value): string
     {
         return $value === false ? '' : $value;

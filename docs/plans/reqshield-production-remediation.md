@@ -222,3 +222,7 @@ Release guard job 143171705070 passed 387 tests / 4540 assertions but reported t
 ### B04p — correct regression-test attribute syntax
 
 Release guard job 143172235609 failed syntax validation at CoreRulesTest.php:1378 due to an accidentally doubled namespace separator. Restore the native Override attribute; the two new regression tests are retained. Hosted verification pending.
+
+### B03w — final analyzer/style residuals
+
+At `01447f1`, release guard job 143172916863 passed 389 tests / 4547 assertions; only Pint separation failed in the residual style queue. Analyzer job 143172994346 reported PHPStan 3 and Psalm 5. Restore explicit invokable-object narrowing, format the remaining callable string key, document the three propagated runtime exceptions and two fixture throw sites, and remove the orphaned section divider. No analyzer suppressions or gate changes. Eight diagnostics plus one style issue form a smaller final corrective batch; hosted verification pending.
