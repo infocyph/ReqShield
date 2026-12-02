@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Infocyph\ReqShield\Services;
 
 use Infocyph\ReqShield\Support\NestedValidator;
+use Infocyph\ReqShield\Support\WildcardPath;
 
 final class SanitizerMapApplier
 {
@@ -185,13 +186,6 @@ final class SanitizerMapApplier
         }
     }
 
-    /** @param array<int|string,mixed> $data */
-    private function hasDottedKeys(array $data): bool
-    {
-        return array_any($data, fn(mixed $value, int|string $key): bool => (is_string($key) && str_contains($key, '.'))
-            || (is_array($value) && $value !== [] && $this->hasDottedKeys($value)));
-    }
-
     /**
      * @param array<int|string,mixed> $data
      * @param (callable(array<int|string,mixed>):void)|null $assertBounds
@@ -203,14 +197,6 @@ final class SanitizerMapApplier
             $assertBounds($data);
         }
 
-        // Retain support for already-flattened input without copying ordinary trees.
-        if ($this->hasDottedKeys($data)) {
-            $data = NestedValidator::unflattenData(NestedValidator::flattenData($data));
-            if ($assertBounds !== null) {
-                $assertBounds($data);
-            }
-        }
-
-        return $data;
+        return WildcardPath::normalizeInput($data, $assertBounds);
     }
 }

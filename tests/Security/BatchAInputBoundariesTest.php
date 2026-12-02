@@ -333,3 +333,43 @@ test('direct then wildcard sanitizers preserve leaf-only dotted projection on re
     }
     expect($data['groups'][0]['members'][0]['code'])->toBe(' A');
 });
+
+test('flat dotted wildcard inputs cannot skip expansion or validation', function () {
+    $builder = Validator::make([
+        'items' => 'required|array',
+        'items.*.id' => 'required|integer',
+    ])->stripUnknown();
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $valid = $validator->validate(['items.2.id' => 7, 'items.2.private' => true]);
+        expect($valid->passes())->toBeTrue()
+            ->and($valid->validated()['items'])->toBe([2 => ['id' => 7]])
+            ->and($valid->validated()['items.2.id'])->toBe(7)
+            ->and($validator->validate(['items.2.id' => 'invalid'])->hasError('items.2.id'))->toBeTrue();
+
+        expect($validator->validate(['items.2.id' => 7, 'items' => [2 => ['id' => 7]]])->passes())->toBeTrue();
+    }
+});
+
+test('scalar ancestors cannot conflict with dotted paths in either insertion order', function () {
+    $builder = Validator::make(['items.*.id' => 'required|integer']);
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        foreach ([
+            ['items' => false, 'items.0.id' => 7],
+            ['items.0.id' => 7, 'items' => null],
+            ['items' => ['0' => 1, '0.id' => 7]],
+        ] as $input) {
+            expect(fn() => $validator->validate($input))->toThrow(InvalidArgumentException::class);
+        }
+    }
+});
+
+test('wildcard sanitizers do not canonicalize literal dotted member keys', function () {
+    $builder = Validator::make(['items.*.id' => 'required|integer'])
+        ->setSanitizers(['items.*.id' => ['trim']]);
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        expect(fn() => $validator->validate(['items' => ['alice.smith' => ['id' => '7']]]))
+            ->toThrow(InvalidArgumentException::class);
+    }
+});

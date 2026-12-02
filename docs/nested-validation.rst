@@ -22,7 +22,10 @@ Empty wildcard member keys and keys containing ``.``, ``,``, ``|`` or
 ``*`` throw ``InvalidArgumentException`` before rule execution. These delimiters cannot
 be represented safely in a captured dependency expression such as
 ``required_if:items.*.enabled,1``. Use delimiter-free identifiers or numeric
-array indexes. The restriction applies to mutable and compiled validators.
+array indexes. The restriction applies to mutable and compiled validators. Root-level dotted
+payloads such as ``items.2.id`` are normalized before wildcard expansion, even
+without sanitizers. Literal nested member keys are not reinterpreted as paths.
+Scalar/array ancestor conflicts are rejected before validation or sanitization.
 
 Traversal Modes
 ---------------

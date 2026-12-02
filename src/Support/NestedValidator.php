@@ -29,6 +29,8 @@ final class NestedValidator
                 }
             }
         }
+
+        self::assertNoScalarAncestors($seen);
     }
 
     /**
@@ -307,6 +309,24 @@ final class NestedValidator
         }
 
         $seen[$path] = $value;
+    }
+
+    /**
+     * @param array<string,mixed> $seen
+     * @throws \InvalidArgumentException
+     */
+    private static function assertNoScalarAncestors(array $seen): void
+    {
+        foreach (array_keys($seen) as $path) {
+            $offset = 0;
+            while (($offset = strpos($path, '.', $offset)) !== false) {
+                $ancestor = substr($path, 0, $offset);
+                if (array_key_exists($ancestor, $seen) && !is_array($seen[$ancestor])) {
+                    throw new \InvalidArgumentException('Conflicting dotted and nested input representations.');
+                }
+                ++$offset;
+            }
+        }
     }
 
     /**

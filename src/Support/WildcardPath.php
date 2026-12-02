@@ -59,6 +59,42 @@ final class WildcardPath
         );
     }
 
+    /**
+     * Canonicalize only root dotted paths, retaining literal nested member keys
+     * for wildcard capture validation. The caller checks input collisions first.
+     *
+     * @param array<int|string,mixed> $data
+     * @param callable(array<int|string,mixed>):void|null $assertBounds
+     * @return array<int|string,mixed>
+     */
+    public static function normalizeInput(array $data, ?callable $assertBounds = null): array
+    {
+        $dotted = [];
+        foreach (array_keys($data) as $key) {
+            if (is_string($key) && str_contains($key, '.')) {
+                $dotted[$key] = $data[$key];
+            }
+        }
+
+        if ($dotted === []) {
+            return $data;
+        }
+
+        foreach (array_keys($dotted) as $key) {
+            unset($data[$key]);
+        }
+        uksort($dotted, static fn(string $left, string $right): int => substr_count($left, '.') <=> substr_count($right, '.'));
+        foreach ($dotted as $path => $value) {
+            NestedValidator::setValue($data, $path, $value);
+        }
+
+        if ($assertBounds !== null) {
+            $assertBounds($data);
+        }
+
+        return $data;
+    }
+
     public static function normalizeIndexedField(string $field): string
     {
         return preg_replace('/\.\d+(?=\.|$)/', '.*', $field) ?? $field;
