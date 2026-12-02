@@ -22,6 +22,6 @@ class AlphaDash extends AbstractStringPatternRule
     #[\Override]
     protected function pattern(): string
     {
-        return '/^[a-zA-Z0-9_-]+$/';
+        return '/^[a-zA-Z0-9_-]+$/D';
     }
 }

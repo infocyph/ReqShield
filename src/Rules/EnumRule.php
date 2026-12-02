@@ -31,7 +31,7 @@ final class EnumRule extends BaseRule
     #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
-        $this->consumeRuleContext($field, $data);
+        $this->consumeRuleContext($value, $field, $data);
 
         if ($value === null || !enum_exists($this->enumClass)) {
             return false;
@@ -41,14 +41,29 @@ final class EnumRule extends BaseRule
             return true;
         }
 
-        if (is_subclass_of($this->enumClass, \BackedEnum::class)) {
-            if (is_int($value) || is_string($value)) {
-                if ($this->enumClass::tryFrom($value) instanceof \BackedEnum) {
-                    return true;
-                }
-            }
+        if ($this->matchesBackedValue($value)) {
+            return true;
         }
 
-        return is_string($value) && defined($this->enumClass . '::' . $value);
+        if (!is_string($value)) {
+            return false;
+        }
+
+        $case = $this->enumClass . '::' . $value;
+
+        return defined($case) && constant($case) instanceof $this->enumClass;
+    }
+
+    private function matchesBackedValue(mixed $value): bool
+    {
+        if ((!is_int($value) && !is_string($value)) || !is_subclass_of($this->enumClass, \BackedEnum::class)) {
+            return false;
+        }
+
+        try {
+            return $this->enumClass::tryFrom($value) instanceof \BackedEnum;
+        } catch (\TypeError) {
+            return false;
+        }
     }
 }

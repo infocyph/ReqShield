@@ -340,7 +340,9 @@ leading zeroes in strings are retained.
 
 digits_between
 ~~~~~~~~~~~~~~
-The field under validation must have a length between the given min and max.
+The field under validation must contain only ASCII digits and have a digit
+count between the given min and max. Signs, decimal points, exponent notation
+and surrounding whitespace are rejected, as with the other digit rules.
 
 .. code-block:: php
 
@@ -383,11 +385,11 @@ The field under validation must be a multiple of the given value.
 
 gt (Greater Than)
 ~~~~~~~~~~~~~~~~~
-The field under validation must be greater than the given field.
+The field under validation must be numerically greater than the given field.
+Both operands must be numeric; use the date comparison rules for dates.
 
 .. code-block:: php
 
-    'end_date' => 'gt:start_date',
     'max_price' => 'gt:min_price',
 
 gte (Greater Than or Equal)
@@ -396,7 +398,7 @@ The field under validation must be greater than or equal to the given field.
 
 .. code-block:: php
 
-    'end_date' => 'gte:start_date'
+    'max_price' => 'gte:min_price'
 
 lt (Less Than)
 ~~~~~~~~~~~~~~

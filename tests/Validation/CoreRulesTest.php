@@ -1445,3 +1445,55 @@ test('regex expression whitespace and negative rules preserve native semantics',
             ->and($validator->validate(['value' => 'toolong'])->hasError('value'))->toBeTrue();
     }
 });
+
+test('built-in character rules reject a trailing newline', function (string $rule, string $valid) {
+    $builder = Validator::make(['value' => 'required|' . $rule]);
+    foreach ([$builder, new \Infocyph\ReqShield\CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['value' => $valid])->passes())->toBeTrue()
+            ->and($validator->validate(['value' => $valid . "\n"])->hasError('value'))->toBeTrue();
+    }
+})->with([
+    ['alpha', 'AbC'],
+    ['alpha_num', 'AbC123'],
+    ['alpha_dash', 'AbC-123_'],
+    ['hex_color', '#F57'],
+    ['ulid', '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+]);
+
+test('digit ranges and date formats reject malformed input without throwing', function () {
+    $digits = Validator::make(['value' => 'required|digits_between:3,5']);
+    $date = Validator::make(['value' => 'required|date_format:Y-m-d']);
+    foreach ([$digits, new \Infocyph\ReqShield\CompiledValidator($digits)] as $validator) {
+        expect($validator->validate(['value' => '001'])->passes())->toBeTrue();
+        foreach (['-12', '+12', '1e2', '1.2', '１２３', "123\n", 12.5] as $invalid) {
+            expect($validator->validate(['value' => $invalid])->hasError('value'))->toBeTrue();
+        }
+    }
+    foreach ([$date, new \Infocyph\ReqShield\CompiledValidator($date)] as $validator) {
+        expect($validator->validate(['value' => '2024-02-29'])->passes())->toBeTrue()
+            ->and($validator->validate(['value' => "2024-02-29\0"])->hasError('value'))->toBeTrue();
+    }
+});
+
+test('numeric comparison rules reject non-numeric reference operands', function (string $rule, int $value) {
+    $builder = Validator::make(['value' => 'required|' . $rule . ':reference']);
+    foreach ([$builder, new \Infocyph\ReqShield\CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['value' => $value, 'reference' => '10'])->passes())->toBeTrue();
+        foreach (['bad', null, false, []] as $reference) {
+            expect($validator->validate(['value' => $value, 'reference' => $reference])->hasError('value'))->toBeTrue();
+        }
+    }
+})->with([['gt', 11], ['gte', 10], ['lt', 9], ['lte', 10]]);
+
+test('enum validation rejects incompatible backing values and non-case constants', function () {
+    $class = \Infocyph\ReqShield\Tests\Fixtures\ReqShieldStatus::class;
+    $builder = Validator::make(['value' => 'required|enum:' . $class]);
+    expect(\Infocyph\ReqShield\Tests\Fixtures\ReqShieldStatus::LABEL)->toBe('draft');
+
+    foreach ([$builder, new \Infocyph\ReqShield\CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['value' => 'draft'])->passes())->toBeTrue()
+            ->and($validator->validate(['value' => 'Draft'])->passes())->toBeTrue()
+            ->and($validator->validate(['value' => 'LABEL'])->hasError('value'))->toBeTrue()
+            ->and($validator->validate(['value' => 1])->hasError('value'))->toBeTrue();
+    }
+});

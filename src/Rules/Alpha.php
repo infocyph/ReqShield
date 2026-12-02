@@ -29,6 +29,6 @@ class Alpha extends BaseRule
     {
         $this->consumeRuleContext($value, $field, $data);
 
-        return is_string($value) && preg_match('/^[a-zA-Z]+$/', $value) === 1;
+        return is_string($value) && preg_match('/^[a-zA-Z]+$/D', $value) === 1;
     }
 }

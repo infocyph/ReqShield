@@ -20,6 +20,6 @@ class Ulid extends AbstractStringPatternRule
     #[\Override]
     protected function pattern(): string
     {
-        return '/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/';
+        return '/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/D';
     }
 }

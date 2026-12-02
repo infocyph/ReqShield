@@ -21,6 +21,6 @@ class AlphaNum extends AbstractStringPatternRule
     #[\Override]
     protected function pattern(): string
     {
-        return '/^[a-zA-Z0-9]+$/';
+        return '/^[a-zA-Z0-9]+$/D';
     }
 }

@@ -30,7 +30,7 @@ class DateFormat extends BaseRule
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);
-        if (!is_string($value)) {
+        if (!is_string($value) || str_contains($value, "\0")) {
             return false;
         }
 
