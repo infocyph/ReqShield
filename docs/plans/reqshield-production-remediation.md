@@ -80,3 +80,7 @@ Added 24 explicit `#[\\Override]` attributes across 8 additional direct BaseRule
 ### B03c — 84 rule overrides in one commit
 
 Hosted baseline `33d526c`, [Security & Standards run 46785603722](https://github.com/infocyph/ReqShield/actions/runs/46785603722): all six QA jobs and three benchmark jobs passed; PHP 8.5 analysis job 143134783088 reported Psalm 1001 (previous 1056), PHPStan 225. Documentation and DB parity also passed. B03c corrects 84 MissingOverrideAttribute findings across 28 rule classes; Rule interface and BaseRule/abstract parent chain verified. No signature, public finality or algorithm changes; FLOW-02 / COMPAT-01/02 / TYPE-01. One batch, one commit; target 50–100 related findings. New CI pending.
+
+### B03d — 57 inherited rule overrides in one commit
+
+Corrected 57 MissingOverrideAttribute findings across 24 concrete rule classes from job 143134783088, including protected specialization hooks, verifying each declaration against its actual parent chain and Rule contract. No changes to rule decisions, signatures, ordering or public finality. FLOW-02 / COMPAT-01/02 / TYPE-01: pending final-head CI; B03c and B03d together submit 141 override corrections in two commits. No detector changes.

@@ -10,16 +10,19 @@ namespace Infocyph\ReqShield\Rules;
  */
 class Url extends AbstractFilterVarRule
 {
+    #[\Override]
     public function cost(): int
     {
         return 10;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be a valid URL.";
     }
 
+    #[\Override]
     protected function filterType(): int
     {
         return FILTER_VALIDATE_URL;

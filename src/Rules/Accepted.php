@@ -10,11 +10,13 @@ namespace Infocyph\ReqShield\Rules;
  */
 class Accepted extends AbstractAllowedStateRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be accepted.";
     }
 
+    #[\Override]
     protected function allowedStates(): array
     {
         return ['yes', 'on', '1', 1, true, 'true'];

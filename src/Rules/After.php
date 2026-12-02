@@ -10,11 +10,13 @@ namespace Infocyph\ReqShield\Rules;
  */
 class After extends DateComparisonRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be a date after {$this->date}.";
     }
 
+    #[\Override]
     protected function compareDates(
         \DateTimeImmutable $valueDate,
         \DateTimeImmutable $referenceDate,

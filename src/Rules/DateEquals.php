@@ -9,11 +9,13 @@ namespace Infocyph\ReqShield\Rules;
  */
 class DateEquals extends DateComparisonRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be a date equal to {$this->date}.";
     }
 
+    #[\Override]
     protected function compareDates(
         \DateTimeImmutable $valueDate,
         \DateTimeImmutable $referenceDate,

@@ -10,11 +10,13 @@ namespace Infocyph\ReqShield\Rules;
  */
 class AlphaNum extends AbstractStringPatternRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} may only contain letters and numbers.";
     }
 
+    #[\Override]
     protected function pattern(): string
     {
         return '/^[a-zA-Z0-9]+$/';

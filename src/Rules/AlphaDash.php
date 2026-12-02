@@ -11,11 +11,13 @@ namespace Infocyph\ReqShield\Rules;
  */
 class AlphaDash extends AbstractStringPatternRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} may only contain letters, numbers, dashes, and underscores.";
     }
 
+    #[\Override]
     protected function pattern(): string
     {
         return '/^[a-zA-Z0-9_-]+$/';

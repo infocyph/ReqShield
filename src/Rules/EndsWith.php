@@ -10,16 +10,19 @@ namespace Infocyph\ReqShield\Rules;
  */
 class EndsWith extends AbstractAffixValuesRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must end with one of: {$this->joinedValues()}.";
     }
 
+    #[\Override]
     protected function matchesAffix(string $value, string $affix): bool
     {
         return str_ends_with($value, $affix);
     }
 
+    #[\Override]
     protected function useAnyMatch(): bool
     {
         return true;

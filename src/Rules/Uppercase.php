@@ -10,16 +10,19 @@ namespace Infocyph\ReqShield\Rules;
  */
 class Uppercase extends AbstractCaseTransformRule
 {
+    #[\Override]
     public function cost(): int
     {
         return 5;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be uppercase.";
     }
 
+    #[\Override]
     protected function transform(string $value): string
     {
         return mb_strtoupper($value);

@@ -10,11 +10,13 @@ namespace Infocyph\ReqShield\Rules;
  */
 class Declined extends AbstractAllowedStateRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be declined.";
     }
 
+    #[\Override]
     protected function allowedStates(): array
     {
         return ['no', 'off', '0', 0, false, 'false'];
