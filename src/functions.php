@@ -16,6 +16,7 @@ if (!function_exists(__NAMESPACE__ . '\\validator')) {
      * @example validator(['email' => 'required|email'])->validate($data);
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
      */
     function validator(array $rules, ?DatabaseProvider $db = null): Validator
     {

@@ -35,7 +35,10 @@ final class SchemaRegistry
         }
     }
 
-    /** @return array<string,array<string,mixed>> */
+    /**
+     * @return array<string,array<string,mixed>>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function all(): array
     {
         $schemas = [];

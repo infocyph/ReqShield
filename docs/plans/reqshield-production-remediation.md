@@ -182,3 +182,7 @@ Addressed 63 exception diagnostics across 12 ValidatorBench methods, from analyz
 ### B04l — Runwire public factories, leak checks and fixture types
 
 Targeted 50+ test/probe diagnostics from analyzer job 143163359431: replace internal standalone request factory with public RequestContext::create on both supported Runwire 3.0.1/3.1. Replace internal DBLayer binding calls with intentional white-box checks on all four carrier/runtime/request/scope fields (verified on DBLayer 6.1.3/6.1.4); this detects partial state leakage as well. No production introspection introduced. Type cancellation callbacks and mutation closures; preserve Fiber suspension/resume, security PNG signatures, exception assertions and native database cases. White-box property checks are dependent on DBLayer private layout; verify new dependency versions and hosted soak. FLOW-02 / TYPE-01 / DATA-01 / OPS-07 pending CI.
+
+### B03q — source propagation wave four
+
+Hosted analysis job 143164896426 at `07f2c2b` verified PHPStan zero, Psalm 251 (down 131); six QA and three benchmark jobs passed. Added 61 exception-site contracts across 20 source methods after checking the exact unchanged source lines. B04l test/probe changes not yet reflected in these counts. FLOW-02 / TYPE-02 / COMPAT-04 pending hosted verification.

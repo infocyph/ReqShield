@@ -65,6 +65,9 @@ trait HasValidatorSchemaCasting
     /**
      * @param DataMap $validated
      * @return DataMap
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function applyCasts(array $validated, ?RunwireExecution $execution = null): array
     {

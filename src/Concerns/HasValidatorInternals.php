@@ -194,6 +194,9 @@ trait HasValidatorInternals
      * @param RuleMap $activeRules
      * @param array<int|string, mixed> $data
      * @return RuleMap
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function applyConditionalRuntimeRules(
         array $activeRules,
@@ -220,6 +223,9 @@ trait HasValidatorInternals
      * @param array<int|string, mixed> $data
      * @return RuleMap
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function applyWhenRuntimeRules(
         array $activeRules,
@@ -808,6 +814,7 @@ trait HasValidatorInternals
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
      * @throws \InvalidArgumentException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
      */
     protected function prepareNestedData(
         array $data,
@@ -1221,6 +1228,7 @@ trait HasValidatorInternals
      * @param array<int|string,mixed> $activeRules
      * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
      */
     protected function resolvePlanForRules(
         array $activeRules,
@@ -1244,6 +1252,9 @@ trait HasValidatorInternals
      * @param array<string, mixed> $whenCallback
      * @param array<int|string, mixed> $data
      * @param RuleMap $activeRules
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function resolveWhenCallback(
         array $whenCallback,
