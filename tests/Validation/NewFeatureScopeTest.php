@@ -246,3 +246,16 @@ test('schema exports remove native paired and pipe delimiters without changing t
     'pipe delimiter' => ['|^a+$|D', '^a+$'],
     'escaped delimiter' => ['/^a\/b$/D', '^a\/b$'],
 ]);
+
+test('enum validation rejects incompatible backing values and non-case constants', function () {
+    $class = ReqShieldStatus::class;
+    $builder = Validator::make(['value' => 'required|enum:' . $class]);
+    expect(ReqShieldStatus::LABEL)->toBe('draft');
+
+    foreach ([$builder, new \Infocyph\ReqShield\CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['value' => 'draft'])->passes())->toBeTrue()
+            ->and($validator->validate(['value' => 'Draft'])->passes())->toBeTrue()
+            ->and($validator->validate(['value' => 'LABEL'])->hasError('value'))->toBeTrue()
+            ->and($validator->validate(['value' => 1])->hasError('value'))->toBeTrue();
+    }
+});

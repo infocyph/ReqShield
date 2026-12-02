@@ -1484,16 +1484,3 @@ test('numeric comparison rules reject non-numeric reference operands', function 
         }
     }
 })->with([['gt', 11], ['gte', 10], ['lt', 9], ['lte', 10]]);
-
-test('enum validation rejects incompatible backing values and non-case constants', function () {
-    $class = \Infocyph\ReqShield\Tests\Fixtures\ReqShieldStatus::class;
-    $builder = Validator::make(['value' => 'required|enum:' . $class]);
-    expect(\Infocyph\ReqShield\Tests\Fixtures\ReqShieldStatus::LABEL)->toBe('draft');
-
-    foreach ([$builder, new \Infocyph\ReqShield\CompiledValidator($builder)] as $validator) {
-        expect($validator->validate(['value' => 'draft'])->passes())->toBeTrue()
-            ->and($validator->validate(['value' => 'Draft'])->passes())->toBeTrue()
-            ->and($validator->validate(['value' => 'LABEL'])->hasError('value'))->toBeTrue()
-            ->and($validator->validate(['value' => 1])->hasError('value'))->toBeTrue();
-    }
-});
