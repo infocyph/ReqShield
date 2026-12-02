@@ -29,9 +29,9 @@ One logical batch = one commit; target 50–100 related analyzer diagnostics (no
 
 | Batch | Scope and required deliverables | Status |
 | --- | --- | --- |
-| B00 | Baseline inventory, feedback and representative CI logs, preliminary source mapping, open PR | Initial audit recorded; PR pending at commit time |
+| B00 | Baseline inventory, feedback and representative CI logs, preliminary source mapping, open PR | Initial audit recorded; PR #23 opened |
 | B01 | Reproduce consumer REQ-001–003 on exact installed package; compare fixture/contract and identify confirmed defects; inspect all remaining source/tests/docs/probes; track file coverage | Pending |
-| B02 | QA/tooling: exact Rector correction, PHPForge standard gates, PHP 8.4/8.5/8.6 matrix coverage, missing concurrency cancellation, action versions and release guard; verify dev dependency floors and latest compatible published DBLayer/Runwire, runtime optionality | Pending |
+| B02 | QA/tooling: exact Rector correction, PHPForge standard gates, PHP 8.4/8.5/8.6 matrix coverage, missing concurrency cancellation, action versions and release guard; verify dev dependency floors and latest compatible published DBLayer/Runwire, runtime optionality | In progress: B02a submitted; CI pending |
 | B03 | Static analysis source queue, real type/boundary/throws/override corrections in logical batches; distinguish extension/public contracts from internal final/unused candidates; audit ext requirements; PHPStan/Psalm counts per PHP | Pending |
 | B04 | Static analysis test/fixture/benchmark/probe queue, legitimate namespaces/overrides and checked resource creation, no reduced scan scope | Pending |
 | B05 | REQ-001 wildcard/cast/projection contract: direct/compiled parity, overlapping parent/leaf, unknown stripping, sparse/associative keys, invalid cast errors, exact output shape and ordering | Pending |
@@ -64,3 +64,7 @@ Each row starts pending; update per batch with affected symbols, exact ruling, e
 ## Acceptance
 
 All REQ findings classified with exact source/version and regression or fixture handoff; full unweakened required CI green on final SHA; no remaining unexplained analyzer errors, no unreviewed blocking rule, compatible release target selected only after evidence. Testbed's frozen 2,177 routine tuples and two native gRPC modes remain unchanged except separately justified regression additions. Upstream consumer qualification against published package is a post-publication dependency, not a claim this PR is already released. Do not mark B10 complete based on earlier SHA or on scheduled-only CI. No automatic merge.
+
+### B02a — first hosted PR evidence and CI corrections (2026-12-02)
+
+Baseline PR head `b7e56f3`: DB parity, persistent soak and PHP-FPM RPM passed; Security & Standards, Documentation and Release Acceptance Guard failed. [QA job](https://github.com/infocyph/ReqShield/actions/runs/46784204125/job/143129916485) explicitly identifies `BaseRule::isUploadedFileObject` string-to-class-constant Rector correction, preserving optional PSR interface lookup. [Docs job](https://github.com/infocyph/ReqShield/actions/runs/46784203311/job/143129846092) reports orphan plan; add to Development toctree instead of suppressing warnings. [Release guard](https://github.com/infocyph/ReqShield/actions/runs/46784203130/job/143129844725) fails PHPStan (225); [8.5 analysis](https://github.com/infocyph/ReqShield/actions/runs/46784204125/job/143129916449) reports 225 PHPStan / 1056 Psalm. Add cancellation to all six workflows, protect tag runs from cancellation, extend native DB parity to PHP 8.6 while preserving PHP 8.4/8.5 and historical FPM comparison. Published dependency inventory: Runwire 4.0.1, DBLayer 6.1.4; compatibility review before changing constraints. No detector or test weakening. FLOW-02, COMPAT-01, OPS-07/11: pending hosted verification. B01 and dependency compatibility remain open.

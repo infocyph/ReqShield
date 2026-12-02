@@ -206,7 +206,7 @@ abstract class BaseRule implements Rule
             return false;
         }
 
-        $psrUploadedFile = 'Psr\\Http\\Message\\UploadedFileInterface';
+        $psrUploadedFile = \Psr\Http\Message\UploadedFileInterface::class;
         if (interface_exists($psrUploadedFile) && is_a($value, $psrUploadedFile)) {
             return true;
         }

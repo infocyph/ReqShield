@@ -7,6 +7,10 @@ on:
     branches: [main, master]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
 permissions:
   contents: read
 
@@ -20,10 +24,13 @@ jobs:
         include:
           - {php: '8.4', driver: mysql, mysql_image: 'mysql:8.4'}
           - {php: '8.5', driver: mysql, mysql_image: 'mysql:8.4'}
+          - {php: '8.6', driver: mysql, mysql_image: 'mysql:8.4'}
           - {php: '8.4', driver: mysql, mysql_image: 'mysql:9.7'}
           - {php: '8.5', driver: mysql, mysql_image: 'mysql:9.7'}
+          - {php: '8.6', driver: mysql, mysql_image: 'mysql:9.7'}
           - {php: '8.4', driver: pgsql, mysql_image: 'mysql:8.4'}
           - {php: '8.5', driver: pgsql, mysql_image: 'mysql:8.4'}
+          - {php: '8.6', driver: pgsql, mysql_image: 'mysql:8.4'}
     services:
       mysql:
         image: ${{ matrix.mysql_image }}

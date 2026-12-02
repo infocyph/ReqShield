@@ -74,3 +74,4 @@ Table of Contents
    upgrading-3.2
    upgrading-3.3
    development
+   plans/reqshield-production-remediation
