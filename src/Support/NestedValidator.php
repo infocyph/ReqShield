@@ -34,10 +34,11 @@ final class NestedValidator
     }
 
     /**
+     * @template TRule
      * @param array<int|string,mixed> $data
-     * @param array<string,array{path:string,segments:list<string>,rule:mixed,is_wildcard:bool}> $parsedRules
+     * @param array<string,array{path:string,segments:list<string>,rule:TRule,is_wildcard:bool}> $parsedRules
      *
-     * @return array<string,mixed>
+     * @return array<string,TRule|string|list<mixed>>
      * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
      * @throws \InvalidArgumentException
      */
@@ -56,6 +57,7 @@ final class NestedValidator
                 continue;
             }
 
+            /** @var array<string,TRule|string|list<mixed>> $generated */
             $generated = [];
 
             try {
@@ -216,9 +218,10 @@ final class NestedValidator
     }
 
     /**
-     * @param array<int|string,mixed> $rules
+     * @template TRule
+     * @param array<int|string,TRule> $rules
      *
-     * @return array<string,array{path:string,segments:list<string>,rule:mixed,is_wildcard:bool}>
+     * @return array<string,array{path:string,segments:list<string>,rule:TRule,is_wildcard:bool}>
      */
     public static function parseRules(array $rules): array
     {

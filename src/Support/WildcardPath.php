@@ -10,7 +10,10 @@ use Infocyph\ReqShield\Rules\Distinct;
 final class WildcardPath
 {
     /**
-     * @param array<string,mixed> $expanded
+     * @template TRule
+     * @param array<string,TRule|string|list<mixed>> $expanded
+     * @param TRule $rule
+     * @param-out array<string,TRule|string|list<mixed>> $expanded
      * @param list<string> $segments
      * @param list<string> $path
      * @param list<string> $schemaSegments
@@ -104,7 +107,10 @@ final class WildcardPath
     }
 
     /**
-     * @param array<string,mixed> $expanded
+     * @template TRule
+     * @param array<string,TRule|string|list<mixed>> $expanded
+     * @param TRule $rule
+     * @param-out array<string,TRule|string|list<mixed>> $expanded
      * @param list<string> $path
      * @param list<string> $schemaSegments
      * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
@@ -191,7 +197,12 @@ final class WildcardPath
         ));
     }
 
-    /** @param list<string> $schemaSegments */
+    /**
+     * @template TRule
+     * @param TRule $definition
+     * @param list<string> $schemaSegments
+     * @return TRule|string|list<mixed>
+     */
     protected static function bindWildcardDependencies(mixed $definition, string $targetPath, array $schemaSegments): mixed
     {
         $captures = static::capturesForPath($targetPath, $schemaSegments);
@@ -227,7 +238,10 @@ final class WildcardPath
     }
 
     /**
-     * @param array<string,mixed> $expanded
+     * @template TRule
+     * @param array<string,TRule|string|list<mixed>> $expanded
+     * @param TRule $rule
+     * @param-out array<string,TRule|string|list<mixed>> $expanded
      * @param list<string> $remaining
      * @param list<string> $path
      * @param list<string> $schemaSegments

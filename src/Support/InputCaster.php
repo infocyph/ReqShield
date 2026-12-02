@@ -98,9 +98,8 @@ final class InputCaster
         }
 
         $constant = $enumClass . '::' . $value;
-        $case = defined($constant) ? constant($constant) : null;
 
-        return $case instanceof $enumClass ? $case : null;
+        return defined($constant) ? self::enumInstance(constant($constant), $enumClass) : null;
     }
 
     public static function tryFloat(mixed $value): ?float
@@ -139,5 +138,15 @@ final class InputCaster
         }
 
         return null;
+    }
+
+    /**
+     * @template T of \UnitEnum
+     * @param class-string<T> $enumClass
+     * @return T|null
+     */
+    private static function enumInstance(mixed $value, string $enumClass): ?\UnitEnum
+    {
+        return $value instanceof $enumClass ? $value : null;
     }
 }
