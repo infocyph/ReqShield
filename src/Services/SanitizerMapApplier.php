@@ -197,6 +197,15 @@ final class SanitizerMapApplier
             $assertBounds($data);
         }
 
-        return WildcardPath::normalizeInput($data, $assertBounds);
+        $normalized = WildcardPath::normalizeInput($data);
+        if ($normalized === null) {
+            return $data;
+        }
+
+        if ($assertBounds !== null) {
+            $assertBounds($normalized);
+        }
+
+        return $normalized;
     }
 }

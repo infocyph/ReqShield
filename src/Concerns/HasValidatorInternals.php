@@ -824,7 +824,11 @@ trait HasValidatorInternals
         }
 
         if ($plan->hasWildcardRules) {
-            $data = WildcardPath::normalizeInput($data, $this->assertInputWithinLimits(...));
+            $normalized = WildcardPath::normalizeInput($data);
+            if ($normalized !== null) {
+                $this->assertInputWithinLimits($normalized);
+                $data = $normalized;
+            }
             $cacheKey = implode(
                 ':',
                 [

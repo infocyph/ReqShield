@@ -35,6 +35,10 @@ class FieldAlias
 
     public function get(string $field): string
     {
+        if ($this->aliases === [] && $this->wildcardPatterns === []) {
+            return $this->humanize($field);
+        }
+
         if (array_key_exists($field, $this->aliases)) {
             return $this->aliases[$field];
         }

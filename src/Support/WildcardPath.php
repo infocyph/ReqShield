@@ -69,20 +69,19 @@ final class WildcardPath
      * for wildcard capture validation. The caller checks input collisions first.
      *
      * @param array<int|string,mixed> $data
-     * @param (callable(array<int|string,mixed>):void)|null $assertBounds
-     * @return array<int|string,mixed>
+     * @return array<int|string,mixed>|null Null means there are no root dotted keys.
      */
-    public static function normalizeInput(array $data, ?callable $assertBounds = null): array
+    public static function normalizeInput(array $data): ?array
     {
         $dotted = [];
-        foreach (array_keys($data) as $key) {
+        foreach ($data as $key => $value) {
             if (is_string($key) && str_contains($key, '.')) {
-                $dotted[$key] = $data[$key];
+                $dotted[$key] = $value;
             }
         }
 
         if ($dotted === []) {
-            return $data;
+            return null;
         }
 
         foreach (array_keys($dotted) as $key) {
@@ -91,10 +90,6 @@ final class WildcardPath
         uksort($dotted, static fn(string $left, string $right): int => substr_count($left, '.') <=> substr_count($right, '.'));
         foreach ($dotted as $path => $value) {
             NestedValidator::setValue($data, $path, $value);
-        }
-
-        if ($assertBounds !== null) {
-            $assertBounds($data);
         }
 
         return $data;
