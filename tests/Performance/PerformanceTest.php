@@ -31,5 +31,5 @@ test('performance benchmark completes', function () {
     $duration = (microtime(true) - $start) * 1000;
 
     expect($duration)->toBeGreaterThanOrEqual(0);
-    expect($duration)->toBeFloat();
+    expect(is_finite($duration))->toBeTrue();
 })->group('performance'); // Mark as performance test to be run optionally

@@ -24,6 +24,7 @@ final class WildcardBench
         );
     }
 
+    /** @param array{size:int} $params */
     #[Bench\Groups(['wildcard', 'multi-wildcard'])]
     #[Bench\ParamProviders(['provideExpansionSizes'])]
     public function benchMultipleWildcardExpansion(array $params): void

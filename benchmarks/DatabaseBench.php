@@ -75,6 +75,7 @@ final class DatabaseBench
         }
     }
 
+    /** @param array{size:int} $params */
     #[Bench\ParamProviders(['provideBatchSizes'])]
     public function benchDatabaseBatch(array $params): void
     {
@@ -86,6 +87,7 @@ final class DatabaseBench
         }
     }
 
+    /** @param array{size:int} $params */
     #[Bench\ParamProviders(['provideBatchSizes'])]
     public function benchDatabaseUniqueBatch(array $params): void
     {

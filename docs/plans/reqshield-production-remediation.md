@@ -140,3 +140,9 @@ Release guard on `b916dd9` (job 143149555077) passed 387 tests / 4217 assertions
 ### B04g — database, security, optimization and architecture fixtures
 
 Release guard on `d414dda` (job 143150206039) passed 387 tests / 4344 assertions; PHPStan 123 (down 54). Targeted 60 prior PHPStan diagnostics: native provider test payloads now carry required field keys and list shape; runtime malformed-return test uses the mock boundary without relaxing DatabaseProvider contract; stream fixture documents resource and checks operations; schema, optimization and architecture tests assert actual types and keep security expectations. First-party mock consumes its declared trusted provider inputs. Nested state fixture returns an explicit boolean. FLOW-02 / TYPE-01 / DATA-01 / SEC-01 pending hosted verification.
+
+### B04h — residual PHPStan and QA cleanup
+
+- Baseline at `1013882`: PHPStan 27; Psalm 377 (PHP 8.5 analysis job 143151857446). QA reported one unused mock callback parameter (job 143151857596).
+- Preserve malformed correlation-ID coverage with explicit mock argument assertions; remove 13 redundant list conversions; type benchmark parameters, verify actual typed benchmark output, assert valid PNG signatures and finite measured duration, and type the Pest placeholder.
+- All changes preserve runtime contracts. Hosted verification pending on this commit; no quality-gate exemptions.

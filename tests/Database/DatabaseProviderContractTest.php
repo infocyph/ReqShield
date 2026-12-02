@@ -115,8 +115,15 @@ test('batch execution does not fall back to query when provider batch methods th
 test('database provider rejects string correlation IDs', function () {
     $provider = $this->createMock(DatabaseProvider::class);
     $provider->method('batchExists')->willReturnCallback(
-        /** @param list<array{id:int}> $checks */
-        static fn(string $table, array $checks): array => [(string) $checks[0]['id']],
+        static function (string $table, array $checks): array {
+            \PHPUnit\Framework\Assert::assertSame('teams', $table);
+            $check = $checks[0];
+            \PHPUnit\Framework\Assert::assertIsArray($check);
+            $id = $check['id'];
+            \PHPUnit\Framework\Assert::assertIsInt($id);
+
+            return [(string) $id];
+        },
     );
 
     expect(fn () => Validator::make([

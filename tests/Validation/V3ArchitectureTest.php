@@ -48,7 +48,7 @@ test('compiled plans and validation results are immutable', function () {
     $snapshotProperty = new ReflectionProperty(CompiledValidator::class, 'validator');
     $snapshot = $snapshotProperty->getValue($compiled);
 
-    Assert::assertInstanceOf(CompiledValidator::class, $compiled);
+    expect((new ReflectionClass($compiled))->getName())->toBe(CompiledValidator::class);
     Assert::assertInstanceOf(Validator::class, $snapshot);
     $resultReflection = new ReflectionClass(ValidationResult::class);
     expect((new ReflectionClass($compiled))->isReadOnly())->toBeTrue()

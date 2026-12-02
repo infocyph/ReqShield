@@ -221,7 +221,7 @@ test('DBLayer SQLite provider uses connection-derived sizing across representati
             $checks[] = ['id' => $index, 'field' => 'code', 'column' => 'code', 'value' => "missing-{$index}"];
         }
 
-        expect($provider->batchExists('teams', array_values($checks)))->toHaveCount($size)
+        expect($provider->batchExists('teams', $checks))->toHaveCount($size)
             ->and($this->connection->getStats()['queries'])->toBe((int) ceil($size / $safeSize));
     }
 });
@@ -311,7 +311,7 @@ test('DBLayer SQLite provider preserves SQL scalar and null semantics', function
         ];
     }
 
-    expect($provider->batchExists('edge_values', array_values($checks)))->toBe([]);
+    expect($provider->batchExists('edge_values', $checks))->toBe([]);
 
     $uniqueChecks = array_map(
         static fn(array $check): array => $check + [
@@ -403,7 +403,7 @@ test('DBLayer provider resolves once per operation even when bind limits require
 
     $connection->resetStats();
 
-    expect($provider->batchExists('teams', array_values($checks)))->toHaveCount(7)
+    expect($provider->batchExists('teams', $checks))->toHaveCount(7)
         ->and($resolutions)->toBe(1)
         ->and($connection->getStats()['queries'])->toBe(3);
 });
@@ -472,8 +472,8 @@ test('DBLayer provider correlates database collation and numeric comparisons wit
         ['id' => 5, 'field' => 'id', 'column' => 'id', 'value' => '1.0'],
     ];
 
-    expect($provider->batchExists('comparison_values', array_values($checks)))->toBe([2])
-        ->and($provider->batchUnique('comparison_values', array_values($checks)))->toBe([0, 1, 3, 4, 5]);
+    expect($provider->batchExists('comparison_values', $checks))->toBe([2])
+        ->and($provider->batchUnique('comparison_values', $checks))->toBe([0, 1, 3, 4, 5]);
 
     $ignored = array_map(static fn(array $check): array => $check + ['ignore' => 1], $checks);
     expect($provider->batchUnique('comparison_values', array_values($ignored)))->toBe([]);
@@ -493,7 +493,7 @@ test('DBLayer provider accepts qualified columns with null ignore and soft delet
         'ignore' => 3,
     ], $checks);
 
-    expect($provider->batchExists('edge_values', array_values($checks)))->toBe([2])
+    expect($provider->batchExists('edge_values', $checks))->toBe([2])
         ->and($provider->batchUnique('edge_values', array_values($unique)))->toBe([1]);
 });
 
@@ -515,8 +515,8 @@ test('DBLayer provider preserves binding types and treats hostile candidate text
         }
     }
 
-    expect($provider->batchExists('edge_values', array_values($checks)))->toBe($missing)
-        ->and($provider->batchUnique('edge_values', array_values($checks)))->toBe($existing);
+    expect($provider->batchExists('edge_values', $checks))->toBe($missing)
+        ->and($provider->batchUnique('edge_values', $checks))->toBe($existing);
 });
 
 test('DBLayer provider query width is configurable and duplicate candidates stay deduplicated', function () {
@@ -527,7 +527,7 @@ test('DBLayer provider query width is configurable and duplicate candidates stay
     }
     $this->connection->resetStats();
 
-    expect($provider->batchExists('edge_values', array_values($checks)))->toBe([0, 1, 2, 3, 4])
+    expect($provider->batchExists('edge_values', $checks))->toBe([0, 1, 2, 3, 4])
         ->and($this->connection->getStats()['queries'])->toBe(2)
         ->and(fn() => DBLayerDatabaseProvider::fromConnection($this->connection, maxBatchValues: 0))
         ->toThrow(InvalidArgumentException::class);
@@ -547,8 +547,8 @@ test('DBLayer provider honors restricted raw SQL policies without changing compa
         ['id' => 1, 'field' => 'tokens.token', 'column' => 'tokens.token', 'value' => 'missing'],
     ];
 
-    expect($provider->batchExists('tokens', array_values($checks)))->toBe([1])
-        ->and($provider->batchUnique('tokens', array_values($checks)))->toBe([0]);
+    expect($provider->batchExists('tokens', $checks))->toBe([1])
+        ->and($provider->batchUnique('tokens', $checks))->toBe([0]);
 })->with([
     [['raw_sql_policy' => 'deny']],
     [['raw_sql_policy' => 'allowlist', 'raw_sql_allowlist' => ['/^COUNT/']]],
@@ -573,7 +573,7 @@ test('batched mixed-type exists comparisons match independent bound candidates',
         array_push($individual, ...$provider->batchExists('edge_values', [$check]));
     }
 
-    $batched = $provider->batchExists('edge_values', array_values($checks));
+    $batched = $provider->batchExists('edge_values', $checks);
     sort($individual);
     sort($batched);
 
@@ -598,7 +598,7 @@ test('batched unique mixed comparisons retain original ignore predicate bindings
         array_push($individual, ...$provider->batchUnique('edge_values', [$check]));
     }
 
-    $batched = $provider->batchUnique('edge_values', array_values($checks));
+    $batched = $provider->batchUnique('edge_values', $checks);
     sort($individual);
     sort($batched);
 

@@ -22,13 +22,18 @@ final class CastingBench
         ]);
     }
 
+    /** @throws \RuntimeException */
     #[Bench\Groups(['casting', 'compiled-pipeline'])]
     public function benchCompiledCasts(): void
     {
-        $this->validator->validate([
+        $typed = $this->validator->validate([
             'age' => '42',
             'enabled' => 'true',
             'settings' => '{"theme":"dark"}',
         ])->typed();
+
+        if ($typed !== ['age' => 42, 'enabled' => true, 'settings' => ['theme' => 'dark']]) {
+            throw new \RuntimeException('Casting benchmark produced an invalid result.');
+        }
     }
 }
