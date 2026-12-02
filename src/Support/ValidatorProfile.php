@@ -83,6 +83,7 @@ final readonly class ValidatorProfile
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \InvalidArgumentException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
      */
     public function apply(Validator $validator): Validator
     {
@@ -415,6 +416,7 @@ final readonly class ValidatorProfile
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
      */
     private function applyInput(Validator $validator): void
     {

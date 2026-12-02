@@ -16,13 +16,27 @@ final readonly class CompiledValidator
         $this->validator->freeze();
     }
 
-    /** @param array<int|string,mixed> $data */
+    /**
+     * @param array<int|string,mixed> $data
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     public function validate(array $data): ValidationResult
     {
         return $this->validator->validate($data);
     }
 
-    /** @param array<int|string,mixed> $data */
+    /**
+     * @param array<int|string,mixed> $data
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     public function validateWithRunwire(
         array $data,
         \Infocyph\Runwire\RuntimeContext $runtime,

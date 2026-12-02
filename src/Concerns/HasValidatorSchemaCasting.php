@@ -41,7 +41,12 @@ trait HasValidatorSchemaCasting
         $node['required'][] = $segment;
     }
 
-    /** @param list<callable(mixed):mixed> $castDefinition */
+    /**
+     * @param list<callable(mixed):mixed> $castDefinition
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     protected function applyCastDefinition(
         mixed $value,
         array $castDefinition,
@@ -296,7 +301,12 @@ trait HasValidatorSchemaCasting
         return Sanitizer::{$cast}($value);
     }
 
-    /** @param list<callable(mixed):mixed> $pipeline */
+    /**
+     * @param list<callable(mixed):mixed> $pipeline
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     protected function applySanitizerPipeline(mixed $value, array $pipeline, ?RunwireExecution $execution = null): mixed
     {
         if ($execution !== null) {

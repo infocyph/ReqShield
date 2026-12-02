@@ -360,6 +360,9 @@ trait HasValidatorRuntime
     /**
      * @param array<int|string, mixed> $data
      * @param RuleMap $rules
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function evaluateCondition(
         mixed $condition,
@@ -398,6 +401,7 @@ trait HasValidatorRuntime
      * } $context
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
      */
     protected function executeBatchedRules(array &$context, ?RunwireExecution $execution = null): void
     {

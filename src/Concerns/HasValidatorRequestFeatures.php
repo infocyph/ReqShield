@@ -126,6 +126,9 @@ trait HasValidatorRequestFeatures
      *   expensiveBatch:array<int,mixed>,
      *   execution?:\Infocyph\ReqShield\Support\RunwireExecution|null
      * } $context
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function executeAfterValidationCallbacks(
         array $data,

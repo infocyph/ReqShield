@@ -40,6 +40,7 @@ class SchemaCompiler
      * @return array<string,FieldPlan>
      * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
      */
     public function compile(array $rules): array
     {
@@ -583,6 +584,7 @@ class SchemaCompiler
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
      */
     protected function parseRule(mixed $rule): Rule
     {
@@ -620,6 +622,7 @@ class SchemaCompiler
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
      * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function parseStringRule(string $rule): Rule
     {

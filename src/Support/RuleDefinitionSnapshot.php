@@ -12,6 +12,7 @@ final class RuleDefinitionSnapshot
     /**
      * @param array<int,array{field:string,rules:string|array<int,mixed>,condition:callable}> $rules
      * @return array<int,array{field:string,rules:string|array<int,mixed>,condition:callable}>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     public static function conditionalRules(array $rules): array
     {

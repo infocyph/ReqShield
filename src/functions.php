@@ -15,6 +15,7 @@ if (!function_exists(__NAMESPACE__ . '\\validator')) {
      *
      * @example validator(['email' => 'required|email'])->validate($data);
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     function validator(array $rules, ?DatabaseProvider $db = null): Validator
     {
@@ -39,6 +40,11 @@ if (!function_exists(__NAMESPACE__ . '\\validate')) {
      * $result = validate(['email' => 'required|email'], $_POST);
      * if ($result->passes()) { ... }
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     function validate(
         array $rules,
@@ -83,6 +89,11 @@ if (!function_exists(__NAMESPACE__ . '\\passes')) {
      *
      * @example if (passes(['email' => 'required|email'], $_POST)) { ... }
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     function passes(
         array $rules,
@@ -105,6 +116,11 @@ if (!function_exists(__NAMESPACE__ . '\\fails')) {
      *
      * @example if (fails(['email' => 'required|email'], $_POST)) { ... }
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     function fails(
         array $rules,

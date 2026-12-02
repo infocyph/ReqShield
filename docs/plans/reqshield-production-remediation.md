@@ -166,3 +166,7 @@ Verified B03n baseline on job 143159943561: Psalm 282 (down 49), PHPStan 2 (call
 ### B04i — benchmark discovery and propagated exceptions
 
 Targeted 35 benchmark throw-site diagnostics and 11 externally discovered PhpBench classes (46), plus resolver closure nullability and protected-access diagnostics (48). Annotate actual framework-discovered entry points; no analyzer suppression. Use reflection only during resolver benchmark setup rather than an inaccessible bound call; measured closure still exercises the cached resolver, with result type validation. This changes benchmark harness overhead; compare only equivalent subjects/configurations and do not infer production regression from this change. FLOW-02 / PERF-06 pending CI.
+
+### B03p — transitive public and internal source exceptions
+
+Verified analysis 143163359431: PHPStan zero again; Psalm 382, increased by newly exposed transitive exception contracts (235) despite removal of benchmark dead-code diagnostics. Addressed 97 source diagnostics across 38 declarations on this exact baseline. Existing behavior unchanged. QA style issue in ResolverBench recorded for next benchmark correction. FLOW-02 / COMPAT-04 / TYPE-02 pending verification.

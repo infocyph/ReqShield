@@ -44,6 +44,7 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
     /**
      * @throws \InvalidArgumentException
      * @throws \UnexpectedValueException
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
      */
     #[\Override]
     public function batchExists(string $table, array $checks): array
@@ -54,6 +55,7 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
     /**
      * @throws \InvalidArgumentException
      * @throws \UnexpectedValueException
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
      */
     #[\Override]
     public function batchUnique(string $table, array $checks): array
@@ -131,6 +133,11 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
      * @return list<int>
      * @throws \InvalidArgumentException
      * @throws \Infocyph\DBLayer\Exceptions\QueryException
+     * @throws \Infocyph\DBLayer\Exceptions\ConnectionException
+     * @throws \Infocyph\DBLayer\Exceptions\SecurityException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     private function batchExistsOn(Connection $connection, string $table, array $checks): array
     {
@@ -155,6 +162,11 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
      * @return list<int>
      * @throws \InvalidArgumentException
      * @throws \Infocyph\DBLayer\Exceptions\QueryException
+     * @throws \Infocyph\DBLayer\Exceptions\ConnectionException
+     * @throws \Infocyph\DBLayer\Exceptions\SecurityException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     private function batchUniqueOn(Connection $connection, string $table, array $checks): array
     {

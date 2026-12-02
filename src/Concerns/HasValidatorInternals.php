@@ -388,6 +388,9 @@ trait HasValidatorInternals
     /**
      * @param array<int|string, mixed> $data
      * @param RuleMap $rules
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function invokeConditionalCallback(
         callable $callback,
@@ -803,6 +806,8 @@ trait HasValidatorInternals
      * @return array{0:array<int|string,mixed>,1:ValidationPlan}
      * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \InvalidArgumentException
      */
     protected function prepareNestedData(
         array $data,
@@ -1212,7 +1217,11 @@ trait HasValidatorInternals
         return $this->resolveLocaleMessage($ruleName);
     }
 
-    /** @param array<int|string,mixed> $activeRules */
+    /**
+     * @param array<int|string,mixed> $activeRules
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     protected function resolvePlanForRules(
         array $activeRules,
         string $activeRulesCacheKey,

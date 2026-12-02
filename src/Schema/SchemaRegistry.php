@@ -235,6 +235,7 @@ final class SchemaRegistry
     /**
      * @param array<string,mixed> $schema
      * @return array<string,mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     private function snapshotSchema(array $schema): array
     {
