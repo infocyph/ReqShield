@@ -21,6 +21,7 @@ class Size extends AbstractSizeRule
     #[\Override]
     protected function passesForSize(int|float|string $size): bool
     {
-        return $size === $this->target;
+        // Compare numeric magnitude, not PHP's int/float/string representation.
+        return is_numeric($size) && $size == $this->target;
     }
 }

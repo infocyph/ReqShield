@@ -314,6 +314,10 @@ The field under validation must have a size between the given min and max.
 size
 ~~~~
 The field under validation must have a size matching the given value.
+Exact size compares numeric magnitude rather than PHP representation: integer
+and float measurements of the same size are equivalent. Numeric strings are
+measured numerically, other strings by multibyte character length, arrays by
+count, and upload size metadata by kilobytes.
 
 .. code-block:: php
 

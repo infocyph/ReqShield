@@ -1399,3 +1399,16 @@ test('public aliases and message bags preserve numeric field keys', function () 
         ->and($bag->last('7'))->toBe('Invalid')
         ->and(iterator_to_array($bag))->toBe([7 => ['Invalid']]);
 });
+
+test('exact size compares numeric magnitude in mutable and compiled validation', function () {
+    $builder = Validator::make(['value' => 'required|size:2']);
+    foreach ([$builder, new \Infocyph\ReqShield\CompiledValidator($builder)] as $validator) {
+        foreach ([2, 2.0, '2', 'é文', [1, 2], ['size' => 2048]] as $value) {
+            expect($validator->validate(['value' => $value])->passes())->toBeTrue();
+        }
+
+        foreach ([3, 2.5, '3', 'é文a', [1], ['size' => 2049]] as $value) {
+            expect($validator->validate(['value' => $value])->hasError('value'))->toBeTrue();
+        }
+    }
+});
