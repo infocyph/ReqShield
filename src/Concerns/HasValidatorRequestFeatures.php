@@ -211,7 +211,8 @@ trait HasValidatorRequestFeatures
 
         if ($this->stripUnknownFields) {
             foreach ($unknownFields as $field) {
-                $this->removeNestedPath($preparedData, $field);
+                unset($preparedData[$field]);
+                $this->pruneParentPath($preparedData, $field);
             }
 
             return;
@@ -233,7 +234,7 @@ trait HasValidatorRequestFeatures
         }
     }
 
-    /** @param array<string,mixed> $validated */
+    /** @param array<int|string,mixed> $validated */
     protected function pruneParentPath(array &$validated, string $field): void
     {
         $segments = explode('.', $field);

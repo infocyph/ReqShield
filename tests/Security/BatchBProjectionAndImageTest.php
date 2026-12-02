@@ -265,6 +265,8 @@ test('cast descendants agree with validated ancestors without restoring stripped
         expect($result->passes())->toBeTrue()
             ->and($result->validated()['rows'])->toBe($expectedRaw)
             ->and($result->safe()['rows'])->toBe($expectedRaw)
+            ->and($result->validated()['rows.2'])->toBe($expectedRaw[2])
+            ->and($result->safe()['rows.2'])->toBe($expectedRaw[2])
             ->and($result->typed()['rows'])->toBe($expectedTyped)
             ->and($result->typed()['rows.2'])->toBe($expectedTyped[2])
             ->and($result->typed()['rows.named'])->toBe($expectedTyped['named'])

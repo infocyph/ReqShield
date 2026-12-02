@@ -106,18 +106,13 @@ trait HasValidatorSchemaCasting
         );
 
         foreach ($wildcardCasts as $fieldPattern => $castDefinition) {
-            $pattern = $this->castWildcardRegexes[$fieldPattern];
-
-            foreach ($typed as $field => $value) {
-                if (preg_match($pattern, (string) $field) !== 1) {
-                    continue;
-                }
-
-                $typed[$field] = $this->applyCastDefinition($value, $castDefinition, $execution);
-                if (str_contains((string) $field, '.')) {
-                    $castPaths[$field] = true;
-                }
-            }
+            $this->applyWildcardCast(
+                $typed,
+                $castPaths,
+                $this->castWildcardRegexes[$fieldPattern],
+                $castDefinition,
+                $execution,
+            );
         }
 
         foreach (array_keys($castPaths) as $field) {
@@ -583,6 +578,34 @@ trait HasValidatorSchemaCasting
         return str_contains((string) $rawValue, '.')
             ? (float) $rawValue
             : (int) $rawValue;
+    }
+
+    /**
+     * @param DataMap $typed
+     * @param array<int|string,true> $castPaths
+     * @param non-empty-string $pattern
+     * @param list<callable(mixed):mixed> $castDefinition
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
+    private function applyWildcardCast(
+        array &$typed,
+        array &$castPaths,
+        string $pattern,
+        array $castDefinition,
+        ?RunwireExecution $execution,
+    ): void {
+        foreach ($typed as $field => $value) {
+            if (preg_match($pattern, (string) $field) !== 1) {
+                continue;
+            }
+
+            $typed[$field] = $this->applyCastDefinition($value, $castDefinition, $execution);
+            if (str_contains((string) $field, '.')) {
+                $castPaths[$field] = true;
+            }
+        }
     }
 
     /** @param DataMap $typed */
