@@ -63,7 +63,7 @@ Before releasing a new revision:
 * Verify clean production-only installs both without optional packages and
   with the supported DBLayer/Runwire chain, including a live advisory audit.
 * Run PHPForge processing, detailed checks and the release guard with all
-  configured detectors and thresholds active. Check native PHP 8.4/8.5,
+  configured detectors and thresholds active. Check native PHP 8.4/8.5/8.6,
   stable/lowest dependencies and ``E_ALL``.
 * Build Sphinx with warnings treated as errors and run the documented host
   and intermediary integration examples.
@@ -122,3 +122,15 @@ zero retained tasks or database bindings. The local Composer archive contained
 passed without optional integrations and with the supported integration chain.
 This record describes that candidate; subsequent cleanup or release commits
 require their own final-revision checks.
+
+Production Remediation Candidate
+--------------------------------
+
+The host comparison now runs independently against both exact tags 3.2 and
+3.3.1. The 3.3.1 lane is the immediate published predecessor; the 3.2 lane
+retains the historical comparison. The same endpoint, sample duration,
+concurrency levels, correctness checks, 2% regression budget and 5% variation
+bound apply to both lanes. Results and artifacts identify the baseline.
+DBLayer 6.2 and Runwire 4.0.1 are the current optional development integration
+chain for native parity and the worker soak. Do not infer broader throughput
+certification from the existing nested/wildcard HTTP fixture.

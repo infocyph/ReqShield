@@ -1,4 +1,4 @@
-name: PHP-FPM 3.2-to-3.3 RPM Regression
+name: PHP-FPM RPM Regression
 
 on:
   pull_request:
@@ -14,19 +14,23 @@ permissions:
 
 jobs:
   http-rpm:
-    name: Comparable PHP-FPM HTTP throughput and correctness
+    name: Comparable PHP-FPM throughput vs ${{ matrix.baseline }}
     runs-on: ubuntu-latest
     timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        baseline: ['3.2', '3.3.1']
     steps:
       - name: Checkout candidate
         uses: actions/checkout@v4
         with:
           path: candidate
 
-      - name: Checkout exact baseline tag 3.2
+      - name: Checkout exact baseline tag
         uses: actions/checkout@v4
         with:
-          ref: '3.2'
+          ref: ${{ matrix.baseline }}
           path: baseline
 
       - name: Set up PHP 8.4
@@ -114,6 +118,7 @@ jobs:
 
       - name: Repeated paired successful host RPM measurements
         env:
+          REQSHIELD_BENCH_BASELINE: ${{ matrix.baseline }}
           REQSHIELD_BENCH_WINDOW_SECONDS: '10'
           REQSHIELD_BENCH_TRIALS: '3'
         run: python3 candidate/probes/host-http/compare.py
@@ -122,6 +127,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: reqshield-3.2-vs-3.3-fpm-rpm
+          name: reqshield-${{ matrix.baseline }}-vs-candidate-fpm-rpm
           path: reqshield-host-rpm-report.json
           if-no-files-found: ignore

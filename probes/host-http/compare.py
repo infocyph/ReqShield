@@ -130,7 +130,7 @@ def main():
         "environment": platform.platform(),
         "python": sys.version,
         "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "baseline": "git tag 3.2",
+        "baseline": "git tag " + os.getenv("REQSHIELD_BENCH_BASELINE", "3.2"),
         "candidate": os.getenv("GITHUB_SHA", "branch checkout"),
         "php": subprocess.check_output(["php", "-v"], text=True).splitlines()[0],
         "fpm": subprocess.check_output(["docker", "exec", "reqshield-fpm", "php-fpm", "-v"], text=True).splitlines()[0],
