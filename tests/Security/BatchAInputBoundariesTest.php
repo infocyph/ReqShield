@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Infocyph\ReqShield\CompiledValidator;
 use Infocyph\ReqShield\Exceptions\InputLimitException;
 use Infocyph\ReqShield\Support\HashAlgorithm;
 use Infocyph\ReqShield\Support\NestedValidator;
@@ -182,3 +183,61 @@ test('wildcard captures cannot inject rule delimiters into dependency expression
         ->toThrow(InvalidArgumentException::class);
 })->with(['comma' => 'alice,1', 'pipe injection' => 'alice,1|exclude|same:ignored'])
     ->with([false, true])->with([false, true]);
+
+test('wildcard sanitizers use the transformed parent rather than stale descendants', function () {
+    $builder = Validator::make([
+        'rows' => 'array',
+        'rows.*' => 'array',
+        'rows.*.label' => 'required|string',
+    ])->setSanitizers([
+        'rows.*' => [static fn(mixed $row): array => is_array($row) ? ['label' => ' NEW '] : []],
+        'rows.*.label' => ['trim', 'lowercase'],
+    ]);
+    $input = ['rows' => [2 => ['label' => ' OLD ', 'private' => true]]];
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $result = $validator->validate($input);
+
+        expect($result->passes())->toBeTrue()
+            ->and($result->safe()['rows'])->toBe([2 => ['label' => 'new']])
+            ->and($result->safe()['rows.2'])->toBe(['label' => 'new'])
+            ->and($result->safe()['rows.2.label'])->toBe('new');
+    }
+    expect($input)->toBe(['rows' => [2 => ['label' => ' OLD ', 'private' => true]]]);
+});
+
+test('wildcard sanitizers preserve scalar replacement and flat input normalization', function () {
+    $builder = Validator::make(['rows.*' => 'required|string'])
+        ->setSanitizers(['rows.*' => ['jsonEncode']]);
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['rows' => [3 => ['value' => 1]]])->safe())
+            ->toBe(['rows.3' => '{"value":1}']);
+    }
+
+    $flat = Validator::make(['rows.*.label' => 'required|string'])
+        ->setSanitizers(['rows.*.label' => ['trim', 'lowercase']]);
+    foreach ([$flat, new CompiledValidator($flat)] as $validator) {
+        expect($validator->validate(['rows.2.label' => ' A '])->safe())
+            ->toBe(['rows.2.label' => 'a']);
+    }
+});
+
+test('wildcard sanitizer expansion is bounded before a subsequent pipeline', function () {
+    $calls = 0;
+    $builder = Validator::make(['rows.*.*' => 'integer'])
+        ->limits(maxFields: 6)
+        ->setSanitizers([
+            'rows.*' => [static fn(mixed $row): array => is_array($row) ? range(1, 20) : []],
+            'rows.*.*' => [static function (mixed $value) use (&$calls): mixed {
+                ++$calls;
+
+                return $value;
+            }],
+        ]);
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        expect(fn() => $validator->validate(['rows' => [[1]]]))->toThrow(InputLimitException::class);
+    }
+    expect($calls)->toBe(0);
+});
