@@ -7,6 +7,9 @@ namespace Infocyph\ReqShield\Tests\Schema;
 use Infocyph\ReqShield\Exceptions\FrozenSchemaRegistryException;
 use Infocyph\ReqShield\Exceptions\InvalidSchemaException;
 use Infocyph\ReqShield\Schema\SchemaRegistry;
+use PHPUnit\Framework\Assert;
+use Infocyph\ReqShield\Tests\Fixtures\Validation\MutableAuditRule;
+use Infocyph\ReqShield\Tests\Fixtures\Validation\NestedStateRule;
 
 test('schema registry defines reads and lists named schemas', function () {
     $registry = new SchemaRegistry();
@@ -142,29 +145,7 @@ test('schema registry rejects empty names and invalid field keys', function () {
 });
 
 test('schema registry snapshots mutable rule objects on write and read', function () {
-    $rule = new class implements \Infocyph\ReqShield\Contracts\Rule {
-        public bool $passes = true;
-
-        #[\Override]
-        public function cost(): int
-        {
-            return 1;
-        }
-
-        #[\Override]
-        public function message(string $field): string
-        {
-            return "The {$field} is invalid.";
-        }
-
-        #[\Override]
-        public function passes(mixed $value, string $field, array $data): bool
-        {
-            unset($value, $field, $data);
-
-            return $this->passes;
-        }
-    };
+    $rule = new MutableAuditRule();
 
     $registry = (new SchemaRegistry([
         'mutable' => ['value' => [$rule]],
@@ -172,15 +153,18 @@ test('schema registry snapshots mutable rule objects on write and read', functio
     $rule->passes = false;
 
     $first = $registry->get('mutable');
+    Assert::assertIsArray($first['value']);
     $storedRule = $first['value'][0];
-    expect($storedRule)->toBeInstanceOf(\Infocyph\ReqShield\Contracts\Rule::class)
-        ->and($storedRule->passes(null, 'value', []))->toBeTrue();
+    Assert::assertInstanceOf(MutableAuditRule::class, $storedRule);
+    expect($storedRule->passes(null, 'value', ['value' => null]))->toBeTrue();
 
     $storedRule->passes = false;
     $second = $registry->get('mutable');
+    Assert::assertIsArray($second['value']);
     $freshRule = $second['value'][0];
+    Assert::assertInstanceOf(MutableAuditRule::class, $freshRule);
 
-    expect($freshRule->passes(null, 'value', []))->toBeTrue();
+    expect($freshRule->passes(null, 'value', ['value' => null]))->toBeTrue();
 });
 
 test('schema registry rejects rules whose clone shares nested mutable state', function () {
@@ -197,11 +181,19 @@ test('frozen registry and compiled snapshots isolate custom cloned nested rule s
     $rule->config->allow = false;
 
     foreach ([$registry->get('isolated'), $registry->schema('isolated'), $registry->all()['isolated']] as $schema) {
-        expect($schema['value'][0]->config->allow)->toBeTrue();
-        $schema['value'][0]->config->allow = false;
+        Assert::assertIsArray($schema);
+        Assert::assertIsArray($schema['value']);
+        $snapshot = $schema['value'][0];
+        Assert::assertInstanceOf(NestedStateRule::class, $snapshot);
+        expect($snapshot->config->allow)->toBeTrue();
+        $snapshot->config->allow = false;
     }
 
-    expect($registry->get('isolated')['value'][0]->config->allow)->toBeTrue()
+    $fresh = $registry->get('isolated');
+    Assert::assertIsArray($fresh['value']);
+    $snapshot = $fresh['value'][0];
+    Assert::assertInstanceOf(NestedStateRule::class, $snapshot);
+    expect($snapshot->config->allow)->toBeTrue()
         ->and($compiled->validate(['value' => 'first'])->passes())->toBeTrue()
         ->and($compiled->validate(['value' => 'second'])->passes())->toBeTrue();
 });

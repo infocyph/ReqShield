@@ -9,6 +9,7 @@ use Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException;
 use Infocyph\ReqShield\Support\ValidatorProfile;
 use Infocyph\ReqShield\Tests\Fixtures\Validation\ProfileDto;
 use Infocyph\ReqShield\Validator;
+use PHPUnit\Framework\Assert;
 
 test('validator profile normalizes Foundation-compatible scalar options', function () {
     $profile = ValidatorProfile::fromArray([
@@ -63,7 +64,9 @@ test('validator profile overlays nested option maps without mutating the base pr
         'limits' => ['max_fields' => 100],
     ]);
 
-    expect($base->toArray()['limits'])->toBe([
+    $baseOptions = $base->toArray();
+    Assert::assertArrayHasKey('limits', $baseOptions);
+    expect($baseOptions['limits'])->toBe([
         'max_depth' => 64,
         'max_fields' => 500,
     ])->and($derived->toArray())->toMatchArray([
@@ -177,8 +180,8 @@ test('validator profile applies messages locale packs and dto mapping', function
         'age' => '21',
     ])->toDTO();
 
-    expect($dto)->toBeInstanceOf(ProfileDto::class)
-        ->and($dto->email)->toBe('ada@example.com')
+    Assert::assertInstanceOf(ProfileDto::class, $dto);
+    expect($dto->email)->toBe('ada@example.com')
         ->and($dto->age)->toBe(21);
 });
 

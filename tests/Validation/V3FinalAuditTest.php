@@ -11,6 +11,7 @@ use Infocyph\ReqShield\Rules\StringRule;
 use Infocyph\ReqShield\Tests\Fixtures\Validation\AuditDatabaseProvider;
 use Infocyph\ReqShield\Tests\Fixtures\Validation\MutableAuditRule;
 use Infocyph\ReqShield\Validator;
+use PHPUnit\Framework\Assert;
 
 test('pure schema cache identity is collision safe and order sensitive', function () {
     Validator::clearPlanCache();
@@ -239,13 +240,23 @@ test('JSON Schema export uses conservative ReqShield semantic extensions', funct
         'conditional' => 'required_if:status,active',
     ], new AuditDatabaseProvider())->exportSchema('json_schema');
 
-    expect($schema['properties']['site']['x-reqshield-active-url'])->toBeTrue()
-        ->and($schema['properties']['team_id']['x-reqshield-exists'])->toBe([
+    $properties = $schema['properties'];
+    Assert::assertIsArray($properties);
+    $site = $properties['site'];
+    $team = $properties['team_id'];
+    $date = $properties['date'];
+    $copy = $properties['copy'];
+    Assert::assertIsArray($site);
+    Assert::assertIsArray($team);
+    Assert::assertIsArray($date);
+    Assert::assertIsArray($copy);
+    expect($site['x-reqshield-active-url'])->toBeTrue()
+        ->and($team['x-reqshield-exists'])->toBe([
             'table' => 'teams',
             'column' => 'id',
         ])
-        ->and($schema['properties']['date']['x-reqshield-date-format'])->toBe('Y-m-d')
-        ->and($schema['properties']['date'])->not->toHaveKey('format')
-        ->and($schema['properties']['copy']['x-reqshield-same'])->toBe('source')
+        ->and($date['x-reqshield-date-format'])->toBe('Y-m-d')
+        ->and($date)->not->toHaveKey('format')
+        ->and($copy['x-reqshield-same'])->toBe('source')
         ->and($schema['required'])->not->toContain('conditional');
 });

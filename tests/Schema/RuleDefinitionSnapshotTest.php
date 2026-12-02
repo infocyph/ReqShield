@@ -7,6 +7,7 @@ namespace Infocyph\ReqShield\Tests\Schema;
 use Infocyph\ReqShield\Exceptions\InvalidSchemaException;
 use Infocyph\ReqShield\Support\RuleDefinitionSnapshot;
 use Infocyph\ReqShield\Tests\Fixtures\Validation\NestedStateRule;
+use PHPUnit\Framework\Assert;
 
 test('rule snapshots reject mutable descendants even when their parent is cloned', function () {
     $rule = new NestedStateRule();
@@ -36,6 +37,7 @@ test('rule snapshots preserve documented callback ownership and immutable values
     $rule->config->date = new \DateTimeImmutable('2026-01-01');
     $rule->config->enum = \Infocyph\ReqShield\Tests\Fixtures\ReqShieldStatus::cases()[0];
     $copy = RuleDefinitionSnapshot::rule($rule);
+    Assert::assertInstanceOf(NestedStateRule::class, $copy);
 
     expect($copy)->not->toBe($rule)
         ->and($copy->config)->not->toBe($rule->config)
@@ -46,8 +48,9 @@ test('rule snapshots preserve documented callback ownership and immutable values
 
 test('rule snapshots reject opaque internal containers instead of sharing hidden objects', function () {
     $rule = new NestedStateRule();
-    $rule->config->storage = new \SplObjectStorage();
-    $rule->config->storage->offsetSet((object) ['allow' => true]);
+    $storage = new \SplObjectStorage();
+    $storage->offsetSet((object) ['allow' => true]);
+    $rule->config->storage = $storage;
 
     expect(fn() => RuleDefinitionSnapshot::rule($rule))->toThrow(InvalidSchemaException::class);
 });

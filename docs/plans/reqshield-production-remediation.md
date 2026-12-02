@@ -128,3 +128,7 @@ Marked the first 56 registered non-final built-in rule classes as public API. Th
 ### B03k — remaining public rule and primary API contracts
 
 Marked 49 remaining registered built-ins plus Validator and Sanitizer as existing public API (51 targeted ClassMustBeFinal diagnostics). These entry points are documented and available to consumers; existing inheritance remains compatible. No internal class finality decisions or detector changes. Combined B03j/k cover all 105 reported non-final builtin rule classes and two primary APIs. FLOW-02 / COMPAT-02 / STRUCT-14: verify on new head; one batch = one commit.
+
+### B04e — schema, compiled and profile test contracts
+
+Targeted 55 PHPStan diagnostics in five test suites (17 registry, 15 rule snapshots, 9 compiled, 9 schema export, 5 profile) by executable type assertions and a precise stdClass fixture contract. Reuse existing mutable audit rule with matching field data; all isolation and export assertions retained. No source behavior or detector changes. FLOW-02 / TYPE-01: CI pending.

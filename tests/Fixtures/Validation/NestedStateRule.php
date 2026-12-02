@@ -8,11 +8,12 @@ use Infocyph\ReqShield\Contracts\Rule;
 
 final class NestedStateRule implements Rule
 {
-    public readonly object $config;
+    public readonly \stdClass $config;
 
     public function __construct(private bool $detach = true)
     {
-        $this->config = (object) ['allow' => true];
+        $this->config = new \stdClass();
+        $this->config->allow = true;
     }
 
     public function __clone(): void
