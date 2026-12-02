@@ -47,8 +47,8 @@ jobs:
         run: |
           (cd baseline && composer install --no-dev --prefer-dist --no-interaction --no-progress)
           (cd candidate && composer install --no-dev --prefer-dist --no-interaction --no-progress)
-          cp candidate/probes/host-http/endpoint.php baseline/endpoint.php
-          cp candidate/probes/host-http/endpoint.php candidate/endpoint.php
+          mkdir -p baseline/probes/host-http
+          cp candidate/probes/host-http/endpoint.php baseline/probes/host-http/endpoint.php
 
       - name: Start real PHP 8.4 FPM container and nginx on two ports
         run: |
@@ -80,7 +80,7 @@ jobs:
               root REQSHIELD_BASELINE;
               location = /endpoint.php {
                 include /etc/nginx/fastcgi_params;
-                fastcgi_param SCRIPT_FILENAME /workspace/baseline/endpoint.php;
+                fastcgi_param SCRIPT_FILENAME /workspace/baseline/probes/host-http/endpoint.php;
                 fastcgi_pass 127.0.0.1:9123;
               }
             }
@@ -89,7 +89,7 @@ jobs:
               root REQSHIELD_CANDIDATE;
               location = /endpoint.php {
                 include /etc/nginx/fastcgi_params;
-                fastcgi_param SCRIPT_FILENAME /workspace/candidate/endpoint.php;
+                fastcgi_param SCRIPT_FILENAME /workspace/candidate/probes/host-http/endpoint.php;
                 fastcgi_pass 127.0.0.1:9123;
               }
             }

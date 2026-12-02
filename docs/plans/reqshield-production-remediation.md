@@ -198,3 +198,7 @@ Release guard on `3bb85fc` (job 143166721801) passed 387 tests / 4534 assertions
 ### B04n — final benchmark propagation on 3bb85fc baseline
 
 Documented 90 benchmark throw-site diagnostics across 23 methods from analyzer job 143166978151, matching actual operations. Full baseline PHPStan passed, QA/benchmarks/DB parity/soak/FPM/docs passed, Psalm 182. No benchmark workload changes. FLOW-02 / PERF-06 pending hosted verification.
+
+### B03s — optional platform, probe and fixture boundaries
+
+Resolve iconv/ICU truthiness without dropping cross-platform libiconv handling, preserve legacy exception and public MIME utility extensibility, document the existing BaseRule context hook rather than deleting consumer override behavior, assert optional fixture keys through the existing checked path helper, document fixture exceptions, use explicit environment defaults (preserving literal zero), and keep the FPM probe at its repository-relative location in both baseline/candidate deployments. No quality-gate changes. This is a residual mixed queue smaller than 50; actual diagnostics to be confirmed. FLOW-02 / COMPAT-02 / OPS-07 pending CI.

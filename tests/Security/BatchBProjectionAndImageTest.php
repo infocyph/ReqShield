@@ -73,6 +73,7 @@ test('MIME rules reject unsafe paths before invoking stream wrappers', function 
     $wrapper = new class {
         public mixed $context = null;
 
+        /** @throws \RuntimeException */
         public function url_stat(string $path, int $flags): never
         {
             throw new RuntimeException(sprintf('MIME validation must not stat %s (flags %d).', $path, $flags));
@@ -155,6 +156,7 @@ test('uploaded seekable memory stream preserves cursor and ignores remote metada
 
         public function isSeekable(): bool { return true; }
 
+        /** @throws \RuntimeException */
         public function read(int $length): string
         {
             if ($length < 1) {

@@ -15,7 +15,8 @@ use Infocyph\Runwire\RequestContext;
 use Infocyph\Runwire\Runtime\Enum\CancellationReason;
 use Infocyph\Runwire\RuntimeContext;
 
-$seconds = (int) (getenv('REQSHIELD_SOAK_SECONDS') ?: '300');
+$configuredSeconds = getenv('REQSHIELD_SOAK_SECONDS');
+$seconds = (int) ($configuredSeconds === false || $configuredSeconds === '' ? '300' : $configuredSeconds);
 if ($seconds < 300) {
     throw new InvalidArgumentException('Release soak requires at least 300 seconds.');
 }

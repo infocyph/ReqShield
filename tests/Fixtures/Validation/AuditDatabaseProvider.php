@@ -31,8 +31,9 @@ final class AuditDatabaseProvider implements DatabaseProvider
      *   include_trashed?:bool,soft_delete_column?:string|null
      * }> $checks
      * @return list<int>
+     * @throws \InvalidArgumentException
      */
-    private function response(string $table, array $checks): array
+    private function responsestring $table, array $checks): array
     {
         if ($table === '') {
             throw new \InvalidArgumentException('Database table cannot be empty.');

@@ -11,7 +11,10 @@ final class MockDatabaseProvider implements DatabaseProvider
     /** @var array<string,list<array<string,mixed>>> */
     private array $data = [];
 
-    /** @param list<array<string,mixed>> $rows */
+    /**
+     * @param list<array<string,mixed>> $rows
+     * @throws \InvalidArgumentException
+     */
     public function addData(string $table, array $rows): void
     {
         if ($rows === []) {

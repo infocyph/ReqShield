@@ -9,6 +9,12 @@ use Infocyph\ReqShield\Support\ValueStringifier;
 
 abstract class BaseRule implements Rule
 {
+    /**
+     * Optional extension hook invoked by built-in rules before validation.
+     * The default implementation intentionally performs no work.
+     *
+     * @api
+     */
     protected function consumeRuleContext(
         mixed $value = null,
         mixed $field = null,

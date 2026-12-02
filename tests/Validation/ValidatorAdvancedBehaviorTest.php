@@ -236,7 +236,7 @@ test('unique rule forwards soft-delete options in batch payload', function () {
 
             $failed = [];
             foreach ($checks as $check) {
-                $withTrashed = (bool)($check['include_trashed'] ?? false);
+                $withTrashed = $check['include_trashed'] ?? false;
                 if ($withTrashed && ($check['value'] ?? null) === 'taken@example.com') {
                     $failed[] = $check['id'];
                 }
@@ -258,14 +258,10 @@ test('unique rule forwards soft-delete options in batch payload', function () {
     expect($softAware->validate(['email' => 'taken@example.com'])->passes())->toBeTrue();
     expect($withTrashed->validate(['email' => 'taken@example.com'])->fails())->toBeTrue();
     expect($provider->uniquePayloads)->toHaveCount(2);
-    Assert::assertArrayHasKey('include_trashed', $provider->uniquePayloads[0]['checks'][0]);
-    expect($provider->uniquePayloads[0]['checks'][0]['include_trashed'])->toBeFalse();
-    Assert::assertArrayHasKey('soft_delete_column', $provider->uniquePayloads[0]['checks'][0]);
-    expect($provider->uniquePayloads[0]['checks'][0]['soft_delete_column'])->toBe('deleted_at');
-    Assert::assertArrayHasKey('include_trashed', $provider->uniquePayloads[1]['checks'][0]);
-    expect($provider->uniquePayloads[1]['checks'][0]['include_trashed'])->toBeTrue();
-    Assert::assertArrayHasKey('soft_delete_column', $provider->uniquePayloads[1]['checks'][0]);
-    expect($provider->uniquePayloads[1]['checks'][0]['soft_delete_column'])->toBeNull();
+    expect(reqShieldSchemaValue($provider->uniquePayloads[0]['checks'][0], 'include_trashed'))->toBeFalse();
+    expect(reqShieldSchemaValue($provider->uniquePayloads[0]['checks'][0], 'soft_delete_column'))->toBe('deleted_at');
+    expect(reqShieldSchemaValue($provider->uniquePayloads[1]['checks'][0], 'include_trashed'))->toBeTrue();
+    expect(reqShieldSchemaValue($provider->uniquePayloads[1]['checks'][0], 'soft_delete_column'))->toBeNull();
 });
 
 test('unique string syntax rejects advanced positional options', function () {
@@ -312,10 +308,8 @@ test('unique batching preserves id column per check in payload', function () {
 
     expect($provider->uniquePayloads)->toHaveCount(1);
     expect($provider->uniquePayloads[0]['checks'])->toHaveCount(2);
-    Assert::assertArrayHasKey('id_column', $provider->uniquePayloads[0]['checks'][0]);
-    expect($provider->uniquePayloads[0]['checks'][0]['id_column'])->toBe('id');
-    Assert::assertArrayHasKey('id_column', $provider->uniquePayloads[0]['checks'][1]);
-    expect($provider->uniquePayloads[0]['checks'][1]['id_column'])->toBe('uuid');
+    expect(reqShieldSchemaValue($provider->uniquePayloads[0]['checks'][0], 'id_column'))->toBe('id');
+    expect(reqShieldSchemaValue($provider->uniquePayloads[0]['checks'][1], 'id_column'))->toBe('uuid');
 });
 
 test('file rules support uploaded file objects', function () {

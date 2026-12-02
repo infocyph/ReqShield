@@ -65,8 +65,8 @@ test('validator profile overlays nested option maps without mutating the base pr
     ]);
 
     $baseOptions = $base->toArray();
-    Assert::assertArrayHasKey('limits', $baseOptions);
-    expect($baseOptions['limits'])->toBe([
+    expect($baseOptions)->toHaveKey('limits');
+    expect($baseOptions['limits'] ?? null)->toBe([
         'max_depth' => 64,
         'max_fields' => 500,
     ])->and($derived->toArray())->toMatchArray([
