@@ -713,6 +713,7 @@ trait HasValidatorInternals
      * @param array<string, string|array<int, mixed>> $normalized
      * @param array<string, mixed> $schemaSanitizers
      * @param array<string, mixed> $schemaCasts
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function normalizeSingleRuleDefinition(
         mixed $field,
@@ -794,6 +795,7 @@ trait HasValidatorInternals
      *
      * @return array{0:array<int|string,mixed>,1:ValidationPlan}
      * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function prepareNestedData(
         array $data,
@@ -860,6 +862,7 @@ trait HasValidatorInternals
      * @param array<int|string,mixed> $data
      *
      * @return array<int|string,mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function prepareRuntimeRules(array $data, ?RunwireExecution $execution = null): array
     {
@@ -1076,11 +1079,17 @@ trait HasValidatorInternals
         array_shift($this->wildcardSchemaCache);
     }
 
+    /**
+     * @throws \RuntimeException
+     */
     protected function resolveCacheHashAlgorithm(): string
     {
         return HashAlgorithm::require('xxh3');
     }
 
+    /**
+     * @throws \LogicException
+     */
     protected function resolveCallableMaxArity(callable $callback): ?int
     {
         $cacheKey = $this->callableArityCacheKey($callback);

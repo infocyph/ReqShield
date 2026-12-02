@@ -35,6 +35,7 @@ final class BatchExecutor
      * @param array<int,Failure> $failures
      * @param-out array<int,Failure> $failures
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseValidationException
      */
     public function executeBatch(
         array $batch,
@@ -228,6 +229,8 @@ final class BatchExecutor
     /**
      * @param list<Prepared> $prepared
      * @return array<int,true>
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
      */
     private function runGroups(array $prepared, DatabaseProvider $db, ?RunwireExecution $execution = null): array
     {

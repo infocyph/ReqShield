@@ -251,6 +251,9 @@ trait HasValidatorRuntime
         );
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function castToBoolean(mixed $value): bool
     {
         return InputCaster::toBoolean($value);
@@ -390,6 +393,7 @@ trait HasValidatorRuntime
      *     message_resolver:callable():string
      *   }>
      * } $context
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     protected function executeBatchedRules(array &$context, ?RunwireExecution $execution = null): void
     {

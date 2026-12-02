@@ -146,3 +146,7 @@ Release guard on `d414dda` (job 143150206039) passed 387 tests / 4344 assertions
 - Baseline at `1013882`: PHPStan 27; Psalm 377 (PHP 8.5 analysis job 143151857446). QA reported one unused mock callback parameter (job 143151857596).
 - Preserve malformed correlation-ID coverage with explicit mock argument assertions; remove 13 redundant list conversions; type benchmark parameters, verify actual typed benchmark output, assert valid PNG signatures and finite measured duration, and type the Pest placeholder.
 - All changes preserve runtime contracts. Hosted verification pending on this commit; no quality-gate exemptions.
+
+### B03l — propagated source exception contracts
+
+Verified baseline `febc2ba`: PHPStan zero; Psalm 367; all six QA matrix and three benchmark jobs green, documentation, database parity, PHP-FPM regression and Runwire soak passed. Documented 70 propagated throw-site diagnostics across 45 methods using actual call sites and declared callee exceptions. No behavioral or gate changes. FLOW-02 / COMPAT-04 / TYPE-02 pending final-head verification.

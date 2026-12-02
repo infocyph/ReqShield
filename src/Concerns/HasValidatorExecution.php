@@ -34,7 +34,14 @@ trait HasValidatorExecution
         $this->purgeValidatedDescendants($context['validated'], $plan->fields, $context['errors']);
     }
 
-    /** @param array<int|string,mixed> $data */
+    /**
+     * @param array<int|string,mixed> $data
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     protected function validateInternal(array $data, ?RunwireExecution $execution): ValidationResult
     {
         $execution?->checkpoint();

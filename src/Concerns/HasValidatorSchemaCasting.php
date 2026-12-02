@@ -464,6 +464,7 @@ trait HasValidatorSchemaCasting
     /**
      * @param array<string,mixed> $map
      * @return array<string,list<callable(mixed):mixed>>
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
      */
     protected function compileCastMap(array $map): array
     {
