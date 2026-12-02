@@ -82,7 +82,7 @@ test('same compiled validator remains isolated across interleaved Fibers', funct
         Validator::make([
             'token' => 'required|string',
         ])->after(static function (ValidationContext $context): void {
-            \Fiber::suspend($context->get('token'));
+            expect(\Fiber::suspend($context->get('token')))->toBeNull();
         }),
     );
 

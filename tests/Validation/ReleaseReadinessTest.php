@@ -70,8 +70,9 @@ test('wildcard bounds fail before database provider work begins', function () {
 
 test('database infrastructure errors preserve previous exceptions without leaking details', function () {
     $provider = new class implements DatabaseProvider {
+        /** @throws \RuntimeException */
         #[\Override]
-        public function batchExists(string $table, array $checks): array
+        public function batchExists(string $table, array $checks): never
         {
             unset($table, $checks);
 
@@ -101,8 +102,8 @@ test('database infrastructure errors preserve previous exceptions without leakin
         $exception = $caught;
     }
 
-    expect($exception)->toBeInstanceOf(DatabaseValidationException::class)
-        ->and($exception?->getPrevious())->toBeInstanceOf(RuntimeException::class)
-        ->and($exception?->getMessage())->not->toContain('SELECT')
-        ->and($exception?->getMessage())->not->toContain('super-secret-binding');
+    \PHPUnit\Framework\Assert::assertInstanceOf(DatabaseValidationException::class, $exception);
+    expect($exception->getPrevious())->toBeInstanceOf(RuntimeException::class)
+        ->and($exception->getMessage())->not->toContain('SELECT')
+        ->and($exception->getMessage())->not->toContain('super-secret-binding');
 });

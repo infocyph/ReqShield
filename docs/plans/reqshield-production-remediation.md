@@ -178,3 +178,7 @@ Addressed 68 exception diagnostics across 31 methods on analyzer job 14316335943
 ### B04k — validator benchmark propagation
 
 Addressed 63 exception diagnostics across 12 ValidatorBench methods, from analyzer job 143163359431. Preserved all benchmark workload and measurement behavior. FLOW-02 / PERF-06 pending hosted verification.
+
+### B04l — Runwire public factories, leak checks and fixture types
+
+Targeted 50+ test/probe diagnostics from analyzer job 143163359431: replace internal standalone request factory with public RequestContext::create on both supported Runwire 3.0.1/3.1. Replace internal DBLayer binding calls with intentional white-box checks on all four carrier/runtime/request/scope fields (verified on DBLayer 6.1.3/6.1.4); this detects partial state leakage as well. No production introspection introduced. Type cancellation callbacks and mutation closures; preserve Fiber suspension/resume, security PNG signatures, exception assertions and native database cases. White-box property checks are dependent on DBLayer private layout; verify new dependency versions and hosted soak. FLOW-02 / TYPE-01 / DATA-01 / OPS-07 pending CI.

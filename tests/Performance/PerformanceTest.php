@@ -28,7 +28,7 @@ test('performance benchmark completes', function () {
         $validator->validate($data);
     }
 
-    $duration = (microtime(true) - $start) * 1000;
+    $duration = (microtime(true) - $start) * 1000.0;
 
     expect($duration)->toBeGreaterThanOrEqual(0);
     expect(is_finite($duration))->toBeTrue();

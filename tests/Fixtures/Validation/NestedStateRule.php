@@ -16,7 +16,7 @@ final class NestedStateRule implements Rule
         $this->config->allow = true;
     }
 
-    public function __clone(): void
+    public function __clone()
     {
         if ($this->detach) {
             $this->config = clone $this->config;

@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
+use Infocyph\DBLayer\Connection\Connection;
 use Infocyph\DBLayer\DB;
 use Infocyph\ReqShield\Bridge\DBLayerDatabaseProvider;
 use Infocyph\ReqShield\Exceptions\DatabaseValidationException;
 use Infocyph\ReqShield\Rules\Callback;
+use Infocyph\ReqShield\Support\ValidationResult;
 use Infocyph\ReqShield\Validator;
 use Infocyph\Runwire\Coroutine\CoroutineRuntime;
 use Infocyph\Runwire\Coroutine\CoroutineScope;
@@ -16,6 +18,13 @@ use Infocyph\Runwire\Runtime\Enum\RuntimeDriver;
 use Infocyph\Runwire\Runtime\RequestExecutionPolicy;
 use Infocyph\Runwire\RuntimeCapabilities;
 use Infocyph\Runwire\RuntimeContext;
+
+function assertReqShieldConnectionReleased(Connection $connection): void
+{
+    foreach (['runwireRuntime', 'runwireRequest', 'runwireScope', 'runwireCarrier'] as $property) {
+        expect((new ReflectionProperty(Connection::class, $property))->getValue($connection))->toBeNull($property);
+    }
+}
 
 test('passed host runtime validates without altering the ordinary API', function () {
     $runtime = RuntimeContext::standalone();
@@ -48,7 +57,7 @@ test('runtime pid mismatch fails before validation starts', function () {
 });
 
 test('request cancellation propagates without being rewritten as validation errors', function () {
-    $request = RequestContext::standalone();
+    $request = RequestContext::create(RuntimeContext::standalone());
     $runtime = $request->runtime();
     $request->cancel(CancellationReason::HOST_CANCELLED);
 
@@ -58,7 +67,7 @@ test('request cancellation propagates without being rewritten as validation erro
 });
 
 test('completed requests and request-runtime mismatch are refused', function () {
-    $completed = RequestContext::standalone();
+    $completed = RequestContext::create(RuntimeContext::standalone());
     $runtime = $completed->runtime();
     $completed->complete();
 
@@ -66,7 +75,7 @@ test('completed requests and request-runtime mismatch are refused', function () 
         ->validateWithRunwire(['value' => 2], $runtime, $completed))
         ->toThrow(LogicException::class);
 
-    $other = RequestContext::standalone();
+    $other = RequestContext::create(RuntimeContext::standalone());
     expect(fn() => Validator::make(['value' => 'integer'])
         ->validateWithRunwire(['value' => 2], $runtime, $other))
         ->toThrow(LogicException::class);
@@ -74,14 +83,14 @@ test('completed requests and request-runtime mismatch are refused', function () 
 
 test('sequential compiled executions do not retain cancelled request state', function () {
     $compiled = Validator::compile(['data.*.id' => 'integer']);
-    $cancelled = RequestContext::standalone();
+    $cancelled = RequestContext::create(RuntimeContext::standalone());
     $cancelled->cancel(CancellationReason::HOST_CANCELLED);
 
     expect(fn() => $compiled->validateWithRunwire(
         ['data' => [['id' => 1]]], $cancelled->runtime(), $cancelled,
     ))->toThrow(CancelledException::class);
 
-    $other = RequestContext::standalone();
+    $other = RequestContext::create(RuntimeContext::standalone());
     expect($compiled->validateWithRunwire(
         ['data' => [['id' => 2]]], $other->runtime(), $other,
     )->passes())->toBeTrue();
@@ -143,37 +152,37 @@ test('DBLayer withRunwire forwards one logical batch and restores host binding',
         $connection->statement('CREATE TABLE records (id INTEGER PRIMARY KEY, token TEXT)');
         $connection->insert('INSERT INTO records (id, token) VALUES (?, ?)', [1, 'one']);
 
-        $request = RequestContext::standalone();
+        $request = RequestContext::create(RuntimeContext::standalone());
         $runtime = $request->runtime();
         $provider = DBLayerDatabaseProvider::fromConnection($connection);
         $validator = Validator::make(['items.*' => 'exists:records,token'], $provider);
 
-        expect($connection->runwireBinding())->toBeNull();
+        assertReqShieldConnectionReleased($connection);
         $result = $validator->validateWithRunwire(
             ['items' => ['one', 'two']], $runtime, $request,
         );
 
         expect($result->fails())->toBeTrue()
-            ->and($result->errors())->toHaveKey('items.1')
-            ->and($connection->runwireBinding())->toBeNull();
+            ->and($result->errors())->toHaveKey('items.1');
+        assertReqShieldConnectionReleased($connection);
     } finally {
         DB::resetRuntimeState();
     }
 });
 
 test('cancellation inside a sanitizer prevents later sanitizer and rule callbacks', function () {
-    $request = RequestContext::standalone();
+    $request = RequestContext::create(RuntimeContext::standalone());
     $events = [];
     $validator = Validator::make(['value' => new Callback(static function () use (&$events): bool {
         $events[] = 'rule';
         return true;
     })])->setSanitizers(['value' => [
-        static function ($value) use ($request, &$events) {
+        static function (mixed $value) use ($request, &$events): mixed {
             $events[] = 'cancel';
             $request->cancel(CancellationReason::HOST_CANCELLED);
             return $value;
         },
-        static function ($value) use (&$events) {
+        static function (mixed $value) use (&$events): mixed {
             $events[] = 'later sanitizer';
             return $value;
         },
@@ -185,7 +194,7 @@ test('cancellation inside a sanitizer prevents later sanitizer and rule callback
 });
 
 test('cancellation inside a rule prevents the next rule on the same field', function () {
-    $request = RequestContext::standalone();
+    $request = RequestContext::create(RuntimeContext::standalone());
     $events = [];
     $validator = Validator::make(['value' => [
         new Callback(static function () use ($request, &$events): bool {
@@ -205,7 +214,7 @@ test('cancellation inside a rule prevents the next rule on the same field', func
 });
 
 test('sparse cost phases retain cancellation for mutable and compiled validators', function (int $cost, bool $compiled) {
-    $request = RequestContext::standalone();
+    $request = RequestContext::create(RuntimeContext::standalone());
     $events = [];
     $builder = Validator::make(['value' => [
         new Callback(static function () use ($request, &$events): bool {
@@ -226,7 +235,7 @@ test('sparse cost phases retain cancellation for mutable and compiled validators
 })->with(['cheap' => 5, 'medium' => 50, 'expensive' => 150])->with([false, true]);
 
 test('cancellation inside an after callback prevents the next after callback', function () {
-    $request = RequestContext::standalone();
+    $request = RequestContext::create(RuntimeContext::standalone());
     $events = [];
     $validator = Validator::make(['value' => 'integer'])
         ->after(static function () use ($request, &$events): void {
@@ -240,15 +249,15 @@ test('cancellation inside an after callback prevents the next after callback', f
 });
 
 test('cancellation inside a cast never returns a successful result or runs later casts', function () {
-    $request = RequestContext::standalone();
+    $request = RequestContext::create(RuntimeContext::standalone());
     $events = [];
     $validator = Validator::make(['value' => 'integer'])->setCasts(['value' => [
-        static function ($value) use ($request, &$events) {
+        static function (mixed $value) use ($request, &$events): mixed {
             $events[] = 'cancel';
             $request->cancel(CancellationReason::HOST_CANCELLED);
             return $value;
         },
-        static function ($value) use (&$events) {
+        static function (mixed $value) use (&$events): mixed {
             $events[] = 'later cast';
             return $value;
         },
@@ -264,7 +273,7 @@ test('native database resolver cancellation propagates the host exception and re
     try {
         $connection = DB::addConnection(['driver' => 'sqlite', 'database' => ':memory:'], 'resolver-cancel');
         $connection->statement('CREATE TABLE tokens (code TEXT)');
-        $request = RequestContext::standalone();
+        $request = RequestContext::create(RuntimeContext::standalone());
         $provider = new DBLayerDatabaseProvider(static function () use ($request, $connection) {
             $request->cancel(CancellationReason::HOST_CANCELLED);
             return $connection;
@@ -273,14 +282,14 @@ test('native database resolver cancellation propagates the host exception and re
 
         expect(fn() => $validator->validateWithRunwire(['value' => 'one'], $request->runtime(), $request))
             ->toThrow(CancelledException::class);
-        expect($connection->runwireBinding())->toBeNull();
+        assertReqShieldConnectionReleased($connection);
     } finally {
         DB::resetRuntimeState();
     }
 });
 
 test('ordinary database resolver errors retain the sanitized database exception boundary', function () {
-    $request = RequestContext::standalone();
+    $request = RequestContext::create(RuntimeContext::standalone());
     $failure = new RuntimeException('private provider details');
     $provider = new DBLayerDatabaseProvider(static function () use ($failure) { throw $failure; });
     $validator = Validator::make(['value' => 'exists:tokens,code'], $provider);
@@ -299,22 +308,22 @@ test('cancellation during a database query remains cancellation and clears tempo
     try {
         $connection = DB::addConnection(['driver' => 'sqlite', 'database' => ':memory:'], 'query-cancel');
         $connection->statement('CREATE TABLE tokens (code TEXT)');
-        $request = RequestContext::standalone();
+        $request = RequestContext::create(RuntimeContext::standalone());
         $validator = Validator::make(['value' => 'exists:tokens,code'], DBLayerDatabaseProvider::fromConnection($connection));
-        $query = fn() => $validator->validateWithRunwire(['value' => 'one'], $request->runtime(), $request);
+        $query = fn(): ValidationResult => $validator->validateWithRunwire(['value' => 'one'], $request->runtime(), $request);
 
-        expect(fn() => $connection->withQueryCancellation(static function () use ($request): bool {
+        expect(fn(): mixed => $connection->withQueryCancellation(static function () use ($request): bool {
             $request->cancel(CancellationReason::HOST_CANCELLED);
             return true;
         }, $query))->toThrow(CancelledException::class);
-        expect($connection->runwireBinding())->toBeNull();
+        assertReqShieldConnectionReleased($connection);
     } finally {
         DB::resetRuntimeState();
     }
 });
 
 test('conditional callbacks stop immediately after host cancellation', function () {
-    $request = RequestContext::standalone();
+    $request = RequestContext::create(RuntimeContext::standalone());
     $events = [];
     $validator = Validator::make(['value' => 'integer'])->when(true,
         static function () use ($request, &$events): array {
@@ -332,7 +341,7 @@ test('conditional callbacks stop immediately after host cancellation', function 
 test('request deadline expiry during casting cannot return a passing result', function () {
     $runtime = RuntimeContext::standalone();
     $request = RequestContext::create($runtime, new RequestExecutionPolicy(maxExecutionSeconds: 1.0));
-    $validator = Validator::make(['value' => 'integer'])->setCasts(['value' => static function ($value) use ($request) {
+    $validator = Validator::make(['value' => 'integer'])->setCasts(['value' => static function (mixed $value) use ($request): mixed {
         while (!$request->deadline()->expired()) {
             usleep(1_000);
         }

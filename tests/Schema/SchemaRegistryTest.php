@@ -82,10 +82,10 @@ test('schema registry freeze is idempotent and rejects every topology mutation',
     expect($registry->freeze()->freeze()->isFrozen())->toBeTrue();
 
     foreach ([
-        static fn() => $registry->define('users.create', ['email' => 'required']),
-        static fn() => $registry->extend('users.store', ['name' => 'string']),
-        static fn() => $registry->replace('users.store', ['name' => 'string']),
-        static fn() => $registry->remove('users.store'),
+        static fn(): SchemaRegistry => $registry->define('users.create', ['email' => 'required']),
+        static fn(): SchemaRegistry => $registry->extend('users.store', ['name' => 'string']),
+        static fn(): SchemaRegistry => $registry->replace('users.store', ['name' => 'string']),
+        static fn(): SchemaRegistry => $registry->remove('users.store'),
     ] as $mutation) {
         expect($mutation)->toThrow(FrozenSchemaRegistryException::class);
     }
@@ -100,6 +100,8 @@ test('schema registry returns value copies that cannot mutate frozen topology', 
     $all = $registry->all();
     $schema['email'] = 'string';
     $all['users.store']['email'] = 'nullable';
+    expect($schema['email'])->toBe('string')
+        ->and($all['users.store']['email'])->toBe('nullable');
 
     expect($registry->get('users.store'))->toBe([
         'email' => 'required|email',
@@ -115,12 +117,12 @@ test('schema registry instances and interleaved Fiber reads remain isolated', fu
     ]))->freeze();
 
     $fiberA = new \Fiber(static function () use ($first): array {
-        \Fiber::suspend('a');
+        expect(\Fiber::suspend('a'))->toBeNull();
 
         return $first->get('shared');
     });
     $fiberB = new \Fiber(static function () use ($second): array {
-        \Fiber::suspend('b');
+        expect(\Fiber::suspend('b'))->toBeNull();
 
         return $second->get('shared');
     });

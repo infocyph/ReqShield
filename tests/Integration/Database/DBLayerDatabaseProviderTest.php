@@ -295,7 +295,7 @@ test('DBLayer SQLite provider reports partial and repeated unique conflicts', fu
         $checks,
     );
 
-    expect($provider->batchUnique('users', array_values($checks)))->toBe([1, 3, 4])
+    expect($provider->batchUnique('users', $checks))->toBe([1, 3, 4])
         ->and($this->connection->getStats()['queries'])->toBe(1);
 });
 
@@ -323,7 +323,7 @@ test('DBLayer SQLite provider preserves SQL scalar and null semantics', function
         $checks,
     );
 
-    expect($provider->batchUnique('edge_values', array_values($uniqueChecks)))->toBe([0, 1, 2, 3, 4]);
+    expect($provider->batchUnique('edge_values', $uniqueChecks))->toBe([0, 1, 2, 3, 4]);
 });
 
 test('DBLayer infrastructure failures remain distinct from validation misses', function () {
@@ -338,8 +338,8 @@ test('DBLayer infrastructure failures remain distinct from validation misses', f
         $exception = $caught;
     }
 
-    expect($exception)->toBeInstanceOf(DatabaseValidationException::class)
-        ->and($exception?->getPrevious())->not->toBeNull();
+    \PHPUnit\Framework\Assert::assertInstanceOf(DatabaseValidationException::class, $exception);
+    expect($exception->getPrevious())->not->toBeNull();
 });
 
 test('DBLayer provider resolves the current execution connection for each operation', function () {
@@ -365,6 +365,7 @@ test('DBLayer provider resolves the current execution connection for each operat
     ]))->toBe([]);
 
     $current = $second;
+    expect($current)->toBe($second);
 
     expect($provider->batchExists('teams', [
         ['id' => 2, 'field' => 'team_id', 'column' => 'id', 'value' => 20],
@@ -476,7 +477,7 @@ test('DBLayer provider correlates database collation and numeric comparisons wit
         ->and($provider->batchUnique('comparison_values', $checks))->toBe([0, 1, 3, 4, 5]);
 
     $ignored = array_map(static fn(array $check): array => $check + ['ignore' => 1], $checks);
-    expect($provider->batchUnique('comparison_values', array_values($ignored)))->toBe([]);
+    expect($provider->batchUnique('comparison_values', $ignored))->toBe([]);
 });
 
 test('DBLayer provider accepts qualified columns with null ignore and soft delete predicates', function () {
@@ -494,7 +495,7 @@ test('DBLayer provider accepts qualified columns with null ignore and soft delet
     ], $checks);
 
     expect($provider->batchExists('edge_values', $checks))->toBe([2])
-        ->and($provider->batchUnique('edge_values', array_values($unique)))->toBe([1]);
+        ->and($provider->batchUnique('edge_values', $unique))->toBe([1]);
 });
 
 test('DBLayer provider preserves binding types and treats hostile candidate text as data', function () {

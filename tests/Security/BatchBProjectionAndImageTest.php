@@ -71,7 +71,7 @@ test('image and dimensions reject every unsafe upload path', function (mixed $pa
 
 test('MIME rules reject unsafe paths before invoking stream wrappers', function (string $rule) {
     $wrapper = new class {
-        public mixed $context;
+        public mixed $context = null;
 
         public function url_stat(string $path, int $flags): never
         {
@@ -117,6 +117,7 @@ test('local uploaded image still passes image and dimension validation', functio
     }
 
     $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jB3kAAAAASUVORK5CYII=', true);
+    Assert::assertNotFalse($bytes);
     expect(substr($bytes, 0, 8))->toBe("\x89PNG\r\n\x1a\n");
     file_put_contents($path, $bytes);
 
@@ -135,6 +136,7 @@ test('local uploaded image still passes image and dimension validation', functio
 
 test('uploaded seekable memory stream preserves cursor and ignores remote metadata URI', function () {
     $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jB3kAAAAASUVORK5CYII=', true);
+    Assert::assertNotFalse($bytes);
     expect(substr($bytes, 0, 8))->toBe("\x89PNG\r\n\x1a\n");
 
     $handle = fopen('php://temp', 'w+b');

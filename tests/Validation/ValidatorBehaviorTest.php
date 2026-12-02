@@ -179,7 +179,7 @@ test('fluent validationresult api works', function () {
     $failsCalled = false;
 
     $result
-        ->whenPasses(function ($data) use (&$passesCalled) {
+        ->whenPasses(function (array $data) use (&$passesCalled) {
             $passesCalled = true;
             expect($data)->toHaveKeys(['email', 'name', 'age']);
         })

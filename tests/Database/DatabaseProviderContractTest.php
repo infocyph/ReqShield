@@ -86,15 +86,17 @@ test('batch execution does not fall back to query when provider batch methods th
         /** @var array<int, array<int, mixed>> */
         public array $contractCalls = [];
 
+        /** @throws \RuntimeException */
         #[\Override]
-        public function batchExists(string $table, array $checks): array
+        public function batchExists(string $table, array $checks): never
         {
             $this->contractCalls[] = ['batchExists', $table, $checks];
             throw new RuntimeException('batch exists unavailable');
         }
 
+        /** @throws \RuntimeException */
         #[\Override]
-        public function batchUnique(string $table, array $checks): array
+        public function batchUnique(string $table, array $checks): never
         {
             $this->contractCalls[] = ['batchUnique', $table, $checks];
             throw new RuntimeException('batch unique unavailable');
