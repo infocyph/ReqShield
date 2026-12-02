@@ -10,11 +10,13 @@ namespace Infocyph\ReqShield\Rules;
  */
 class RequiredWith extends AbstractRequiredRelatedFieldsRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} field is required when {$this->joinedFields()} is present.";
     }
 
+    #[\Override]
     protected function isRequiredFromRelatedFields(array $data): bool
     {
         return array_any(

@@ -29,6 +29,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
     /** @param array<string, array<int, string>> $messages */
     public function __construct(protected array $messages = []) {}
 
+    #[\Override]
     public function __toString(): string
     {
         return $this->toString();
@@ -129,11 +130,13 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
         return $this;
     }
 
+    #[\Override]
     public function count(): int
     {
         return count($this->messages);
     }
 
+    #[\Override]
     public function current(): mixed
     {
         $key = $this->iteratorKeys[$this->iteratorPosition] ?? null;
@@ -221,11 +224,13 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
     }
 
     /** @return array<string, array<int, string>> */
+    #[\Override]
     public function jsonSerialize(): array
     {
         return $this->messages;
     }
 
+    #[\Override]
     public function key(): mixed
     {
         return $this->iteratorKeys[$this->iteratorPosition] ?? '';
@@ -302,6 +307,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
         return $count;
     }
 
+    #[\Override]
     public function next(): void
     {
         $this->iteratorPosition++;
@@ -311,16 +317,19 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
     // ArrayAccess Implementation
     // ============================================
 
+    #[\Override]
     public function offsetExists(mixed $offset): bool
     {
         return $this->has((string) $offset);
     }
 
+    #[\Override]
     public function offsetGet(mixed $offset): mixed
     {
         return $this->get((string) $offset);
     }
 
+    #[\Override]
     public function offsetSet(mixed $offset, mixed $value): void
     {
         $key = (string) $offset;
@@ -339,6 +348,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
         }
     }
 
+    #[\Override]
     public function offsetUnset(mixed $offset): void
     {
         $this->remove((string) $offset);
@@ -366,6 +376,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
     // Iterator Implementation
     // ============================================
 
+    #[\Override]
     public function rewind(): void
     {
         $this->iteratorKeys = array_keys($this->messages);
@@ -493,6 +504,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
         return new self($unique);
     }
 
+    #[\Override]
     public function valid(): bool
     {
         return isset($this->iteratorKeys[$this->iteratorPosition]);

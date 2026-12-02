@@ -35,11 +35,13 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
         return new self(static fn(): Connection => $connection, $maxBatchValues);
     }
 
+    #[\Override]
     public function batchExists(string $table, array $checks): array
     {
         return $this->batchExistsOn($this->resolveConnection(), $table, $checks);
     }
 
+    #[\Override]
     public function batchUnique(string $table, array $checks): array
     {
         return $this->batchUniqueOn($this->resolveConnection(), $table, $checks);

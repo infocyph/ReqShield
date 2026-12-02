@@ -10,16 +10,19 @@ namespace Infocyph\ReqShield\Rules;
  */
 class SafeFilename extends AbstractTrimmedStringRule
 {
+    #[\Override]
     public function cost(): int
     {
         return 8;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be a safe file name.";
     }
 
+    #[\Override]
     protected function passesNormalized(string $value): bool
     {
         return $this->isSafeFilenameString($value);

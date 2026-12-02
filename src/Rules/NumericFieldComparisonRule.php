@@ -10,6 +10,7 @@ abstract class NumericFieldComparisonRule extends BaseRule
 
     abstract protected function compareValues(mixed $value, mixed $other): bool;
 
+    #[\Override]
     public function cost(): int
     {
         return 3;
@@ -20,6 +21,7 @@ abstract class NumericFieldComparisonRule extends BaseRule
         return $this->otherField;
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

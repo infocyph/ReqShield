@@ -9,11 +9,13 @@ namespace Infocyph\ReqShield\Rules;
  */
 class PresentWith extends AbstractPresentWithRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be present when any of {$this->joinedFields()} are present.";
     }
 
+    #[\Override]
     protected function requiresAllFields(): bool
     {
         return false;

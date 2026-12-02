@@ -9,12 +9,14 @@ namespace Infocyph\ReqShield\Rules;
  */
 class RequiredIfAccepted extends AbstractRequiredIfStateRule
 {
+    #[\Override]
     protected function triggerLabel(): string
     {
         return 'accepted';
     }
 
     /** @return list<string|int|bool> */
+    #[\Override]
     protected function triggerValues(): array
     {
         return ['yes', 'on', '1', 1, true, 'true'];

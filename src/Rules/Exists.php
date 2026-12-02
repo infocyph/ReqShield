@@ -23,21 +23,25 @@ final class Exists extends AbstractDatabaseTableRule
         return $this->column;
     }
 
+    #[\Override]
     public function databasePayload(mixed $value, string $field): array
     {
         return ['field' => $field, 'column' => $this->column, 'value' => $value];
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The selected {$field} is invalid.";
     }
 
+    #[\Override]
     public function operation(): string
     {
         return 'exists';
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);
@@ -45,6 +49,7 @@ final class Exists extends AbstractDatabaseTableRule
         return true;
     }
 
+    #[\Override]
     public function table(): string
     {
         return $this->table;

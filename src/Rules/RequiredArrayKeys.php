@@ -9,11 +9,13 @@ namespace Infocyph\ReqShield\Rules;
  */
 class RequiredArrayKeys extends StringValuesRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must have keys: {$this->joinedValues()}.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

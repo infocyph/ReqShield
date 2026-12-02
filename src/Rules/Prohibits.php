@@ -9,11 +9,13 @@ namespace Infocyph\ReqShield\Rules;
  */
 class Prohibits extends FieldListRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} prohibits {$this->joinedFields()} from being present.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

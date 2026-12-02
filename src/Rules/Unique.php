@@ -33,6 +33,7 @@ final class Unique extends AbstractDatabaseTableRule
         return $this->column;
     }
 
+    #[\Override]
     public function databasePayload(mixed $value, string $field): array
     {
         return [
@@ -77,16 +78,19 @@ final class Unique extends AbstractDatabaseTableRule
         return $this->withTrashed;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} has already been taken.";
     }
 
+    #[\Override]
     public function operation(): string
     {
         return 'unique';
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);
@@ -99,6 +103,7 @@ final class Unique extends AbstractDatabaseTableRule
         return $this->softDeleteColumn;
     }
 
+    #[\Override]
     public function table(): string
     {
         return $this->table;

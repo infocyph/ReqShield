@@ -10,11 +10,13 @@ namespace Infocyph\ReqShield\Rules;
  */
 class Same extends AbstractOtherFieldRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must match {$this->otherField}.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

@@ -9,12 +9,14 @@ namespace Infocyph\ReqShield\Rules;
  */
 class RequiredIfDeclined extends AbstractRequiredIfStateRule
 {
+    #[\Override]
     protected function triggerLabel(): string
     {
         return 'declined';
     }
 
     /** @return list<string|int|bool> */
+    #[\Override]
     protected function triggerValues(): array
     {
         return ['no', 'off', '0', 0, false, 'false'];
