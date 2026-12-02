@@ -547,11 +547,7 @@ trait HasValidatorInternals
             return null;
         }
 
-        if (preg_match('/^(.)(.*)\\1[imsxuADSUXJu]*$/', $trimmed, $matches) === 1) {
-            return $matches[2];
-        }
-
-        return $trimmed;
+        return RuleExpressionParser::regexBody($trimmed) ?? $trimmed;
     }
 
     /**

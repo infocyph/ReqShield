@@ -212,4 +212,8 @@ Introspection is also available through ``schemaIntrospection()`` and rule stats
 JSON Schema export uses ``x-reqshield-*`` extensions for DNS, database,
 cross-field, conditional-presence, and custom date-format semantics that standard
 JSON Schema cannot represent exactly. Conditional fields are not incorrectly
-listed as unconditionally required.
+listed as unconditionally required. Regex export preserves the pattern body
+without PHP's delimiters or modifiers, including paired delimiters. PHP PCRE
+and JSON Schema's regular-expression dialect are not fully interchangeable;
+treat exported patterns as descriptive and use ReqShield for authoritative
+server-side validation.

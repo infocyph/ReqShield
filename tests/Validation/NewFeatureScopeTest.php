@@ -230,3 +230,19 @@ test('compiled validator reuses schema for repeated payloads', function () {
     expect($pass->passes())->toBeTrue();
     expect($fail->fails())->toBeTrue();
 });
+
+test('schema exports remove native paired and pipe delimiters without changing the pattern body', function (string $pattern, string $expected) {
+    $validator = Validator::make(['value' => 'required|regex:' . $pattern]);
+    foreach (['json_schema', 'openapi'] as $format) {
+        $document = $validator->exportSchema($format);
+        $properties = $document['properties'];
+        Assert::assertIsArray($properties);
+        $value = $properties['value'];
+        Assert::assertIsArray($value);
+        expect($value['pattern'])->toBe($expected);
+    }
+})->with([
+    'nested paired delimiter' => ['{^(?:ab{2}|c)$}D', '^(?:ab{2}|c)$'],
+    'pipe delimiter' => ['|^a+$|D', '^a+$'],
+    'escaped delimiter' => ['/^a\/b$/D', '^a\/b$'],
+]);

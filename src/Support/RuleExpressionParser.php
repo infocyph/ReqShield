@@ -61,6 +61,24 @@ final class RuleExpressionParser
         return $parsed;
     }
 
+    /**
+     * Extract the native delimited pattern body for schema exporters.
+     *
+     * @internal
+     */
+    public static function regexBody(string $pattern): ?string
+    {
+        $length = strlen($pattern);
+        $opening = strspn($pattern, " \t\n\r\v\f");
+        if ($opening >= $length || !self::isRegexDelimiter($pattern[$opening])) {
+            return null;
+        }
+
+        $end = self::regexEnd($pattern, $opening, $length);
+
+        return $end === null ? null : substr($pattern, $opening + 1, $end - $opening - 2);
+    }
+
     /** @return array<int,string> */
     public static function splitRules(string $rules): array
     {
@@ -125,7 +143,7 @@ final class RuleExpressionParser
             && $delimiter !== '\\' && $delimiter !== "\0";
     }
 
-    private static function regexEnd(string $rules, int $opening, int $length): int
+    private static function regexEnd(string $rules, int $opening, int $length): ?int
     {
         $open = $rules[$opening];
         $close = match ($open) {
@@ -155,7 +173,7 @@ final class RuleExpressionParser
             }
         }
 
-        return $length;
+        return null;
     }
 
     private static function ruleEnd(string $rules, int $offset, int $length): int
@@ -171,7 +189,7 @@ final class RuleExpressionParser
         if ($parameter !== null) {
             $opening = $parameter + strspn($rules, " \t\n\r\v\f", $parameter);
             if ($opening < $length && self::isRegexDelimiter($rules[$opening])) {
-                $offset = self::regexEnd($rules, $opening, $length);
+                $offset = self::regexEnd($rules, $opening, $length) ?? $length;
             }
         }
 
