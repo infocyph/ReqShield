@@ -211,8 +211,7 @@ trait HasValidatorRequestFeatures
 
         if ($this->stripUnknownFields) {
             foreach ($unknownFields as $field) {
-                unset($preparedData[$field]);
-                $this->pruneParentPath($preparedData, $field);
+                $this->removeNestedPath($preparedData, $field);
             }
 
             return;
@@ -234,11 +233,7 @@ trait HasValidatorRequestFeatures
         }
     }
 
-    /**
-     * @template TKey of array-key
-     * @param array<TKey,mixed> $validated
-     * @param-out array<TKey,mixed> $validated
-     */
+    /** @param array<string,mixed> $validated */
     protected function pruneParentPath(array &$validated, string $field): void
     {
         $segments = explode('.', $field);
@@ -287,17 +282,15 @@ trait HasValidatorRequestFeatures
     /** @param array<int|string,mixed> $data */
     protected function removeNestedPath(array &$data, string $path): void
     {
-        $segments = explode('.', $path);
-        $current = &$data;
+        unset($data[$path]);
+        $offset = 0;
 
-        foreach ($segments as $index => $segment) {
-            unset($current[implode('.', array_slice($segments, $index))]);
-
-            if (!isset($current[$segment]) || !is_array($current[$segment])) {
-                return;
+        while (($offset = strpos($path, '.', $offset)) !== false) {
+            $parent = substr($path, 0, $offset);
+            if (isset($data[$parent]) && is_array($data[$parent])) {
+                $this->removeNestedPath($data[$parent], substr($path, $offset + 1));
             }
-
-            $current = &$current[$segment];
+            ++$offset;
         }
     }
 
