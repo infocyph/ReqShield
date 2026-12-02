@@ -28,14 +28,14 @@ final class MockDatabaseProvider implements DatabaseProvider
         foreach ($checks as $check) {
             $found = false;
             foreach ($this->data[$table] ?? [] as $row) {
-                $column = $check['column'] ?? null;
-                if (is_string($column) && array_key_exists($column, $row) && $row[$column] === ($check['value'] ?? null)) {
+                $column = $check['column'];
+                if (array_key_exists($column, $row) && $row[$column] === $check['value']) {
                     $found = true;
                     break;
                 }
             }
 
-            if (!$found && isset($check['id']) && is_int($check['id'])) {
+            if (!$found) {
                 $failed[] = $check['id'];
             }
         }
@@ -53,10 +53,7 @@ final class MockDatabaseProvider implements DatabaseProvider
                     continue;
                 }
 
-                $id = $check['id'] ?? null;
-                if (is_int($id)) {
-                    $failed[] = $id;
-                }
+                $failed[] = $check['id'];
                 break;
             }
         }
@@ -64,7 +61,10 @@ final class MockDatabaseProvider implements DatabaseProvider
         return $failed;
     }
 
-    /** @param array<string,mixed> $check @param array<string,mixed> $row */
+    /**
+     * @param array<string,mixed> $check
+     * @param array<string,mixed> $row
+     */
     private function isConflict(array $check, array $row): bool
     {
         $column = $check['column'] ?? null;

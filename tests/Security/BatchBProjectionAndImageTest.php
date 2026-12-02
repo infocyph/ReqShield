@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Infocyph\ReqShield\Support\ValidationContext;
 use Infocyph\ReqShield\Validator;
+use PHPUnit\Framework\Assert;
 
 test('stripped unknown descendants cannot survive in validated parent output', function () {
     $result = Validator::make([
@@ -72,7 +73,7 @@ test('MIME rules reject unsafe paths before invoking stream wrappers', function 
     $wrapper = new class {
         public mixed $context;
 
-        public function url_stat(string $path, int $flags): array
+        public function url_stat(string $path, int $flags): never
         {
             throw new RuntimeException(sprintf('MIME validation must not stat %s (flags %d).', $path, $flags));
         }
@@ -116,9 +117,7 @@ test('local uploaded image still passes image and dimension validation', functio
     }
 
     $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jB3kAAAAASUVORK5CYII=', true);
-    if ($bytes === false) {
-        throw new RuntimeException('Invalid image fixture');
-    }
+    Assert::assertIsString($bytes);
     file_put_contents($path, $bytes);
 
     try {
@@ -136,9 +135,7 @@ test('local uploaded image still passes image and dimension validation', functio
 
 test('uploaded seekable memory stream preserves cursor and ignores remote metadata URI', function () {
     $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jB3kAAAAASUVORK5CYII=', true);
-    if ($bytes === false) {
-        throw new RuntimeException('Invalid PNG test fixture');
-    }
+    Assert::assertIsString($bytes);
 
     $handle = fopen('php://temp', 'w+b');
     if ($handle === false) {
@@ -149,6 +146,7 @@ test('uploaded seekable memory stream preserves cursor and ignores remote metada
     fseek($handle, 5);
 
     $stream = new class($handle) {
+        /** @param resource $handle */
         public function __construct(private mixed $handle) {}
 
         public function eof(): bool { return feof($this->handle); }
@@ -157,11 +155,27 @@ test('uploaded seekable memory stream preserves cursor and ignores remote metada
 
         public function isSeekable(): bool { return true; }
 
-        public function read(int $length): string { return fread($this->handle, $length) ?: ''; }
+        public function read(int $length): string
+        {
+            if ($length < 1) {
+                throw new RuntimeException('Invalid stream read length.');
+            }
+
+            $data = fread($this->handle, $length);
+            Assert::assertIsString($data);
+
+            return $data;
+        }
 
         public function seek(int $offset): void { fseek($this->handle, $offset); }
 
-        public function tell(): int { return ftell($this->handle); }
+        public function tell(): int
+        {
+            $position = ftell($this->handle);
+            Assert::assertIsInt($position);
+
+            return $position;
+        }
     };
 
     $upload = new class($stream) {

@@ -136,3 +136,7 @@ Targeted 55 PHPStan diagnostics in five test suites (17 registry, 15 rule snapsh
 ### B04f — validation, stress and dependency assertions
 
 Release guard on `b916dd9` (job 143149555077) passed 387 tests / 4217 assertions, PHPStan 177 (down 48). Targeted 54 remaining PHPStan diagnostics across advanced payload options, callback/schema statistics, new feature scope, cache stress and native dependency manifest tests. Required optional keys are explicitly asserted (including nullable values), test callbacks normalize only known input types, cache caps and reflection data are runtime checked. No production changes, no removed test expectations. FLOW-02 / TYPE-01 / COMPAT-04 pending hosted verification.
+
+### B04g — database, security, optimization and architecture fixtures
+
+Release guard on `d414dda` (job 143150206039) passed 387 tests / 4344 assertions; PHPStan 123 (down 54). Targeted 60 prior PHPStan diagnostics: native provider test payloads now carry required field keys and list shape; runtime malformed-return test uses the mock boundary without relaxing DatabaseProvider contract; stream fixture documents resource and checks operations; schema, optimization and architecture tests assert actual types and keep security expectations. First-party mock consumes its declared trusted provider inputs. Nested state fixture returns an explicit boolean. FLOW-02 / TYPE-01 / DATA-01 / SEC-01 pending hosted verification.

@@ -40,6 +40,6 @@ final class NestedStateRule implements Rule
     {
         unset($value, $field, $data);
 
-        return $this->config->allow;
+        return $this->config->allow === true;
     }
 }

@@ -10,7 +10,9 @@ test('database provider contract uses structured batch payloads for all provider
     $provider = new class implements DatabaseProvider {
         /** @var array<int, array<int, mixed>> */
         public array $contractCalls = [];
+        /** @var list<array{table:string,checks:list<array{id:int,field:string,column:string,value:mixed,ignore?:mixed,id_column?:string,include_trashed?:bool,soft_delete_column?:string|null}>}> */
         public array $existsPayloads = [];
+        /** @var list<array{table:string,checks:list<array{id:int,field:string,column:string,value:mixed,ignore?:mixed,id_column?:string,include_trashed?:bool,soft_delete_column?:string|null}>}> */
         public array $uniquePayloads = [];
 
         #[\Override]
@@ -111,23 +113,11 @@ test('batch execution does not fall back to query when provider batch methods th
 
 
 test('database provider rejects string correlation IDs', function () {
-    $provider = new class implements DatabaseProvider {
-        #[\Override]
-        public function batchExists(string $table, array $checks): array
-        {
-            unset($table);
-
-            return [(string) $checks[0]['id']];
-        }
-
-        #[\Override]
-        public function batchUnique(string $table, array $checks): array
-        {
-            unset($table, $checks);
-
-            return [];
-        }
-    };
+    $provider = $this->createMock(DatabaseProvider::class);
+    $provider->method('batchExists')->willReturnCallback(
+        /** @param list<array{id:int}> $checks */
+        static fn(string $table, array $checks): array => [(string) $checks[0]['id']],
+    );
 
     expect(fn () => Validator::make([
         'team_id' => 'required|exists:teams,id',
