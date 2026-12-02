@@ -6,6 +6,7 @@ namespace Infocyph\ReqShield\Concerns;
 
 use Infocyph\ReqShield\Exceptions\CastException;
 use Infocyph\ReqShield\Sanitizer;
+use Infocyph\ReqShield\Support\NestedValidator;
 use Infocyph\ReqShield\Support\RunwireExecution;
 
 /**
@@ -77,6 +78,7 @@ trait HasValidatorSchemaCasting
         }
 
         $typed = $validated;
+        $castPaths = [];
 
         foreach ($castMap as $field => $castDefinition) {
             if (str_contains($field, '*')) {
@@ -92,6 +94,9 @@ trait HasValidatorSchemaCasting
                 $castDefinition,
                 $execution,
             );
+            if (str_contains($field, '.')) {
+                $castPaths[$field] = true;
+            }
         }
 
         $wildcardCasts = array_filter(
@@ -109,7 +114,14 @@ trait HasValidatorSchemaCasting
                 }
 
                 $typed[$field] = $this->applyCastDefinition($value, $castDefinition, $execution);
+                if (str_contains((string) $field, '.')) {
+                    $castPaths[$field] = true;
+                }
             }
+        }
+
+        foreach (array_keys($castPaths) as $field) {
+            $this->synchronizeCastAncestors($typed, (string) $field);
         }
 
         return $typed;
@@ -571,5 +583,27 @@ trait HasValidatorSchemaCasting
         return str_contains((string) $rawValue, '.')
             ? (float) $rawValue
             : (int) $rawValue;
+    }
+
+    /** @param DataMap $typed */
+    private function synchronizeCastAncestors(array &$typed, string $field): void
+    {
+        $segments = explode('.', $field);
+        $count = count($segments);
+
+        for ($index = $count - 1; $index > 0; --$index) {
+            $parent = implode('.', array_slice($segments, 0, $index));
+            if (!isset($typed[$parent]) || !is_array($typed[$parent])) {
+                continue;
+            }
+
+            $relative = implode('.', array_slice($segments, $index));
+            if (array_key_exists($relative, $typed[$parent])) {
+                $typed[$parent][$relative] = $typed[$field];
+            }
+            if (NestedValidator::has($typed[$parent], $relative)) {
+                NestedValidator::setValue($typed[$parent], $relative, $typed[$field]);
+            }
+        }
     }
 }

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Infocyph\ReqShield\CompiledValidator;
 use Infocyph\ReqShield\Support\ValidationContext;
 use Infocyph\ReqShield\Validator;
 use PHPUnit\Framework\Assert;
@@ -232,4 +233,56 @@ test('strict policy detects decoded unknowns even without a declared parent rule
         ->validate(['user' => '{"name":"ok","is_admin":true}']);
 
     expect($result->fails())->toBeTrue()->and($result->errors())->toHaveKey('user.is_admin');
+});
+
+test('cast descendants agree with validated ancestors without restoring stripped data', function () {
+    $builder = Validator::make([
+        'rows' => 'array',
+        'rows.*' => 'array',
+        'rows.*.quantity' => 'required|integer',
+        'rows.*.enabled' => 'required|boolean',
+    ])->stripUnknown()->setCasts([
+        'rows.2.quantity' => ['integer', static fn(int $quantity): int => $quantity + 1],
+        'rows.*.quantity' => ['integer', static fn(int $quantity): int => $quantity * 2],
+        'rows.*.enabled' => 'boolean',
+    ]);
+    $input = ['rows' => [
+        2 => ['quantity' => '2', 'enabled' => '0', 'private' => true],
+        'named' => ['quantity' => '4', 'enabled' => '1'],
+    ]];
+    $expectedRaw = [
+        2 => ['quantity' => '2', 'enabled' => '0'],
+        'named' => ['quantity' => '4', 'enabled' => '1'],
+    ];
+    $expectedTyped = [
+        2 => ['quantity' => 6, 'enabled' => false],
+        'named' => ['quantity' => 8, 'enabled' => true],
+    ];
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $result = $validator->validate($input);
+
+        expect($result->passes())->toBeTrue()
+            ->and($result->validated()['rows'])->toBe($expectedRaw)
+            ->and($result->safe()['rows'])->toBe($expectedRaw)
+            ->and($result->typed()['rows'])->toBe($expectedTyped)
+            ->and($result->typed()['rows.2'])->toBe($expectedTyped[2])
+            ->and($result->typed()['rows.named'])->toBe($expectedTyped['named'])
+            ->and($result->typed()['rows.2.quantity'])->toBe(6)
+            ->and($result->typed()['rows.2.enabled'])->toBeFalse()
+            ->and($result->typed())->not->toHaveKey('rows.2.private');
+    }
+});
+
+test('wildcard casts keep leaf-only result projections flat', function () {
+    $builder = Validator::make(['rows.*.quantity' => 'required|integer'])
+        ->stripUnknown()
+        ->setCasts(['rows.*.quantity' => 'integer']);
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $result = $validator->validate(['rows' => [2 => ['quantity' => '0', 'private' => true]]]);
+
+        expect($result->passes())->toBeTrue()
+            ->and($result->validated())->toBe(['rows.2.quantity' => '0'])
+            ->and($result->typed())->toBe(['rows.2.quantity' => 0]);
+    }
 });

@@ -8,7 +8,12 @@ Validated parent arrays are projected against their validated descendants.
 Unknown children rejected or stripped by policy, excluded children, invalid
 children and after-callback-rejected children do not remain
 accessible through a passing parent in ``validated()``, ``safe()`` or
-``typed()``. For unknown-field policy after decoding, see :doc:`sanitization`.
+``typed()``. Nested leaf rules retain their concrete dotted field keys. An
+array parent is returned only when it is itself validated. Direct and wildcard
+casts run in that order; cast descendants update existing paths in validated
+array ancestors in the typed projection without changing the uncast result or
+creating missing ancestor paths. For unknown-field policy after decoding, see
+:doc:`sanitization`.
 
 ``validateWithRunwire()`` checks cancellation and deadline expiry during
 callbacks and casts, and before delivering a result. It throws the host's
