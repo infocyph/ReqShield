@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * HexColor Rule - Cost: 15
+ *
+ * @api
  */
 class HexColor extends AbstractStringPatternRule
 {

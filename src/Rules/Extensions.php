@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Extensions Rule - Cost: 10
+ *
+ * @api
  */
 class Extensions extends BaseRule
 {

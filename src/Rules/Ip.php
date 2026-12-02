@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Rules;
 
+/** @api */
 class Ip extends BaseRule
 {
     protected int $flags = 0;

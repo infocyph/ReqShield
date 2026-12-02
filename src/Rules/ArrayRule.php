@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Array Rule - Cost: 1
  * Validates that a value is an array.
+ *
+ * @api
  */
 class ArrayRule extends BaseRule
 {

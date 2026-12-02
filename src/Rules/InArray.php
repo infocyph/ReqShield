@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * InArray Rule - Cost: 5
+ *
+ * @api
  */
 class InArray extends AbstractOtherFieldRule
 {

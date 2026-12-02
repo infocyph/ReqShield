@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Json Rule - Cost: 15
  * Validates that a value is valid JSON.
+ *
+ * @api
  */
 class Json extends BaseRule
 {

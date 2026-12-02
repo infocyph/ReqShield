@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * CurrentPassword Rule - Cost: 150
+ *
+ * @api
  */
 class CurrentPassword extends BaseRule
 {

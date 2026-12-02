@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Dimensions Rule - Cost: 35
+ *
+ * @api
  */
 class Dimensions extends AbstractImageFileRule
 {

@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Date Rule - Cost: 20
  * Validates that a value is a valid date.
+ *
+ * @api
  */
 class Date extends BaseRule
 {

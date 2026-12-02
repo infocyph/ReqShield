@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Digits Rule - Cost: 5
+ *
+ * @api
  */
 class Digits extends AbstractDigitCountRule
 {

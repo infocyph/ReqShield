@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Boolean Rule - Cost: 1
  * Validates that a value is a boolean.
+ *
+ * @api
  */
 class Boolean extends BaseRule
 {

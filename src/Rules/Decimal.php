@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Decimal Rule - Cost: 5
  * Validates that value has specified decimal places
+ *
+ * @api
  */
 class Decimal extends BaseRule
 {

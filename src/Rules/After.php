@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * After Rule - Cost: 25
  * Validates that a date is after another date.
+ *
+ * @api
  */
 class After extends DateComparisonRule
 {

@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * AfterOrEqual Rule - Cost: 25
+ *
+ * @api
  */
 class AfterOrEqual extends DateComparisonRule
 {

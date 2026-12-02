@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Alpha Rule - Cost: 15
  * Validates that a value contains only alphabetic characters.
+ *
+ * @api
  */
 class Alpha extends BaseRule
 {

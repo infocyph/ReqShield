@@ -8,6 +8,8 @@ namespace Infocyph\ReqShield\Rules;
  * Custom Callback Rule - Cost: Variable
  * Allows custom validation logic via callback.
  * Cost can be specified based on the operation complexity.
+ *
+ * @api
  */
 class Callback extends BaseRule
 {

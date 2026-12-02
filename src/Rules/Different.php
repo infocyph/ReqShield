@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Different Rule - Cost: 2
  * Validates that a field is different from another field.
+ *
+ * @api
  */
 class Different extends BaseRule
 {

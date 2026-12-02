@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Lowercase Rule - Cost: 5
  * String must be lowercase
+ *
+ * @api
  */
 class Lowercase extends AbstractCaseTransformRule
 {

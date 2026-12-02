@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Filled Rule - Cost: 1
+ *
+ * @api
  */
 class Filled extends BaseRule
 {

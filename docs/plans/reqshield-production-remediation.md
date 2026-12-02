@@ -120,3 +120,7 @@ Documented 54 baseline throw-site and native dependency propagation diagnostics 
 ### B04d — typed assertions for advanced validation
 
 Hosted analysis 143147376209 on `f3594d2`: PHPStan 225 / Psalm 495; all six QA jobs passed. Explicit builtin registry reduced UnusedClass from 124 to 12. Addressed 54 PHPStan diagnostics in ValidatorAdvancedBehaviorTest (mixed failure entry, provider payload shapes, DTO runtime assertions and nested schema access). The independent path assertion checks every intermediate array/key and preserves exact expected values; DTO type assertions remain executable. No relaxed contracts or detector changes. FLOW-02 / TYPE-01 / COMPAT-04: hosted verification pending.
+
+### B03j — explicit public built-in rule contracts
+
+Marked the first 56 registered non-final built-in rule classes as public API. These are existing consumer-instantiable rule objects, not newly exported types; preserving subclass compatibility avoids a breaking release solely to satisfy ClassMustBeFinal. Verified against the enum registry and the 8.5 analysis 143147376209. Documented object use and preferred extension contracts. Psalm's documented @api semantics identify genuine public surface, not a blanket detector exemption (https://psalm.dev/docs/running_psalm/issues/ClassMustBeFinal/). Internal helpers are excluded from this decision. FLOW-02 / CORE-01 / COMPAT-02 / STRUCT-14: verification pending. One batch, one commit.

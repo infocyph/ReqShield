@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * DateEquals Rule - Cost: 25
+ *
+ * @api
  */
 class DateEquals extends DateComparisonRule
 {

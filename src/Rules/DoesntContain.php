@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Rules;
 
+/** @api */
 class DoesntContain extends BaseRule
 {
     /** @var array<int, string> */

@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * DeclinedIf Rule - Cost: 2
  * Field must be declined if another field equals a value
+ *
+ * @api
  */
 class DeclinedIf extends AbstractComparisonStateConditionRule
 {

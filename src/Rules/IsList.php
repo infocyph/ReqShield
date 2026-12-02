@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * IsList Rule - Cost: 5
+ *
+ * @api
  */
 class IsList extends BaseRule
 {

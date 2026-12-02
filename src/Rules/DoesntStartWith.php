@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * DoesntStartWith Rule - Cost: 5
+ *
+ * @api
  */
 class DoesntStartWith extends AbstractAffixValuesRule
 {

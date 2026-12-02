@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * File Rule - Cost: 10
+ *
+ * @api
  */
 class File extends BaseRule
 {

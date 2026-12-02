@@ -9,6 +9,8 @@ use Infocyph\ReqShield\Support\LruCache;
 /**
  * ActiveUrl Rule - Cost: 150
  * Validates that the value is an active URL (DNS check)
+ *
+ * @api
  */
 class ActiveUrl extends BaseRule
 {

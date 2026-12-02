@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Email Rule - Cost: 10
  * Validates that a value is a valid email address.
+ *
+ * @api
  */
 class Email extends AbstractFilterVarRule
 {

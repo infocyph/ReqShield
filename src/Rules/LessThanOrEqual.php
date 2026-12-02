@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * LessThanOrEqual Rule - Cost: 3
+ *
+ * @api
  */
 class LessThanOrEqual extends NumericFieldComparisonRule
 {

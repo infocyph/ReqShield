@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Confirmed Rule - Cost: 2
  * Field must have a matching confirmation field (field_confirmation)
+ *
+ * @api
  */
 class Confirmed extends BaseRule
 {

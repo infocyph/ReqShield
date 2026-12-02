@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Ascii Rule - Cost: 15
+ *
+ * @api
  */
 class Ascii extends BaseRule
 {

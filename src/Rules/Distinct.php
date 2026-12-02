@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Distinct Rule - Cost: 10
  * Array values or members of one expanded wildcard group must be unique.
+ *
+ * @api
  */
 class Distinct extends BaseRule
 {

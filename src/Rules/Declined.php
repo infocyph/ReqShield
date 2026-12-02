@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Declined Rule - Cost: 1
  * Field must be "no", "off", 0, or false
+ *
+ * @api
  */
 class Declined extends AbstractAllowedStateRule
 {

@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Accepted Rule - Cost: 1
  * Field must be "yes", "on", 1, or true (useful for terms acceptance)
+ *
+ * @api
  */
 class Accepted extends AbstractAllowedStateRule
 {

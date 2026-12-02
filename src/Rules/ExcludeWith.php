@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * ExcludeWith Rule - Cost: 2
+ *
+ * @api
  */
 class ExcludeWith extends AbstractOtherFieldRule
 {

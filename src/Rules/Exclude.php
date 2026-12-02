@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Exclude Rule - Cost: 1
+ *
+ * @api
  */
 class Exclude extends BaseRule
 {

@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Integer Rule - Cost: 1
  * Validates that a value is an integer.
+ *
+ * @api
  */
 class IntegerRule extends BaseRule
 {

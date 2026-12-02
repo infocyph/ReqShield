@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * AlphaNum Rule - Cost: 15
  * Validates that a value contains only alphanumeric characters.
+ *
+ * @api
  */
 class AlphaNum extends AbstractStringPatternRule
 {

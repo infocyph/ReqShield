@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Before Rule - Cost: 25
  * Validates that a date is before another date.
+ *
+ * @api
  */
 class Before extends DateComparisonRule
 {

@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Image Rule - Cost: 25
+ *
+ * @api
  */
 class Image extends AbstractImageFileRule
 {

@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * ExcludeIf Rule - Cost: 2
+ *
+ * @api
  */
 class ExcludeIf extends AbstractComparisonConditionRule
 {

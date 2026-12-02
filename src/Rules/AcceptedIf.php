@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * AcceptedIf Rule - Cost: 2
  * Field must be accepted if another field equals a value
+ *
+ * @api
  */
 class AcceptedIf extends AbstractComparisonStateConditionRule
 {

@@ -48,6 +48,11 @@ The ``Callback`` constructor accepts:
     ]);
     // $result->passes() will be true
 
+Built-in rule classes are public rule objects. They may be instantiated directly
+and supplied in rule lists; existing non-final built-ins remain extensible for
+backward compatibility. For new application-specific rules, prefer the Rule
+contract or BaseRule rather than depending on built-in implementation details.
+
 2. Reusable Rule Classes
 ------------------------
 

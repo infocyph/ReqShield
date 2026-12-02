@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Bail Rule - Cost: 1
+ *
+ * @api
  */
 class Bail extends BaseRule
 {

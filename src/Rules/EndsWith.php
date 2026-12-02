@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * EndsWith Rule - Cost: 5
  * String must end with one of the given values
+ *
+ * @api
  */
 class EndsWith extends AbstractAffixValuesRule
 {

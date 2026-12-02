@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * DateFormat Rule - Cost: 25
  * Validates that a value matches a specific date format.
+ *
+ * @api
  */
 class DateFormat extends BaseRule
 {

@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Between Rule - Cost: 3
  * Validates that a value is between min and max.
+ *
+ * @api
  */
 class Between extends BaseRule
 {

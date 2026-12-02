@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * DigitsBetween Rule - Cost: 5
+ *
+ * @api
  */
 class DigitsBetween extends BaseRule
 {

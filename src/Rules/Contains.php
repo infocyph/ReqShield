@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Contains Rule - Cost: 5
+ *
+ * @api
  */
 class Contains extends BaseRule
 {
