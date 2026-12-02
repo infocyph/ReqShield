@@ -8,7 +8,12 @@ Validated parent arrays are projected against their validated descendants.
 Unknown children rejected or stripped by policy, excluded children, invalid
 children and after-callback-rejected children do not remain
 accessible through a passing parent in ``validated()``, ``safe()`` or
-``typed()``. For unknown-field policy after decoding, see :doc:`sanitization`.
+``typed()``. Nested leaf rules retain their concrete dotted field keys. An
+array parent is returned only when it is itself validated. Direct and wildcard
+casts run in that order; cast descendants update existing paths in validated
+array ancestors in the typed projection without changing the uncast result or
+creating missing ancestor paths. For unknown-field policy after decoding, see
+:doc:`sanitization`.
 
 ``validateWithRunwire()`` checks cancellation and deadline expiry during
 callbacks and casts, and before delivering a result. It throws the host's
@@ -25,7 +30,7 @@ mapping. See :doc:`runwire-integration`.
     $result->typed();
     $result->only(['email', 'name']);
     $result->except(['password']);
-    $result->safe(['optional_field']);
+    $result->safe(['optional_field']); // adds null for missing, non-error requested keys
     $result->has('email');
     $result->get('email');
 
@@ -42,6 +47,9 @@ Errors and Failure Metadata
     $result->failuresFor('email');
 
 Failure entries contain ``field``, ``rule``, ``message``, and ``value``.
+The value may be sensitive or untrusted. Do not return or log raw failures
+without an application-owned redaction policy, particularly for passwords,
+credentials and personal data.
 API formatters include ``toFlatErrors()``, ``toApiErrors()``,
 ``toJsonApiErrors()``, and ``toProblemJson()``.
 

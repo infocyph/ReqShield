@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
+namespace Infocyph\ReqShield\Tests\Validation;
+
 use Infocyph\ReqShield\Exceptions\InputLimitException;
 use Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException;
 use Infocyph\ReqShield\Support\ValidatorProfile;
 use Infocyph\ReqShield\Tests\Fixtures\Validation\ProfileDto;
 use Infocyph\ReqShield\Validator;
+use PHPUnit\Framework\Assert;
 
 test('validator profile normalizes Foundation-compatible scalar options', function () {
     $profile = ValidatorProfile::fromArray([
@@ -61,7 +64,9 @@ test('validator profile overlays nested option maps without mutating the base pr
         'limits' => ['max_fields' => 100],
     ]);
 
-    expect($base->toArray()['limits'])->toBe([
+    $baseOptions = $base->toArray();
+    expect($baseOptions)->toHaveKey('limits');
+    expect($baseOptions['limits'] ?? null)->toBe([
         'max_depth' => 64,
         'max_fields' => 500,
     ])->and($derived->toArray())->toMatchArray([
@@ -175,8 +180,8 @@ test('validator profile applies messages locale packs and dto mapping', function
         'age' => '21',
     ])->toDTO();
 
-    expect($dto)->toBeInstanceOf(ProfileDto::class)
-        ->and($dto->email)->toBe('ada@example.com')
+    Assert::assertInstanceOf(ProfileDto::class, $dto);
+    expect($dto->email)->toBe('ada@example.com')
         ->and($dto->age)->toBe(21);
 });
 
@@ -201,6 +206,7 @@ test('validator profile application keeps non-database validation database-cold'
     $provider = new class implements \Infocyph\ReqShield\Contracts\DatabaseProvider {
         public int $calls = 0;
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             unset($table, $checks);
@@ -209,6 +215,7 @@ test('validator profile application keeps non-database validation database-cold'
             return [];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             unset($table, $checks);

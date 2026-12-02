@@ -17,9 +17,9 @@ test('validator thrown exceptions are transport neutral', function () {
         $exception = $caught;
     }
 
-    expect($exception)->toBeInstanceOf(ValidationException::class)
-        ->and($exception?->getCode())->toBe(0)
-        ->and($exception?->getErrors())->toHaveKey('email');
+    \PHPUnit\Framework\Assert::assertInstanceOf(ValidationException::class, $exception);
+    expect($exception->getCode())->toBe(0)
+        ->and($exception->getErrors())->toHaveKey('email');
 });
 
 test('validation result throw remains transport neutral', function () {
@@ -36,8 +36,8 @@ test('validation result throw remains transport neutral', function () {
         $exception = $caught;
     }
 
-    expect($exception)->toBeInstanceOf(ValidationException::class)
-        ->and($exception?->getCode())->toBe(0);
+    \PHPUnit\Framework\Assert::assertInstanceOf(ValidationException::class, $exception);
+    expect($exception->getCode())->toBe(0);
 });
 
 test('presentation helpers preserve defaults and allow caller status control', function () {

@@ -6,9 +6,12 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * MissingIf Rule - Cost: 2
+ *
+ * @api
  */
 class MissingIf extends AbstractComparisonConditionRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must not be present when {$this->otherField} is "
@@ -16,6 +19,7 @@ class MissingIf extends AbstractComparisonConditionRule
     }
 
     /** @param array<array-key, mixed> $data */
+    #[\Override]
     protected function passesWhenConditionApplies(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

@@ -8,7 +8,7 @@ abstract class AbstractImageFileRule extends BaseRule
 {
     private const int MAX_STREAM_BYTES = 16 * 1024 * 1024;
 
-    /** @return array{0:int,1:int,2:int,3:string}|false */
+    /** @return array{0:int,1:int,2:int,3:string,bits?:int,channels?:int,mime?:string}|false */
     protected function getImageInfo(mixed $value): array|false
     {
         $error = $this->getUploadedFileError($value);
@@ -37,7 +37,7 @@ abstract class AbstractImageFileRule extends BaseRule
         }
     }
 
-    /** @return array{0:int,1:int,2:int,3:string}|false */
+    /** @return array{0:int,1:int,2:int,3:string,bits?:int,channels?:int,mime?:string}|false */
     protected function getImageInfoFromStream(object $value): array|false
     {
         $stream = null;

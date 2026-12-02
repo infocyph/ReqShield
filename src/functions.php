@@ -14,6 +14,11 @@ if (!function_exists(__NAMESPACE__ . '\\validator')) {
      * @param DatabaseProvider|null $db Optional database provider
      *
      * @example validator(['email' => 'required|email'])->validate($data);
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     function validator(array $rules, ?DatabaseProvider $db = null): Validator
     {
@@ -37,6 +42,12 @@ if (!function_exists(__NAMESPACE__ . '\\validate')) {
      * @example
      * $result = validate(['email' => 'required|email'], $_POST);
      * if ($result->passes()) { ... }
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     function validate(
         array $rules,
@@ -57,6 +68,7 @@ if (!function_exists(__NAMESPACE__ . '\\sanitize')) {
      * @return mixed Sanitized value
      *
      * @example sanitize($input, 'email'); // or sanitize($input, ['trim', 'lowercase']);
+     * @throws \InvalidArgumentException
      */
     function sanitize(mixed $value, string|array $sanitizers): mixed
     {
@@ -79,6 +91,12 @@ if (!function_exists(__NAMESPACE__ . '\\passes')) {
      * @throws \Infocyph\ReqShield\Exceptions\ValidationException
      *
      * @example if (passes(['email' => 'required|email'], $_POST)) { ... }
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     function passes(
         array $rules,
@@ -100,6 +118,12 @@ if (!function_exists(__NAMESPACE__ . '\\fails')) {
      * @throws \Infocyph\ReqShield\Exceptions\ValidationException
      *
      * @example if (fails(['email' => 'required|email'], $_POST)) { ... }
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     function fails(
         array $rules,

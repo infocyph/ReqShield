@@ -50,7 +50,7 @@ final class FieldPlanBuilder
     public function add(Rule $rule, string $name, array $placeholders, array $dependencies = []): void
     {
         $this->names[] = $name;
-        $this->dependencies = array_values(array_unique([...$this->dependencies, ...$dependencies]));
+        array_push($this->dependencies, ...$dependencies);
 
         if ($name === 'required') {
             $this->optional = false;
@@ -123,7 +123,7 @@ final class FieldPlanBuilder
             array_column($this->exclude, 'rule'),
             array_column($this->exclude, 'name'),
             $this->names,
-            $this->dependencies,
+            array_values(array_unique($this->dependencies)),
             $this->bail,
             $this->exclude !== [],
             $this->filled,

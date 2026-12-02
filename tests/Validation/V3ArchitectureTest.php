@@ -15,6 +15,7 @@ use Infocyph\ReqShield\Support\FieldPlan;
 use Infocyph\ReqShield\Support\NestedValidator;
 use Infocyph\ReqShield\Support\ValidationResult;
 use Infocyph\ReqShield\Validator;
+use PHPUnit\Framework\Assert;
 
 test('database and batch rule contracts have the minimal 3.0 surface', function () {
     $methods = array_map(
@@ -24,7 +25,7 @@ test('database and batch rule contracts have the minimal 3.0 surface', function 
 
     expect($methods)->toBe(['batchExists', 'batchUnique'])
         ->and(method_exists(RuleContract::class, 'isBatchable'))->toBeFalse()
-        ->and(is_subclass_of(DatabaseBatchRule::class, RuleContract::class))->toBeTrue();
+        ->and((new ReflectionClass(DatabaseBatchRule::class))->implementsInterface(RuleContract::class))->toBeTrue();
 });
 
 test('database rules require a provider for flat nested wildcard and mixed schemas', function () {
@@ -47,15 +48,16 @@ test('compiled plans and validation results are immutable', function () {
     $snapshotProperty = new ReflectionProperty(CompiledValidator::class, 'validator');
     $snapshot = $snapshotProperty->getValue($compiled);
 
-    expect($compiled)->toBeInstanceOf(CompiledValidator::class)
-        ->and((new ReflectionClass($compiled))->isReadOnly())->toBeTrue()
-        ->and($snapshot)->toBeInstanceOf(Validator::class)
+    expect((new ReflectionClass($compiled))->getName())->toBe(CompiledValidator::class);
+    Assert::assertInstanceOf(Validator::class, $snapshot);
+    $resultReflection = new ReflectionClass(ValidationResult::class);
+    expect((new ReflectionClass($compiled))->isReadOnly())->toBeTrue()
         ->and($snapshot->isFrozen())->toBeTrue()
         ->and((new ReflectionClass(FieldPlan::class))->isReadOnly())->toBeTrue()
         ->and((new ReflectionClass(ValidationResult::class))->isReadOnly())->toBeTrue()
-        ->and(method_exists(ValidationResult::class, 'filter'))->toBeFalse()
-        ->and(method_exists(ValidationResult::class, 'map'))->toBeFalse()
-        ->and(method_exists(ValidationResult::class, 'merge'))->toBeFalse();
+        ->and($resultReflection->hasMethod('filter'))->toBeFalse()
+        ->and($resultReflection->hasMethod('map'))->toBeFalse()
+        ->and($resultReflection->hasMethod('merge'))->toBeFalse();
 });
 
 test('nested and multiple wildcard validation is automatic and limited', function () {

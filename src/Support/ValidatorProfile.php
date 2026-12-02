@@ -69,7 +69,10 @@ final readonly class ValidatorProfile
         private array $options,
     ) {}
 
-    /** @param array<string,mixed> $options */
+    /**
+     * @param array<string,mixed> $options
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
+     */
     public static function fromArray(array $options = []): self
     {
         self::assertKnownOptions($options);
@@ -77,6 +80,12 @@ final readonly class ValidatorProfile
         return new self(self::normalizeOptions($options));
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \InvalidArgumentException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     public function apply(Validator $validator): Validator
     {
         $this->applyExecution($validator);
@@ -118,7 +127,10 @@ final readonly class ValidatorProfile
         return $this->options;
     }
 
-    /** @param array<string,mixed> $options */
+    /**
+     * @param array<string,mixed> $options
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
+     */
     private static function assertKnownOptions(array $options): void
     {
         foreach (array_keys($options) as $key) {
@@ -158,7 +170,10 @@ final readonly class ValidatorProfile
         };
     }
 
-    /** @return Limits */
+    /**
+     * @return Limits
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
+     */
     private static function limits(mixed $value): array
     {
         $limits = self::associativeArray($value);
@@ -202,6 +217,9 @@ final readonly class ValidatorProfile
         return $packs;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
+     */
     private static function nestedMode(mixed $value): string
     {
         $mode = is_string($value) && $value !== '' ? $value : 'all';
@@ -250,6 +268,7 @@ final readonly class ValidatorProfile
     /**
      * @param array<string,mixed> $options
      * @return ProfileOptions
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
      */
     private static function normalizeOptions(array $options): array
     {
@@ -320,6 +339,9 @@ final readonly class ValidatorProfile
         return is_string($value) && $value !== '' ? $value : null;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
+     */
     private static function positiveInt(mixed $value, string $name): int
     {
         if (!is_int($value) && !(is_string($value) && preg_match('/^\d+$/D', $value) === 1)) {
@@ -379,6 +401,9 @@ final readonly class ValidatorProfile
         return $normalized;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     private function applyExecution(Validator $validator): void
     {
         if (isset($this->options['fail_fast'])) {
@@ -389,22 +414,33 @@ final readonly class ValidatorProfile
         }
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     private function applyInput(Validator $validator): void
     {
-        if (($this->options['casts'] ?? []) !== []) {
-            $validator->setCasts($this->options['casts']);
+        $casts = $this->options['casts'] ?? [];
+        if ($casts !== []) {
+            $validator->setCasts($casts);
         }
         if (isset($this->options['locale'])) {
             $validator->setLocale($this->options['locale']);
         }
-        if (($this->options['locale_packs'] ?? []) !== []) {
-            $validator->setLocalePacks($this->options['locale_packs']);
+        $localepacks = $this->options['locale_packs'] ?? [];
+        if ($localepacks !== []) {
+            $validator->setLocalePacks($localepacks);
         }
         if (($this->options['nested'] ?? false) === true) {
             $validator->setNestedFlattenMode($this->options['nested_mode'] ?? 'all');
         }
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     private function applyLimits(Validator $validator): void
     {
         $limits = $this->options['limits'] ?? [];
@@ -420,19 +456,30 @@ final readonly class ValidatorProfile
         );
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     * @throws \InvalidArgumentException
+     */
     private function applyMessages(Validator $validator): void
     {
-        if (($this->options['aliases'] ?? []) !== []) {
-            $validator->setFieldAliases($this->options['aliases']);
+        $aliases = $this->options['aliases'] ?? [];
+        if ($aliases !== []) {
+            $validator->setFieldAliases($aliases);
         }
-        if (($this->options['messages'] ?? []) !== []) {
-            $validator->setCustomMessages($this->options['messages']);
+        $messages = $this->options['messages'] ?? [];
+        if ($messages !== []) {
+            $validator->setCustomMessages($messages);
         }
-        if (($this->options['sanitizers'] ?? []) !== []) {
-            $validator->setSanitizers($this->options['sanitizers']);
+        $sanitizers = $this->options['sanitizers'] ?? [];
+        if ($sanitizers !== []) {
+            $validator->setSanitizers($sanitizers);
         }
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     private function applyOutput(Validator $validator): void
     {
         if (isset($this->options['throw_on_failure'])) {
@@ -443,6 +490,9 @@ final readonly class ValidatorProfile
         }
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     private function applyUnknownFields(Validator $validator): void
     {
         if (($this->options['strip_unknown'] ?? false) === true) {

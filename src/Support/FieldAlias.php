@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Support;
 
+/** @api Field-alias resolution utility and Validator extension dependency. */
 class FieldAlias
 {
-    /** @var array<string, string> */
+    /** @var array<int|string, string> */
     protected array $aliases = [];
 
-    /** @var array<int, array{pattern:string,alias:string}> */
+    /** @var array<int, array{pattern:non-empty-string,alias:string}> */
     protected array $wildcardPatterns = [];
 
-    /** @param array<string, string> $aliases */
+    /** @param array<int|string, string> $aliases */
     public function __construct(array $aliases = [])
     {
         if ($aliases !== []) {
@@ -20,7 +21,7 @@ class FieldAlias
         }
     }
 
-    /** @return array<string, string> */
+    /** @return array<int|string, string> */
     public function all(): array
     {
         return $this->aliases;
@@ -34,6 +35,10 @@ class FieldAlias
 
     public function get(string $field): string
     {
+        if ($this->aliases === [] && $this->wildcardPatterns === []) {
+            return $this->humanize($field);
+        }
+
         if (array_key_exists($field, $this->aliases)) {
             return $this->aliases[$field];
         }
@@ -54,7 +59,7 @@ class FieldAlias
 
     /**
      * @param array<int, string> $fields
-     * @return array<string, string>
+     * @return array<int|string, string>
      */
     public function getMany(array $fields): array
     {
@@ -86,11 +91,11 @@ class FieldAlias
         $this->rebuildWildcardPatterns();
     }
 
-    /** @param string|array<string, string> $field */
+    /** @param string|array<int|string, string> $field */
     public function set(string|array $field, ?string $alias = null): void
     {
         if (is_array($field)) {
-            $this->aliases = array_merge($this->aliases, $field);
+            $this->aliases = array_replace($this->aliases, $field);
         } elseif ($alias !== null) {
             $this->aliases[$field] = $alias;
         }
@@ -98,13 +103,13 @@ class FieldAlias
         $this->rebuildWildcardPatterns();
     }
 
-    /** @param array<string, string> $aliases */
+    /** @param array<int|string, string> $aliases */
     public function setBatch(array $aliases, bool $replace = false): void
     {
         if ($replace) {
             $this->aliases = $aliases;
         } else {
-            $this->aliases = array_merge($this->aliases, $aliases);
+            $this->aliases = array_replace($this->aliases, $aliases);
         }
 
         $this->rebuildWildcardPatterns();
@@ -125,7 +130,7 @@ class FieldAlias
             }
 
             $this->wildcardPatterns[] = [
-                'pattern' => WildcardPath::toRegex($field),
+                'pattern' => WildcardPath::toRegex((string) $field),
                 'alias' => $alias,
             ];
         }

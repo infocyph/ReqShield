@@ -29,6 +29,9 @@ use Infocyph\ReqShield\Support\WildcardPath;
 
 /**
  * @phpstan-consistent-constructor
+ * @psalm-consistent-constructor
+ *
+ * @api
  */
 class Validator
 {
@@ -38,11 +41,11 @@ class Validator
     use HasValidatorRuntime;
     use HasValidatorSchemaCasting;
 
-    protected const MAX_COMPILED_SCHEMA_CACHE = 64;
+    protected const int MAX_COMPILED_SCHEMA_CACHE = 64;
 
-    protected const MAX_PROCESS_PLAN_CACHE = 64;
+    protected const int MAX_PROCESS_PLAN_CACHE = 64;
 
-    protected const MAX_WILDCARD_SCHEMA_CACHE = 64;
+    protected const int MAX_WILDCARD_SCHEMA_CACHE = 64;
 
     /** @var array<int|string,array<int|string,mixed>> */
     protected static array $fragments = [];
@@ -60,7 +63,7 @@ class Validator
     /** @var array<string,list<callable(mixed):mixed>> */
     protected array $casts = [];
 
-    /** @var array<string,string> */
+    /** @var array<string,non-empty-string> */
     protected array $castWildcardRegexes = [];
 
     /** @var array<string,ValidationPlan> */
@@ -86,7 +89,7 @@ class Validator
     /** @var array<string,string> */
     protected array $customMessageWildcard = [];
 
-    /** @var array<int,array{pattern:string,message:string}> */
+    /** @var array<int,array{pattern:non-empty-string,message:string}> */
     protected array $customMessageWildcardPatterns = [];
 
     protected ?string $dtoClass = null;
@@ -137,7 +140,7 @@ class Validator
     /** @var array<string,list<callable(mixed):mixed>> */
     protected array $sanitizers = [];
 
-    /** @var array<string,string> */
+    /** @var array<string,non-empty-string> */
     protected array $sanitizerWildcardRegexes = [];
 
     /** @var array<int|string,mixed> */
@@ -166,6 +169,11 @@ class Validator
     /**
      * @param array<int|string,mixed> $rules
      * @param array<string,class-string<RuleContract>> $customRules
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     public function __construct(
         array $rules,
@@ -224,7 +232,12 @@ class Validator
         $this->batchExecutor = new BatchExecutor($db);
     }
 
-    public function __clone(): void
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
+     */
+    public function __clone()
     {
         $this->rules = RuleDefinitionSnapshot::map($this->rules);
         $this->conditionalRules = RuleDefinitionSnapshot::conditionalRules($this->conditionalRules);
@@ -257,6 +270,11 @@ class Validator
     /**
      * @param array<int|string,mixed> $rules
      * @param array<string,class-string<RuleContract>> $customRules
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     public static function compile(
         array $rules,
@@ -284,7 +302,10 @@ class Validator
         return $composed;
     }
 
-    /** @param array<int|string,mixed> $rules */
+    /**
+     * @param array<int|string,mixed> $rules
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public static function defineFragment(string $name, array $rules): void
     {
         if (isset(static::$fragments[$name])) {
@@ -294,7 +315,10 @@ class Validator
         static::$fragments[$name] = $rules;
     }
 
-    /** @return array<int|string,mixed> */
+    /**
+     * @return array<int|string,mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public static function fragment(string $name, string $prefix = ''): array
     {
         if (!isset(static::$fragments[$name])) {
@@ -320,6 +344,13 @@ class Validator
     /**
      * @param array<int|string,mixed> $rules
      * @param array<int|string,mixed> $data
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     public static function fromArray(
         array $rules,
@@ -332,6 +363,13 @@ class Validator
     /**
      * @param array<int|string,mixed> $rules
      * @param array<int|string,mixed> $body
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     public static function fromBody(
         array $rules,
@@ -344,6 +382,13 @@ class Validator
     /**
      * @param array<int|string,mixed> $rules
      * @param array<int|string,mixed> $files
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     public static function fromFiles(
         array $rules,
@@ -356,6 +401,13 @@ class Validator
     /**
      * @param array<int|string,mixed> $rules
      * @param array<int|string,mixed> $query
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     public static function fromQuery(
         array $rules,
@@ -365,7 +417,17 @@ class Validator
         return static::fromArray($rules, $query, $db);
     }
 
-    /** @param array<int|string,mixed> $rules */
+    /**
+     * @param array<int|string,mixed> $rules
+     * @throws \Infocyph\ReqShield\Exceptions\UnsupportedRequestObjectException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     public static function fromServerRequest(
         array $rules,
         object $request,
@@ -382,6 +444,11 @@ class Validator
     /**
      * @param array<int|string,mixed> $rules
      * @param array<string,class-string<RuleContract>> $customRules
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     public static function make(
         array $rules,
@@ -391,7 +458,10 @@ class Validator
         return new static($rules, $db, null, $customRules);
     }
 
-    /** @param array<string,string> $messages */
+    /**
+     * @param array<string,string> $messages
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function addLocalePack(string $locale, array $messages): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -401,6 +471,9 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function after(callable $callback): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -409,6 +482,9 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function allowUnknown(bool $allow = true): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -420,6 +496,9 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function enableNestedValidation(bool $flattenAll = true): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -476,6 +555,10 @@ class Validator
         return $this->frozen;
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function limits(
         int $maxDepth = 32,
         int $maxFields = 10_000,
@@ -517,7 +600,11 @@ class Validator
         return $meta;
     }
 
-    /** @param array<string,mixed> $casts */
+    /**
+     * @param array<string,mixed> $casts
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     public function setCasts(array $casts): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -527,7 +614,10 @@ class Validator
         return $this;
     }
 
-    /** @param array<int|string,mixed> $messages */
+    /**
+     * @param array<int|string,mixed> $messages
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function setCustomMessages(array $messages): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -559,6 +649,10 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function setDtoClass(?string $class): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -578,6 +672,9 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function setFailFast(bool $failFast): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -586,7 +683,10 @@ class Validator
         return $this;
     }
 
-    /** @param array<string,string> $aliases */
+    /**
+     * @param array<string,string> $aliases
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function setFieldAliases(array $aliases): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -596,6 +696,9 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function setLocale(string $locale): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -606,7 +709,10 @@ class Validator
         return $this;
     }
 
-    /** @param array<string,array<string,mixed>> $packs */
+    /**
+     * @param array<string,array<string,mixed>> $packs
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function setLocalePacks(array $packs): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -616,6 +722,10 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function setNestedFlattenMode(string $mode): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -632,7 +742,11 @@ class Validator
         return $this;
     }
 
-    /** @param array<string,string|callable|array<int,string|callable>> $sanitizers */
+    /**
+     * @param array<string,string|callable|array<int,string|callable>> $sanitizers
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     * @throws \InvalidArgumentException
+     */
     public function setSanitizers(array $sanitizers): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -642,6 +756,9 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function setStopOnFirstError(bool $stop): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -650,7 +767,10 @@ class Validator
         return $this;
     }
 
-    /** @param string|array<int,mixed> $rules */
+    /**
+     * @param string|array<int,mixed> $rules
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function sometimes(
         string $field,
         string|array $rules,
@@ -666,6 +786,9 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function strict(): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -673,6 +796,9 @@ class Validator
         return $this->allowUnknown(false);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function stripUnknown(bool $strip = true): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -684,6 +810,9 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function throwOnFailure(bool $throw = true): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -692,6 +821,14 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
+     */
     public function useFragment(string $name, string $prefix = ''): self
     {
         $this->assertMutable(__FUNCTION__);
@@ -732,7 +869,14 @@ class Validator
         return $this;
     }
 
-    /** @param array<int|string,mixed> $data */
+    /**
+     * @param array<int|string,mixed> $data
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     public function validate(array $data): ValidationResult
     {
         return $this->validateInternal($data, null);
@@ -740,6 +884,11 @@ class Validator
 
     /**
      * @param array<int|string,mixed> $data
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     public function validateWithRunwire(
         array $data,
@@ -753,6 +902,9 @@ class Validator
         );
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     public function when(
         bool|callable $condition,
         callable $callback,
@@ -768,6 +920,9 @@ class Validator
         return $this;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     */
     protected function assertDatabaseProviderAvailable(ValidationPlan $plan, bool $available): void
     {
         if (!$plan->requiresDatabase || $available) {
@@ -781,6 +936,9 @@ class Validator
         }
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     */
     protected function assertMutable(string $operation): void
     {
         if ($this->frozen) {
@@ -796,6 +954,9 @@ class Validator
      *   expensiveBatch:array<int,mixed>,
      *   execution?:\Infocyph\ReqShield\Support\RunwireExecution|null
      * } $context
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function buildValidationResult(array $context): ValidationResult
     {
@@ -832,6 +993,15 @@ class Validator
      * @param array<int|string,mixed> $data
      *
      * @return array{0:array<int|string,mixed>,1:ValidationPlan,2:array<int|string,mixed>|null}
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \InvalidArgumentException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function prepareValidationDataAndSchema(array $data, ?\Infocyph\ReqShield\Support\RunwireExecution $execution = null): array
     {
@@ -867,6 +1037,9 @@ class Validator
 
     /**
      * @param array<int|string,mixed> $rules
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \RuntimeException
      */
     protected function resolveInitialPlan(array $rules): ValidationPlan
     {
@@ -893,7 +1066,10 @@ class Validator
         return $plan;
     }
 
-    /** @param array<string,array<int,string>> $errors */
+    /**
+     * @param array<string,array<int,string>> $errors
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     */
     protected function throwIfValidationShouldFail(
         ValidationResult $result,
         array $errors,

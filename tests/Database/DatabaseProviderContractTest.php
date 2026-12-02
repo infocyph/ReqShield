@@ -10,9 +10,12 @@ test('database provider contract uses structured batch payloads for all provider
     $provider = new class implements DatabaseProvider {
         /** @var array<int, array<int, mixed>> */
         public array $contractCalls = [];
+        /** @var list<array{table:string,checks:list<array{id:int,field:string,column:string,value:mixed,ignore?:mixed,id_column?:string,include_trashed?:bool,soft_delete_column?:string|null}>}> */
         public array $existsPayloads = [];
+        /** @var list<array{table:string,checks:list<array{id:int,field:string,column:string,value:mixed,ignore?:mixed,id_column?:string,include_trashed?:bool,soft_delete_column?:string|null}>}> */
         public array $uniquePayloads = [];
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchExists', $table, $checks];
@@ -28,6 +31,7 @@ test('database provider contract uses structured batch payloads for all provider
             return $missing;
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchUnique', $table, $checks];
@@ -82,13 +86,17 @@ test('batch execution does not fall back to query when provider batch methods th
         /** @var array<int, array<int, mixed>> */
         public array $contractCalls = [];
 
-        public function batchExists(string $table, array $checks): array
+        /** @throws \RuntimeException */
+        #[\Override]
+        public function batchExists(string $table, array $checks): never
         {
             $this->contractCalls[] = ['batchExists', $table, $checks];
             throw new RuntimeException('batch exists unavailable');
         }
 
-        public function batchUnique(string $table, array $checks): array
+        /** @throws \RuntimeException */
+        #[\Override]
+        public function batchUnique(string $table, array $checks): never
         {
             $this->contractCalls[] = ['batchUnique', $table, $checks];
             throw new RuntimeException('batch unique unavailable');
@@ -107,21 +115,18 @@ test('batch execution does not fall back to query when provider batch methods th
 
 
 test('database provider rejects string correlation IDs', function () {
-    $provider = new class implements DatabaseProvider {
-        public function batchExists(string $table, array $checks): array
-        {
-            unset($table);
+    $provider = $this->createMock(DatabaseProvider::class);
+    $provider->method('batchExists')->willReturnCallback(
+        static function (string $table, array $checks): array {
+            \PHPUnit\Framework\Assert::assertSame('teams', $table);
+            $check = $checks[0];
+            \PHPUnit\Framework\Assert::assertIsArray($check);
+            $id = $check['id'];
+            \PHPUnit\Framework\Assert::assertIsInt($id);
 
-            return [(string) $checks[0]['id']];
-        }
-
-        public function batchUnique(string $table, array $checks): array
-        {
-            unset($table, $checks);
-
-            return [];
-        }
-    };
+            return [(string) $id];
+        },
+    );
 
     expect(fn () => Validator::make([
         'team_id' => 'required|exists:teams,id',
@@ -135,6 +140,7 @@ test('database provider rejects string correlation IDs', function () {
 
 test('database provider rejects duplicate correlation IDs', function () {
     $provider = new class implements DatabaseProvider {
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             unset($table);
@@ -143,6 +149,7 @@ test('database provider rejects duplicate correlation IDs', function () {
             return [$id, $id];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             unset($table, $checks);
@@ -166,6 +173,7 @@ test('database correlation IDs do not inherit caller batch keys', function () {
         /** @var list<int> */
         public array $ids = [];
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             unset($table);
@@ -174,6 +182,7 @@ test('database correlation IDs do not inherit caller batch keys', function () {
             return [];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             unset($table, $checks);

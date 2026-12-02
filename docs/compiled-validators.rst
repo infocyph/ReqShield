@@ -49,7 +49,8 @@ Persistent Runtime Reuse
 A single compiled validator instance is designed for sequential reuse and for
 interleaved Fiber execution. Per-validation errors, validated values and
 expensive-rule batches are method-local. Wildcard/conditional plan caches are
-bounded and keyed by reusable schema/shape metadata.
+bounded and keyed by reusable schema/shape metadata and applicable expansion
+limits. Changing the wildcard budget cannot reuse a plan built under another budget.
 
 Custom rules must be stateless during validation to support shared sequential
 and Fiber execution. Compilation checks rule snapshots as described in
@@ -68,7 +69,8 @@ Optional Runwire Execution
 --------------------------
 
 ``CompiledValidator::validateWithRunwire($data, $runtime, $request, $scope)``
-borrows valid host-owned Runwire 2.1.1 execution contexts for one call.
+borrows valid host-owned execution contexts for one call. The current
+reference integration is Runwire 4.0.1.
 The frozen compiled snapshot does not retain a request or coroutine
 scope between calls. Without Runwire, use ``validate($data)``.
 

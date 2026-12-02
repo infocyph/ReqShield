@@ -14,6 +14,7 @@ abstract class FieldListRule extends BaseRule
         $this->fields = array_values($fields);
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 2;

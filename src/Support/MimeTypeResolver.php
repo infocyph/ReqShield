@@ -9,6 +9,7 @@ namespace Infocyph\ReqShield\Support;
  * @phpstan-type RawMimeValue string|MimeList
  * @phpstan-type RawMimeMap array<string, RawMimeValue>
  * @phpstan-type MimeMap array<string, MimeList>
+ * @api
  */
 class MimeTypeResolver
 {

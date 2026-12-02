@@ -6,6 +6,7 @@ use Infocyph\ReqShield\Exceptions\CastException;
 use Infocyph\ReqShield\Rules\SecureFile;
 use Infocyph\ReqShield\Support\InputCaster;
 use Infocyph\ReqShield\Validator;
+use PHPUnit\Framework\Assert;
 
 test('integral floats outside native integer range are rejected without conversion warnings', function () {
     foreach ([1.0e30, -1.0e30, INF, -INF, NAN] as $value) {
@@ -38,8 +39,20 @@ test('compiled composite SecureFile rules snapshot independent nested objects', 
 
 test('terminal wildcard schema exports scalar and nested item properties', function () {
     $scalar = Validator::make(['items.*' => 'required|integer'])->exportSchema();
-    expect($scalar['properties']['items']['items']['type'])->toBe('integer');
+    $properties = $scalar['properties'];
+    Assert::assertIsArray($properties);
+    $items = $properties['items'];
+    Assert::assertIsArray($items);
+    $scalarItem = $items['items'];
+    Assert::assertIsArray($scalarItem);
+    expect($scalarItem['type'])->toBe('integer');
 
     $nested = Validator::make(['groups.*.items.*' => 'required|string'])->exportSchema();
-    expect($nested['properties']['groups']['items']['properties']['items']['items']['type'])->toBe('string');
+    $node = $nested;
+    foreach (['properties', 'groups', 'items', 'properties', 'items', 'items'] as $key) {
+        Assert::assertArrayHasKey($key, $node);
+        Assert::assertIsArray($node[$key]);
+        $node = $node[$key];
+    }
+    expect($node['type'])->toBe('string');
 });

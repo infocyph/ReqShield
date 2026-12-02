@@ -2,9 +2,14 @@
 
 declare(strict_types=1);
 
+namespace Infocyph\ReqShield\Tests\Schema;
+
 use Infocyph\ReqShield\Exceptions\FrozenSchemaRegistryException;
 use Infocyph\ReqShield\Exceptions\InvalidSchemaException;
 use Infocyph\ReqShield\Schema\SchemaRegistry;
+use PHPUnit\Framework\Assert;
+use Infocyph\ReqShield\Tests\Fixtures\Validation\MutableAuditRule;
+use Infocyph\ReqShield\Tests\Fixtures\Validation\NestedStateRule;
 
 test('schema registry defines reads and lists named schemas', function () {
     $registry = new SchemaRegistry();
@@ -77,10 +82,10 @@ test('schema registry freeze is idempotent and rejects every topology mutation',
     expect($registry->freeze()->freeze()->isFrozen())->toBeTrue();
 
     foreach ([
-        static fn() => $registry->define('users.create', ['email' => 'required']),
-        static fn() => $registry->extend('users.store', ['name' => 'string']),
-        static fn() => $registry->replace('users.store', ['name' => 'string']),
-        static fn() => $registry->remove('users.store'),
+        static fn(): SchemaRegistry => $registry->define('users.create', ['email' => 'required']),
+        static fn(): SchemaRegistry => $registry->extend('users.store', ['name' => 'string']),
+        static fn(): SchemaRegistry => $registry->replace('users.store', ['name' => 'string']),
+        static fn(): SchemaRegistry => $registry->remove('users.store'),
     ] as $mutation) {
         expect($mutation)->toThrow(FrozenSchemaRegistryException::class);
     }
@@ -95,6 +100,8 @@ test('schema registry returns value copies that cannot mutate frozen topology', 
     $all = $registry->all();
     $schema['email'] = 'string';
     $all['users.store']['email'] = 'nullable';
+    expect($schema['email'])->toBe('string')
+        ->and($all['users.store']['email'])->toBe('nullable');
 
     expect($registry->get('users.store'))->toBe([
         'email' => 'required|email',
@@ -109,13 +116,13 @@ test('schema registry instances and interleaved Fiber reads remain isolated', fu
         'shared' => ['value' => 'required|integer'],
     ]))->freeze();
 
-    $fiberA = new Fiber(static function () use ($first): array {
-        Fiber::suspend('a');
+    $fiberA = new \Fiber(static function () use ($first): array {
+        expect(\Fiber::suspend('a'))->toBeNull();
 
         return $first->get('shared');
     });
-    $fiberB = new Fiber(static function () use ($second): array {
-        Fiber::suspend('b');
+    $fiberB = new \Fiber(static function () use ($second): array {
+        expect(\Fiber::suspend('b'))->toBeNull();
 
         return $second->get('shared');
     });
@@ -140,26 +147,7 @@ test('schema registry rejects empty names and invalid field keys', function () {
 });
 
 test('schema registry snapshots mutable rule objects on write and read', function () {
-    $rule = new class implements \Infocyph\ReqShield\Contracts\Rule {
-        public bool $passes = true;
-
-        public function cost(): int
-        {
-            return 1;
-        }
-
-        public function message(string $field): string
-        {
-            return "The {$field} is invalid.";
-        }
-
-        public function passes(mixed $value, string $field, array $data): bool
-        {
-            unset($value, $field, $data);
-
-            return $this->passes;
-        }
-    };
+    $rule = new MutableAuditRule();
 
     $registry = (new SchemaRegistry([
         'mutable' => ['value' => [$rule]],
@@ -167,15 +155,18 @@ test('schema registry snapshots mutable rule objects on write and read', functio
     $rule->passes = false;
 
     $first = $registry->get('mutable');
+    Assert::assertIsArray($first['value']);
     $storedRule = $first['value'][0];
-    expect($storedRule)->toBeInstanceOf(\Infocyph\ReqShield\Contracts\Rule::class)
-        ->and($storedRule->passes(null, 'value', []))->toBeTrue();
+    Assert::assertInstanceOf(MutableAuditRule::class, $storedRule);
+    expect($storedRule->passes(null, 'value', ['value' => null]))->toBeTrue();
 
     $storedRule->passes = false;
     $second = $registry->get('mutable');
+    Assert::assertIsArray($second['value']);
     $freshRule = $second['value'][0];
+    Assert::assertInstanceOf(MutableAuditRule::class, $freshRule);
 
-    expect($freshRule->passes(null, 'value', []))->toBeTrue();
+    expect($freshRule->passes(null, 'value', ['value' => null]))->toBeTrue();
 });
 
 test('schema registry rejects rules whose clone shares nested mutable state', function () {
@@ -192,11 +183,19 @@ test('frozen registry and compiled snapshots isolate custom cloned nested rule s
     $rule->config->allow = false;
 
     foreach ([$registry->get('isolated'), $registry->schema('isolated'), $registry->all()['isolated']] as $schema) {
-        expect($schema['value'][0]->config->allow)->toBeTrue();
-        $schema['value'][0]->config->allow = false;
+        Assert::assertIsArray($schema);
+        Assert::assertIsArray($schema['value']);
+        Assert::assertInstanceOf(NestedStateRule::class, $schema['value'][0]);
+        $snapshot = $schema['value'][0];
+        expect($snapshot->config->allow)->toBeTrue();
+        $snapshot->config->allow = false;
     }
 
-    expect($registry->get('isolated')['value'][0]->config->allow)->toBeTrue()
+    $fresh = $registry->get('isolated');
+    Assert::assertIsArray($fresh['value']);
+    Assert::assertInstanceOf(NestedStateRule::class, $fresh['value'][0]);
+    $snapshot = $fresh['value'][0];
+    expect($snapshot->config->allow)->toBeTrue()
         ->and($compiled->validate(['value' => 'first'])->passes())->toBeTrue()
         ->and($compiled->validate(['value' => 'second'])->passes())->toBeTrue();
 });

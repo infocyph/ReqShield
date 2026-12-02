@@ -13,11 +13,15 @@ final class AuditDatabaseProvider implements DatabaseProvider
 
     public function __construct(private readonly bool $returnUnknownId = false) {}
 
+    /** @throws \InvalidArgumentException */
+    #[\Override]
     public function batchExists(string $table, array $checks): array
     {
         return $this->response($table, $checks);
     }
 
+    /** @throws \InvalidArgumentException */
+    #[\Override]
     public function batchUnique(string $table, array $checks): array
     {
         return $this->response($table, $checks);
@@ -29,6 +33,7 @@ final class AuditDatabaseProvider implements DatabaseProvider
      *   include_trashed?:bool,soft_delete_column?:string|null
      * }> $checks
      * @return list<int>
+     * @throws \InvalidArgumentException
      */
     private function response(string $table, array $checks): array
     {

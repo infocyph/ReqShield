@@ -8,34 +8,38 @@ use Infocyph\ReqShield\Contracts\Rule;
 
 final class NestedStateRule implements Rule
 {
-    public readonly object $config;
+    public readonly \stdClass $config;
 
     public function __construct(private bool $detach = true)
     {
-        $this->config = (object) ['allow' => true];
+        $this->config = new \stdClass();
+        $this->config->allow = true;
     }
 
-    public function __clone(): void
+    public function __clone()
     {
         if ($this->detach) {
             $this->config = clone $this->config;
         }
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 1;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} is invalid.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         unset($value, $field, $data);
 
-        return $this->config->allow;
+        return $this->config->allow === true;
     }
 }

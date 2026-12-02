@@ -94,8 +94,10 @@ test('batch executor groups checks by table and uses structured batch payloads',
     $provider = new class implements DatabaseProvider {
         /** @var array<int, array<int, mixed>> */
         public array $contractCalls = [];
+        /** @var list<array{table:string,checks:list<array{id:int,field:string,column:string,value:mixed,ignore?:mixed,id_column?:string,include_trashed?:bool,soft_delete_column?:string|null}>}> */
         public array $existsPayloads = [];
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchExists', $table, $checks];
@@ -104,6 +106,7 @@ test('batch executor groups checks by table and uses structured batch payloads',
             return [];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchUnique', $table, $checks];
@@ -148,8 +151,10 @@ test('batch executor delegates physical chunking to the provider', function () {
     $provider = new class implements DatabaseProvider {
         /** @var array<int, array<int, mixed>> */
         public array $contractCalls = [];
+        /** @var list<array{table:string,checks:list<array{id:int,field:string,column:string,value:mixed,ignore?:mixed,id_column?:string,include_trashed?:bool,soft_delete_column?:string|null}>}> */
         public array $existsPayloads = [];
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchExists', $table, $checks];
@@ -158,6 +163,7 @@ test('batch executor delegates physical chunking to the provider', function () {
             return [];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchUnique', $table, $checks];
@@ -191,6 +197,7 @@ test('batch executor records failures returned by provider batch methods', funct
         public int $existsCalls = 0;
         public int $uniqueCalls = 0;
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchExists', $table, $checks];
@@ -199,6 +206,7 @@ test('batch executor records failures returned by provider batch methods', funct
             return [$checks[0]['id']];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchUnique', $table, $checks];

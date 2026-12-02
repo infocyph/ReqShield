@@ -11,6 +11,9 @@ final class HashAlgorithm
      */
     protected static array $checked = [];
 
+    /**
+     * @throws \RuntimeException
+     */
     public static function require(string $algorithm): string
     {
         if (isset(self::$checked[$algorithm])) {

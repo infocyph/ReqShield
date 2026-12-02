@@ -53,7 +53,12 @@ final readonly class ValidationResult
 
     public function errorMessageCount(): int
     {
-        return count($this->allErrors());
+        $count = 0;
+        foreach ($this->errors as $messages) {
+            $count += count($messages);
+        }
+
+        return $count;
     }
 
     /** @return array<string,array<int,string>> */
@@ -184,6 +189,9 @@ final readonly class ValidationResult
         return $safe;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     */
     public function throw(): self
     {
         if ($this->fails()) {
@@ -219,6 +227,9 @@ final readonly class ValidationResult
         ];
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\DtoMappingException
+     */
     public function toDTO(): object
     {
         $payload = $this->typed();
@@ -340,6 +351,7 @@ final readonly class ValidationResult
     /**
      * @param class-string $class
      * @param array<int|string,mixed> $payload
+     * @throws \Infocyph\ReqShield\Exceptions\DtoMappingException
      */
     protected function buildDto(string $class, array $payload): object
     {
@@ -383,6 +395,7 @@ final readonly class ValidationResult
     /**
      * @param \ReflectionClass<object> $reflection
      * @param array<int|string,mixed> $payload
+     * @throws \InvalidArgumentException
      */
     protected function instantiateDto(
         \ReflectionClass $reflection,

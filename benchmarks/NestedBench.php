@@ -7,6 +7,11 @@ namespace Infocyph\ReqShield\Benchmarks;
 use Infocyph\ReqShield\Validator;
 use PhpBench\Attributes as Bench;
 
+/**
+ * PhpBench discovers this entry point from the benchmark directory.
+ *
+ * @api
+ */
 #[Bench\Revs(500)]
 #[Bench\Iterations(5)]
 final class NestedBench
@@ -21,6 +26,13 @@ final class NestedBench
 
     private Validator $validator;
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
+     */
     public function __construct()
     {
         $this->validator = Validator::make([
@@ -31,6 +43,13 @@ final class NestedBench
         ]);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['nested', 'targeted-paths'])]
     public function benchTargetedPathTraversal(): void
     {

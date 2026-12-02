@@ -13,8 +13,10 @@ use Infocyph\Runwire\Coroutine\CoroutineScope;
 use Infocyph\Runwire\Exception\CancelledException;
 use Infocyph\Runwire\RequestContext;
 use Infocyph\Runwire\Runtime\Enum\CancellationReason;
+use Infocyph\Runwire\RuntimeContext;
 
-$seconds = (int) (getenv('REQSHIELD_SOAK_SECONDS') ?: '300');
+$configuredSeconds = getenv('REQSHIELD_SOAK_SECONDS');
+$seconds = (int) ($configuredSeconds === false || $configuredSeconds === '' ? '300' : $configuredSeconds);
 if ($seconds < 300) {
     throw new InvalidArgumentException('Release soak requires at least 300 seconds.');
 }
@@ -39,6 +41,10 @@ foreach (['tenant_a', 'tenant_b'] as $tenant) {
 }
 
 $host = new CoroutineRuntime();
+$bindingProperties = array_map(
+    static fn(string $property): ReflectionProperty => new ReflectionProperty(Connection::class, $property),
+    ['runwireRuntime', 'runwireRequest', 'runwireScope', 'runwireCarrier'],
+);
 $started = hrtime(true);
 $end = $started + $seconds * 1_000_000_000;
 $cycles = 0;
@@ -49,7 +55,7 @@ $maxActiveTasks = 0;
 
 try {
     while (hrtime(true) < $end) {
-        $request = RequestContext::standalone();
+        $request = RequestContext::create(RuntimeContext::standalone());
         $runtime = $request->runtime();
 
         $outcome = $host->runRequest(
@@ -87,7 +93,7 @@ try {
         }
 
         if ($cycles % 19 === 0) {
-            $aborted = RequestContext::standalone();
+            $aborted = RequestContext::create(RuntimeContext::standalone());
             $aborted->cancel(CancellationReason::HOST_CANCELLED);
             $caught = false;
 
@@ -111,8 +117,10 @@ try {
         }
 
         foreach ($connections as $connection) {
-            if ($connection->runwireBinding() !== null) {
-                throw new RuntimeException('DBLayer retained a Runwire binding across requests.');
+            foreach ($bindingProperties as $property) {
+                if ($property->getValue($connection) !== null) {
+                    throw new RuntimeException('DBLayer retained a Runwire binding across requests: ' . $property->getName());
+                }
             }
         }
 

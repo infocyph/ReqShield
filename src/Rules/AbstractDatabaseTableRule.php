@@ -10,6 +10,7 @@ abstract class AbstractDatabaseTableRule extends BaseRule implements DatabaseBat
 {
     public function __construct(protected string $table) {}
 
+    #[\Override]
     public function cost(): int
     {
         return 100;

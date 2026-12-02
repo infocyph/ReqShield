@@ -10,10 +10,15 @@ use Infocyph\ReqShield\Rules\Distinct;
 final class WildcardPath
 {
     /**
-     * @param array<string,mixed> $expanded
+     * @template TRule
+     * @param array<string,TRule|string|list<mixed>> $expanded
+     * @param TRule $rule
+     * @param-out array<string,TRule|string|list<mixed>> $expanded
      * @param list<string> $segments
      * @param list<string> $path
      * @param list<string> $schemaSegments
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \InvalidArgumentException
      */
     public static function expandWildcardSegments(
         array &$expanded,
@@ -62,6 +67,38 @@ final class WildcardPath
         return preg_replace('/\.\d+(?=\.|$)/', '.*', $field) ?? $field;
     }
 
+    /**
+     * Canonicalize only root dotted paths, retaining literal nested member keys
+     * for wildcard capture validation. The caller checks input collisions first.
+     *
+     * @param array<int|string,mixed> $data
+     * @return array<int|string,mixed>|null Null means there are no root dotted keys.
+     */
+    public static function normalizeInput(array $data): ?array
+    {
+        $dotted = [];
+        foreach ($data as $key => $value) {
+            if (is_string($key) && str_contains($key, '.')) {
+                $dotted[$key] = $value;
+            }
+        }
+
+        if ($dotted === []) {
+            return null;
+        }
+
+        foreach (array_keys($dotted) as $key) {
+            unset($data[$key]);
+        }
+        uksort($dotted, static fn(string $left, string $right): int => substr_count($left, '.') <=> substr_count($right, '.'));
+        foreach ($dotted as $path => $value) {
+            NestedValidator::setValue($data, $path, $value);
+        }
+
+        return $data;
+    }
+
+    /** @return non-empty-string */
     public static function toRegex(string $pattern): string
     {
         $escaped = preg_quote($pattern, '/');
@@ -70,9 +107,13 @@ final class WildcardPath
     }
 
     /**
-     * @param array<string,mixed> $expanded
+     * @template TRule
+     * @param array<string,TRule|string|list<mixed>> $expanded
+     * @param TRule $rule
+     * @param-out array<string,TRule|string|list<mixed>> $expanded
      * @param list<string> $path
      * @param list<string> $schemaSegments
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
      */
     protected static function appendExpanded(
         array &$expanded,
@@ -120,7 +161,7 @@ final class WildcardPath
             $parameter = preg_replace_callback(
                 '/(^|\.)\*(?=\.|$)/',
                 static function (array $match) use ($captures, &$captureIndex): string {
-                    $capture = $captures[$captureIndex] ?? end($captures);
+                    $capture = $captures[$captureIndex] ?? ($captures[array_key_last($captures) ?? 0] ?? '');
                     ++$captureIndex;
 
                     return $match[1] . $capture;
@@ -156,7 +197,12 @@ final class WildcardPath
         ));
     }
 
-    /** @param list<string> $schemaSegments */
+    /**
+     * @template TRule
+     * @param TRule $definition
+     * @param list<string> $schemaSegments
+     * @return TRule|string|list<mixed>
+     */
     protected static function bindWildcardDependencies(mixed $definition, string $targetPath, array $schemaSegments): mixed
     {
         $captures = static::capturesForPath($targetPath, $schemaSegments);
@@ -192,10 +238,15 @@ final class WildcardPath
     }
 
     /**
-     * @param array<string,mixed> $expanded
+     * @template TRule
+     * @param array<string,TRule|string|list<mixed>> $expanded
+     * @param TRule $rule
+     * @param-out array<string,TRule|string|list<mixed>> $expanded
      * @param list<string> $remaining
      * @param list<string> $path
      * @param list<string> $schemaSegments
+     * @throws \InvalidArgumentException
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
      */
     protected static function expandWildcardBranch(
         array &$expanded,
@@ -211,8 +262,8 @@ final class WildcardPath
         }
 
         foreach ($data as $key => $value) {
-            if (is_string($key) && strpbrk($key, '.,|') !== false) {
-                throw new \InvalidArgumentException('Wildcard input keys cannot contain dots, commas or pipes.');
+            if (is_string($key) && ($key === '' || strpbrk($key, '.,|*') !== false)) {
+                throw new \InvalidArgumentException('Wildcard input keys must be non-empty and cannot contain dots, commas, pipes or asterisks.');
             }
 
             static::expandWildcardSegments(

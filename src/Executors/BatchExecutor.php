@@ -34,6 +34,9 @@ final class BatchExecutor
      * @param-out array<string,array<int,string>> $errors
      * @param array<int,Failure> $failures
      * @param-out array<int,Failure> $failures
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
      */
     public function executeBatch(
         array $batch,
@@ -96,6 +99,8 @@ final class BatchExecutor
     /**
      * @param list<ProviderCheck> $payload
      * @return list<int>
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
      */
     private function executeGroup(
         DatabaseProvider $db,
@@ -128,6 +133,7 @@ final class BatchExecutor
     /**
      * @param array<int,BatchItem> $batch
      * @return list<Prepared>
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseValidationException
      */
     private function prepare(array $batch): array
     {
@@ -149,7 +155,10 @@ final class BatchExecutor
         return $prepared;
     }
 
-    /** @return ProviderCheck */
+    /**
+     * @return ProviderCheck
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseValidationException
+     */
     private function providerPayload(
         int $id,
         DatabaseBatchRule $rule,
@@ -221,6 +230,8 @@ final class BatchExecutor
     /**
      * @param list<Prepared> $prepared
      * @return array<int,true>
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
      */
     private function runGroups(array $prepared, DatabaseProvider $db, ?RunwireExecution $execution = null): array
     {
@@ -252,6 +263,7 @@ final class BatchExecutor
     /**
      * @param array<int,true> $known
      * @param array<int,true> $seen
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseValidationException
      */
     private function validatedReturnedId(mixed $id, array $known, array $seen): int
     {

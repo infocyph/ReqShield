@@ -8,6 +8,8 @@ namespace Infocyph\ReqShield\Rules;
  * Custom Callback Rule - Cost: Variable
  * Allows custom validation logic via callback.
  * Cost can be specified based on the operation complexity.
+ *
+ * @api
  */
 class Callback extends BaseRule
 {
@@ -22,16 +24,19 @@ class Callback extends BaseRule
         $this->callback = $callback;
     }
 
+    #[\Override]
     public function cost(): int
     {
         return $this->cost;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return str_replace(':field', $field, $this->message);
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

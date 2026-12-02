@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use Infocyph\ReqShield\Rules\CurrentPassword;
+use Infocyph\ReqShield\Rules\Required;
+use Infocyph\ReqShield\Support\FieldAlias;
+use Infocyph\ReqShield\Support\MessageBag;
 use Infocyph\ReqShield\Validator;
 
 test('basic validation passes', function () {
@@ -1365,3 +1368,119 @@ describe('Special Rules', function () {
           ->and($result->errors()['email'])->toHaveCount(1);
     });
 });
+
+
+test('built-in rule subclass receives context through the existing hook', function () {
+    $rule = new class extends Required {
+        /** @var list<array{mixed,mixed,mixed}> */
+        public array $contexts = [];
+
+        #[\Override]
+        protected function consumeRuleContext(mixed $value = null, mixed $field = null, mixed $data = null): void
+        {
+            $this->contexts[] = [$value, $field, $data];
+        }
+    };
+
+    expect($rule->passes('ok', 'name', ['name' => 'ok']))->toBeTrue()
+        ->and($rule->contexts)->toBe([['ok', 'name', ['name' => 'ok']]]);
+});
+
+test('public aliases and message bags preserve numeric field keys', function () {
+    $aliases = new FieldAlias();
+    $aliases->set('7', 'Seven');
+    $aliases->setBatch(['items.*.name' => 'Item name']);
+    expect($aliases->get('7'))->toBe('Seven')
+        ->and($aliases->get('items.2.name'))->toBe('Item name');
+
+    $bag = new MessageBag();
+    $bag->add('7', 'Invalid');
+    expect($bag->first('7'))->toBe('Invalid')
+        ->and($bag->last('7'))->toBe('Invalid')
+        ->and(iterator_to_array($bag))->toBe([7 => ['Invalid']]);
+});
+
+test('exact size compares numeric magnitude in mutable and compiled validation', function () {
+    $builder = Validator::make(['value' => 'required|size:2']);
+    foreach ([$builder, new \Infocyph\ReqShield\CompiledValidator($builder)] as $validator) {
+        foreach ([2, 2.0, '2', 'é文', [1, 2], ['size' => 2048]] as $value) {
+            expect($validator->validate(['value' => $value])->passes())->toBeTrue();
+        }
+
+        foreach ([3, 2.5, '3', 'é文a', [1], ['size' => 2049]] as $value) {
+            expect($validator->validate(['value' => $value])->hasError('value'))->toBeTrue();
+        }
+    }
+});
+
+test('regex expressions follow native delimiter nesting and retain trailing rules', function (string $pattern, string $valid, string $invalid) {
+    $definition = 'required|regex:' . $pattern . '|max:3';
+    expect(\Infocyph\ReqShield\Support\RuleExpressionParser::splitRules($definition))
+        ->toBe(['required', 'regex:' . $pattern, 'max:3']);
+
+    $builder = Validator::make(['value' => $definition]);
+    foreach ([$builder, new \Infocyph\ReqShield\CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['value' => $valid])->passes())->toBeTrue()
+            ->and($validator->validate(['value' => $invalid])->hasError('value'))->toBeTrue()
+            ->and($validator->validate([])->hasError('value'))->toBeTrue();
+    }
+})->with([
+    'paired braces' => ['{^(?:ab{2}|c)$}D', 'abb', 'ab'],
+    'paired parentheses' => ['(^(?:a|b)+$)D', 'aba', 'abc'],
+    'paired brackets' => ['[^[a|b]+$]D', 'a|b', 'abc'],
+    'paired angles' => ['<^(?:a|b)+$>D', 'aba', 'abc'],
+    'pipe delimiter' => ['|^a+$|D', 'aaa', 'bbb'],
+    'escaped delimiter' => ['/^a\/b$/D', 'a/b', 'abc'],
+    'escaped pipe' => ['/^a\|b$/D', 'a|b', 'ab'],
+    'quoted bracket' => ['/\Q[\E(?:a|b)$/D', '[a', '[c'],
+    'unicode letters' => ['/^\p{L}+$/uD', '中文', '文1'],
+    'unicode letters and marks' => ['/^[\p{L}\p{M}]+$/uD', 'বা', 'বা1'],
+]);
+
+test('regex expression whitespace and negative rules preserve native semantics', function () {
+    $builder = Validator::make(['value' => 'required| not_regex: ~(?:root|admin)~iD|max:6']);
+    foreach ([$builder, new \Infocyph\ReqShield\CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['value' => 'member'])->passes())->toBeTrue()
+            ->and($validator->validate(['value' => 'ADMIN'])->hasError('value'))->toBeTrue()
+            ->and($validator->validate(['value' => 'toolong'])->hasError('value'))->toBeTrue();
+    }
+});
+
+test('built-in character rules reject a trailing newline', function (string $rule, string $valid) {
+    $builder = Validator::make(['value' => 'required|' . $rule]);
+    foreach ([$builder, new \Infocyph\ReqShield\CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['value' => $valid])->passes())->toBeTrue()
+            ->and($validator->validate(['value' => $valid . "\n"])->hasError('value'))->toBeTrue();
+    }
+})->with([
+    ['alpha', 'AbC'],
+    ['alpha_num', 'AbC123'],
+    ['alpha_dash', 'AbC-123_'],
+    ['hex_color', '#F57'],
+    ['ulid', '01ARZ3NDEKTSV4RRFFQ69G5FAV'],
+]);
+
+test('digit ranges and date formats reject malformed input without throwing', function () {
+    $digits = Validator::make(['value' => 'required|digits_between:3,5']);
+    $date = Validator::make(['value' => 'required|date_format:Y-m-d']);
+    foreach ([$digits, new \Infocyph\ReqShield\CompiledValidator($digits)] as $validator) {
+        expect($validator->validate(['value' => '001'])->passes())->toBeTrue();
+        foreach (['-12', '+12', '1e2', '1.2', '１２３', "123\n", 12.5] as $invalid) {
+            expect($validator->validate(['value' => $invalid])->hasError('value'))->toBeTrue();
+        }
+    }
+    foreach ([$date, new \Infocyph\ReqShield\CompiledValidator($date)] as $validator) {
+        expect($validator->validate(['value' => '2024-02-29'])->passes())->toBeTrue()
+            ->and($validator->validate(['value' => "2024-02-29\0"])->hasError('value'))->toBeTrue();
+    }
+});
+
+test('numeric comparison rules reject non-numeric reference operands', function (string $rule, int $value) {
+    $builder = Validator::make(['value' => 'required|' . $rule . ':reference']);
+    foreach ([$builder, new \Infocyph\ReqShield\CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['value' => $value, 'reference' => '10'])->passes())->toBeTrue();
+        foreach (['bad', null, false, []] as $reference) {
+            expect($validator->validate(['value' => $value, 'reference' => $reference])->hasError('value'))->toBeTrue();
+        }
+    }
+})->with([['gt', 11], ['gte', 10], ['lt', 9], ['lte', 10]]);

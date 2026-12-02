@@ -36,7 +36,10 @@ trait HasValidatorRequestFeatures
         return [];
     }
 
-    /** @return array<int|string,mixed> */
+    /**
+     * @return array<int|string,mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\UnsupportedRequestObjectException
+     */
     protected static function serverRequestData(object $request): array
     {
         $payload = [];
@@ -69,6 +72,9 @@ trait HasValidatorRequestFeatures
         return $payload;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     */
     protected function assertInputDepthAllowed(int $depth): void
     {
         if ($depth > $this->maxDepth) {
@@ -76,7 +82,11 @@ trait HasValidatorRequestFeatures
         }
     }
 
-    /** @param array<int|string,mixed> $data */
+    /**
+     * @param array<int|string,mixed> $data
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \InvalidArgumentException
+     */
     protected function assertInputWithinLimits(array $data): void
     {
         $fields = 0;
@@ -103,7 +113,7 @@ trait HasValidatorRequestFeatures
         }
 
         if ($hasDottedKey) {
-            NestedValidator::assertNoConflictingPaths($data);
+            NestedValidator::assertNoConflictingPaths($data, $this->maxDepth);
         }
     }
 
@@ -116,6 +126,9 @@ trait HasValidatorRequestFeatures
      *   expensiveBatch:array<int,mixed>,
      *   execution?:\Infocyph\ReqShield\Support\RunwireExecution|null
      * } $context
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function executeAfterValidationCallbacks(
         array $data,
@@ -150,7 +163,7 @@ trait HasValidatorRequestFeatures
     {
         return array_any(
             $patterns,
-            static fn(string $pattern): bool => preg_match($pattern, $field) === 1,
+            static fn(string $pattern): bool => $pattern !== '' && preg_match($pattern, $field) === 1,
         );
     }
 
@@ -168,8 +181,10 @@ trait HasValidatorRequestFeatures
      *     value:mixed,
      *     field:string,
      *     field_label:string,
+     *     field_fail_fast?:bool,
      *     message_resolver:callable(): string
-     *   }>
+     *   }>,
+     *   execution?:\Infocyph\ReqShield\Support\RunwireExecution|null
      * } $context
      */
     protected function processUnknownFields(
@@ -237,7 +252,7 @@ trait HasValidatorRequestFeatures
     /**
      * @param array<string,mixed> $validated
      * @param array<int,string> $fields
-     * @param array<string,array<int,string>> $errors
+     * @param array<int|string,array<int,string>> $errors
      */
     protected function purgeValidatedDescendants(array &$validated, array $fields, array $errors): void
     {
@@ -267,17 +282,15 @@ trait HasValidatorRequestFeatures
     /** @param array<int|string,mixed> $data */
     protected function removeNestedPath(array &$data, string $path): void
     {
-        $segments = explode('.', $path);
-        $current = &$data;
+        unset($data[$path]);
+        $offset = 0;
 
-        foreach ($segments as $index => $segment) {
-            unset($current[implode('.', array_slice($segments, $index))]);
-
-            if (!isset($current[$segment]) || !is_array($current[$segment])) {
-                return;
+        while (($offset = strpos($path, '.', $offset)) !== false) {
+            $parent = substr($path, 0, $offset);
+            if (isset($data[$parent]) && is_array($data[$parent])) {
+                $this->removeNestedPath($data[$parent], substr($path, $offset + 1));
             }
-
-            $current = &$current[$segment];
+            ++$offset;
         }
     }
 
@@ -321,6 +334,6 @@ trait HasValidatorRequestFeatures
             return NestedValidator::extractValue($data, $field);
         }
 
-        return $data[$field] ?? null;
+        return null;
     }
 }

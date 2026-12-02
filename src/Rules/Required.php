@@ -7,19 +7,24 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Required Rule - Cost: 1
  * Validates that a value is not empty.
+ *
+ * @api
  */
 class Required extends BaseRule
 {
+    #[\Override]
     public function cost(): int
     {
         return 1;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} field is required.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

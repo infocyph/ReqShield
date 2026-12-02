@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield;
 
+/** @api */
 class Sanitizer
 {
     // Common character sets
@@ -58,7 +59,10 @@ class Sanitizer
     // Batch Operations
     // ============================================
 
-    /** @param array<int, mixed> $sanitizers */
+    /**
+     * @param array<int, mixed> $sanitizers
+     * @throws \InvalidArgumentException
+     */
     public static function apply(mixed $value, array $sanitizers): mixed
     {
         $resolved = self::resolvePipelineCallables(array_values($sanitizers));
@@ -176,6 +180,7 @@ class Sanitizer
     /**
      * @param array<int,mixed> $sanitizers
      * @return list<callable(mixed):mixed>
+     * @throws \InvalidArgumentException
      */
     public static function compile(array $sanitizers): array
     {
@@ -223,9 +228,7 @@ class Sanitizer
             return '';
         }
 
-        $sanitized = filter_var($value, FILTER_SANITIZE_EMAIL);
-
-        return $sanitized !== false ? $sanitized : '';
+        return self::filteredString(filter_var($value, FILTER_SANITIZE_EMAIL));
     }
 
     public static function escapeLike(mixed $value): string
@@ -565,12 +568,10 @@ class Sanitizer
             return '';
         }
 
-        $sanitized = filter_var($value, FILTER_SANITIZE_URL);
-
-        return $sanitized !== false ? $sanitized : '';
+        return self::filteredString(filter_var($value, FILTER_SANITIZE_URL));
     }
 
-    /** @param array<int, string> $allowedTags */
+    /** @param array<int, mixed> $allowedTags */
     protected static function allowedTagString(array $allowedTags): string
     {
         $allowed = array_values(array_filter(
@@ -587,6 +588,7 @@ class Sanitizer
         return \Infocyph\ReqShield\Support\SanitizerCallableResolver::cacheKey($sanitizers);
     }
 
+    /** @param non-empty-string $pattern */
     protected static function pregReplace(
         string $pattern,
         string $replacement,
@@ -600,6 +602,7 @@ class Sanitizer
     /**
      * @param array<int, mixed> $sanitizers
      * @return list<callable(mixed):mixed>
+     * @throws \InvalidArgumentException
      */
     protected static function resolvePipelineCallables(array $sanitizers): array
     {
@@ -636,8 +639,8 @@ class Sanitizer
         return \Infocyph\ReqShield\Support\SanitizerCallableResolver::resolve($sanitizer);
     }
 
-    // ============================================
-    // Slug & Identifiers
-    // ============================================
-
+    private static function filteredString(string|false $value): string
+    {
+        return $value === false ? '' : $value;
+    }
 }

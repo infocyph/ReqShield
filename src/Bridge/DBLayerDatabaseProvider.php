@@ -22,7 +22,10 @@ use Infocyph\ReqShield\Contracts\DatabaseProvider;
  */
 final readonly class DBLayerDatabaseProvider implements DatabaseProvider
 {
-    /** @param Closure():Connection $connection */
+    /**
+     * @param Closure():Connection $connection
+     * @throws \InvalidArgumentException
+     */
     public function __construct(private Closure $connection, private int $maxBatchValues = 128)
     {
         if ($maxBatchValues < 1) {
@@ -30,16 +33,41 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
         }
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     public static function fromConnection(Connection $connection, int $maxBatchValues = 128): self
     {
         return new self(static fn(): Connection => $connection, $maxBatchValues);
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     * @throws \UnexpectedValueException
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
+     * @throws \Infocyph\DBLayer\Exceptions\ConnectionException
+     * @throws \Infocyph\DBLayer\Exceptions\SecurityException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
+    #[\Override]
     public function batchExists(string $table, array $checks): array
     {
         return $this->batchExistsOn($this->resolveConnection(), $table, $checks);
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     * @throws \UnexpectedValueException
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
+     * @throws \Infocyph\DBLayer\Exceptions\ConnectionException
+     * @throws \Infocyph\DBLayer\Exceptions\SecurityException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
+    #[\Override]
     public function batchUnique(string $table, array $checks): array
     {
         return $this->batchUniqueOn($this->resolveConnection(), $table, $checks);
@@ -50,6 +78,11 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
      *
      * @param list<Check> $checks
      * @return list<int>
+     * @throws \Infocyph\DBLayer\Exceptions\ConnectionException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \InvalidArgumentException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     public function batchWithRunwire(
         string $operation,
@@ -80,6 +113,7 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
      * @param non-empty-string $column
      * @param non-empty-string $idColumn
      * @param non-empty-string|null $softDeleteColumn
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
      */
     private function baseQuery(
         Connection $connection,
@@ -107,6 +141,13 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
     /**
      * @param list<Check> $checks
      * @return list<int>
+     * @throws \InvalidArgumentException
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
+     * @throws \Infocyph\DBLayer\Exceptions\ConnectionException
+     * @throws \Infocyph\DBLayer\Exceptions\SecurityException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     private function batchExistsOn(Connection $connection, string $table, array $checks): array
     {
@@ -129,6 +170,13 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
     /**
      * @param list<Check> $checks
      * @return list<int>
+     * @throws \InvalidArgumentException
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
+     * @throws \Infocyph\DBLayer\Exceptions\ConnectionException
+     * @throws \Infocyph\DBLayer\Exceptions\SecurityException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     private function batchUniqueOn(Connection $connection, string $table, array $checks): array
     {
@@ -154,6 +202,7 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
     /**
      * @param non-empty-string $table
      * @param GroupConfig $config
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
      */
     private function candidateQuery(
         Connection $connection,
@@ -206,6 +255,8 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
      * @param non-empty-string $table
      * @param GroupConfig $config
      * @return array{0:string,1:list<mixed>}
+     * @throws \LogicException
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
      */
     private function correlatedCandidateSql(
         Connection $connection,
@@ -232,7 +283,10 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
         return [$sql, $bindings];
     }
 
-    /** @param non-empty-string $idColumn */
+    /**
+     * @param non-empty-string $idColumn
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
+     */
     private function excludeIgnoredRow(QueryBuilder $query, string $idColumn, mixed $ignore): void
     {
         $query->where(static function (QueryBuilder $nested) use ($idColumn, $ignore): void {
@@ -265,6 +319,7 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
     /**
      * @param non-empty-list<Check> $checks
      * @return GroupConfig
+     * @throws \InvalidArgumentException
      */
     private function groupConfig(array $checks, bool $unique): array
     {
@@ -290,6 +345,13 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
      * @param list<mixed> $values
      * @param GroupConfig $config
      * @return array<string,true>
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
+     * @throws \Infocyph\CacheLayer\Exceptions\CacheInvalidArgumentException
+     * @throws \Infocyph\DBLayer\Exceptions\ConnectionException
+     * @throws \Infocyph\DBLayer\Exceptions\SecurityException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     private function matchCandidates(
         Connection $connection,
@@ -341,6 +403,13 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
      * @param list<mixed> $fixedBindings
      * @param non-empty-list<mixed> $values
      * @return list<int>
+     * @throws \Infocyph\CacheLayer\Exceptions\CacheInvalidArgumentException
+     * @throws \Infocyph\DBLayer\Exceptions\ConnectionException
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
+     * @throws \Infocyph\DBLayer\Exceptions\SecurityException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     private function matchedCandidateIndexes(
         Connection $connection,
@@ -382,6 +451,14 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
      * @param non-empty-string $table
      * @param non-empty-list<Check> $checks
      * @return array<string,true>
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
+     * @throws \Infocyph\CacheLayer\Exceptions\CacheInvalidArgumentException
+     * @throws \Infocyph\DBLayer\Exceptions\ConnectionException
+     * @throws \Infocyph\DBLayer\Exceptions\SecurityException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \InvalidArgumentException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     private function matchedValues(Connection $connection, string $table, array $checks, bool $unique): array
     {
@@ -401,6 +478,13 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
      * @param list<mixed> $values
      * @param GroupConfig $config
      * @return array<string,true>
+     * @throws \Infocyph\CacheLayer\Exceptions\CacheInvalidArgumentException
+     * @throws \Infocyph\DBLayer\Exceptions\ConnectionException
+     * @throws \Infocyph\DBLayer\Exceptions\QueryException
+     * @throws \Infocyph\DBLayer\Exceptions\SecurityException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     private function matchRestrictedCandidates(
         Connection $connection,
@@ -419,12 +503,18 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
         return $found;
     }
 
+    /**
+     * @throws \UnexpectedValueException
+     */
     private function resolveConnection(): Connection
     {
         return $this->validatedConnection(($this->connection)());
     }
 
-    /** @return non-empty-string */
+    /**
+     * @return non-empty-string
+     * @throws \InvalidArgumentException
+     */
     private function sqlIdentifier(string $identifier, string $type): string
     {
         $identifier = trim($identifier);
@@ -444,6 +534,9 @@ final readonly class DBLayerDatabaseProvider implements DatabaseProvider
         return $identifier;
     }
 
+    /**
+     * @throws \UnexpectedValueException
+     */
     private function validatedConnection(mixed $connection): Connection
     {
         if (!$connection instanceof Connection) {

@@ -9,12 +9,14 @@ use Infocyph\ReqShield\Support\LruCache;
 /**
  * ActiveUrl Rule - Cost: 150
  * Validates that the value is an active URL (DNS check)
+ *
+ * @api
  */
 class ActiveUrl extends BaseRule
 {
     protected const int DNS_CACHE_TTL_SECONDS = 60;
 
-    protected const MAX_DNS_CACHE_ENTRIES = 256;
+    protected const int MAX_DNS_CACHE_ENTRIES = 256;
 
     /**
      * @var array<string,array{value:bool,expires_at:int}>
@@ -26,16 +28,19 @@ class ActiveUrl extends BaseRule
         self::$dnsCache = [];
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 150;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be an active URL.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

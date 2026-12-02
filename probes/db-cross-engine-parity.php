@@ -13,13 +13,19 @@ if (!in_array($driver, ['mysql', 'pgsql'], true)) {
     throw new RuntimeException('REQSHIELD_DB_DRIVER must be mysql or pgsql.');
 }
 
+$environment = static function (string $key, string $default): string {
+    $value = getenv($key);
+
+    return $value === false || $value === '' ? $default : $value;
+};
+
 $config = [
     'driver' => $driver,
-    'host' => getenv('REQSHIELD_DB_HOST') ?: '127.0.0.1',
-    'port' => (int) (getenv('REQSHIELD_DB_PORT') ?: ($driver === 'mysql' ? '3306' : '5432')),
-    'database' => getenv('REQSHIELD_DB_NAME') ?: 'reqshield',
-    'username' => getenv('REQSHIELD_DB_USER') ?: 'reqshield',
-    'password' => getenv('REQSHIELD_DB_PASSWORD') ?: '',
+    'host' => $environment('REQSHIELD_DB_HOST', '127.0.0.1'),
+    'port' => (int) ($environment('REQSHIELD_DB_PORT', ($driver === 'mysql' ? '3306' : '5432'))),
+    'database' => $environment('REQSHIELD_DB_NAME', 'reqshield'),
+    'username' => $environment('REQSHIELD_DB_USER', 'reqshield'),
+    'password' => $environment('REQSHIELD_DB_PASSWORD', ''),
 ];
 
 $connection = new Connection(ConnectionConfig::fromArray($config), 'reqshield-cross-engine-parity');

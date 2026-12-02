@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
+namespace Infocyph\ReqShield\Tests\Validation;
+
 use Infocyph\ReqShield\Tests\Fixtures\Database\MockDatabaseProvider;
 use Infocyph\ReqShield\Exceptions\ValidationException;
 use Infocyph\ReqShield\Rules\Callback;
 use Infocyph\ReqShield\Support\FieldAlias;
 use Infocyph\ReqShield\Validator;
+use PHPUnit\Framework\Assert;
 
 test('failed validation with aliases returns correct messages', function () {
     $validator = Validator::make([
@@ -91,7 +94,7 @@ test('custom callback rule passes', function () {
         'code' => [
             'required',
             new Callback(
-                callback: fn ($value) => preg_match('/^[A-Z]{3}-\d{4}$/', $value),
+                callback: fn (mixed $value): bool => is_string($value) && preg_match('/^[A-Z]{3}-\d{4}$/', $value) === 1,
                 message: 'Code must be in format ABC-1234'
             ),
         ],
@@ -108,7 +111,7 @@ test('custom callback rule fails', function () {
         'code' => [
             'required',
             new Callback(
-                callback: fn ($value) => preg_match('/^[A-Z]{3}-\d{4}$/', $value),
+                callback: fn (mixed $value): bool => is_string($value) && preg_match('/^[A-Z]{3}-\d{4}$/', $value) === 1,
                 message: $message
             ),
         ],
@@ -124,7 +127,7 @@ test('high-cost callback rule still executes', function () {
     $validator = Validator::make([
         'code' => [
             new Callback(
-                callback: fn ($value) => $value === 'OK',
+                callback: fn (mixed $value): bool => $value === 'OK',
                 cost: 150,
                 message: 'Code must be OK',
             ),
@@ -176,7 +179,7 @@ test('fluent validationresult api works', function () {
     $failsCalled = false;
 
     $result
-        ->whenPasses(function ($data) use (&$passesCalled) {
+        ->whenPasses(function (array $data) use (&$passesCalled) {
             $passesCalled = true;
             expect($data)->toHaveKeys(['email', 'name', 'age']);
         })
@@ -278,10 +281,31 @@ test('schema statistics are calculated', function () {
     $stats = $validator->getSchemaStats();
 
     expect($stats['total_fields'])->toBe(3);
-    expect($stats['fields']['email']['implicit_rules'])->toBe(1);
-    expect($stats['fields']['email']['cheap_rules'])->toBe(1);
-    expect($stats['fields']['email']['expensive_rules'])->toBe(0);
-    expect($stats['fields']['email']['batch_rules'])->toBe(1);
-    expect($stats['fields']['username']['cheap_rules'])->toBe(2);
-    expect($stats['fields']['password']['cheap_rules'])->toBe(1);
+    $fields = $stats['fields'];
+    Assert::assertIsArray($fields);
+    $email = $fields['email'];
+    $username = $fields['username'];
+    $password = $fields['password'];
+    Assert::assertIsArray($email);
+    Assert::assertIsArray($username);
+    Assert::assertIsArray($password);
+    expect($email['implicit_rules'])->toBe(1);
+    expect($email['cheap_rules'])->toBe(1);
+    expect($email['expensive_rules'])->toBe(0);
+    expect($email['batch_rules'])->toBe(1);
+    expect($username['cheap_rules'])->toBe(2);
+    expect($password['cheap_rules'])->toBe(1);
+});
+
+test('error message counts include every message without changing field counts', function () {
+    $result = new \Infocyph\ReqShield\Support\ValidationResult([
+        'name' => ['first', 'second'],
+        'email' => ['third'],
+    ]);
+
+    expect($result->errorMessageCount())->toBe(3)
+        ->and($result->errorCount())->toBe(3)
+        ->and($result->errorFieldCount())->toBe(2)
+        ->and($result->allErrors())->toBe(['first', 'second', 'third'])
+        ->and((new \Infocyph\ReqShield\Support\ValidationResult([]))->errorCount())->toBe(0);
 });

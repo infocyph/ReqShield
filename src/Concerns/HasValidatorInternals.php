@@ -194,6 +194,9 @@ trait HasValidatorInternals
      * @param RuleMap $activeRules
      * @param array<int|string, mixed> $data
      * @return RuleMap
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function applyConditionalRuntimeRules(
         array $activeRules,
@@ -219,6 +222,10 @@ trait HasValidatorInternals
      * @param RuleMap $activeRules
      * @param array<int|string, mixed> $data
      * @return RuleMap
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function applyWhenRuntimeRules(
         array $activeRules,
@@ -259,7 +266,10 @@ trait HasValidatorInternals
         return $activeRules;
     }
 
-    /** @return array<int|string, mixed> */
+    /**
+     * @return array<int|string, mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     protected function assertRuleDefinitionIsArray(
         string $field,
         mixed $definition,
@@ -274,6 +284,9 @@ trait HasValidatorInternals
         );
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     protected function assertRuleFieldIsString(mixed $field): string
     {
         if (is_string($field)) {
@@ -286,6 +299,9 @@ trait HasValidatorInternals
         );
     }
 
+    /**
+     * @throws \LogicException
+     */
     protected function callableArityCacheKey(callable $callback): string
     {
         if ($callback instanceof \Closure) {
@@ -304,16 +320,15 @@ trait HasValidatorInternals
             return 'invokable:' . $callback::class . '#' . spl_object_id($callback);
         }
 
-        if (is_string($callback)) {
-            return 'callable:' . $callback;
-        }
-
-        throw new \LogicException('Unsupported callable type.');
+        // The other native callable forms have already returned.
+        /** @var callable-string $callback */
+        return 'callable:' . $callback;
     }
 
     /**
      * @param array<string,mixed> $map
      * @return array<string,list<callable(mixed):mixed>>
+     * @throws \InvalidArgumentException
      */
     protected function compileSanitizerMap(array $map): array
     {
@@ -351,7 +366,12 @@ trait HasValidatorInternals
         return $cached;
     }
 
-    /** @param array<int, mixed> $args */
+    /**
+     * @param array<int, mixed> $args
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     protected function invokeCallbackWithSupportedArity(
         callable $callback,
         array $args,
@@ -372,6 +392,9 @@ trait HasValidatorInternals
     /**
      * @param array<int|string, mixed> $data
      * @param RuleMap $rules
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function invokeConditionalCallback(
         callable $callback,
@@ -524,21 +547,18 @@ trait HasValidatorInternals
             return null;
         }
 
-        if (preg_match('/^(.)(.*)\\1[imsxuADSUXJu]*$/', $trimmed, $matches) === 1) {
-            return $matches[2];
-        }
-
-        return $trimmed;
+        return RuleExpressionParser::regexBody($trimmed) ?? $trimmed;
     }
 
     /**
-     * @param array<string,mixed> $rules
+     * @param array<int|string,mixed> $rules
      *
      * @return array{
      *   0:array<string,mixed>,
      *   1:array<string,mixed>,
      *   2:array<string,mixed>
      * }
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function normalizeRuleDefinitions(array $rules): array
     {
@@ -562,7 +582,10 @@ trait HasValidatorInternals
         return [$normalized, $schemaSanitizers, $schemaCasts];
     }
 
-    /** @return string|array<int, mixed> */
+    /**
+     * @return string|array<int, mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     protected function normalizeRuleList(string $field, mixed $rules): string|array
     {
         if (is_string($rules)) {
@@ -617,6 +640,7 @@ trait HasValidatorInternals
     /**
      * @param array<int|string, mixed> $rules
      * @return RuleMap
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function normalizeRuntimeRules(array $rules): array
     {
@@ -699,6 +723,7 @@ trait HasValidatorInternals
      * @param array<string, string|array<int, mixed>> $normalized
      * @param array<string, mixed> $schemaSanitizers
      * @param array<string, mixed> $schemaCasts
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function normalizeSingleRuleDefinition(
         mixed $field,
@@ -779,6 +804,11 @@ trait HasValidatorInternals
      * @param array<int|string,mixed>|null $activeRules
      *
      * @return array{0:array<int|string,mixed>,1:ValidationPlan}
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \InvalidArgumentException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
      */
     protected function prepareNestedData(
         array $data,
@@ -794,11 +824,17 @@ trait HasValidatorInternals
         }
 
         if ($plan->hasWildcardRules) {
+            $normalized = WildcardPath::normalizeInput($data);
+            if ($normalized !== null) {
+                $this->assertInputWithinLimits($normalized);
+                $data = $normalized;
+            }
             $cacheKey = implode(
                 ':',
                 [
                     $rulesCacheKey,
                     $this->nestedFlattenMode,
+                    $this->maxWildcardExpansions,
                     HashAlgorithm::shapeCacheKey($data),
                 ],
             );
@@ -845,6 +881,10 @@ trait HasValidatorInternals
      * @param array<int|string,mixed> $data
      *
      * @return array<int|string,mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function prepareRuntimeRules(array $data, ?RunwireExecution $execution = null): array
     {
@@ -999,7 +1039,7 @@ trait HasValidatorInternals
     protected function refreshCastExecutionMetadata(): void
     {
         $this->castWildcardRegexes = [];
-        foreach ($this->mergeCastMaps() as $field => $pipeline) {
+        foreach (array_keys($this->mergeCastMaps()) as $field) {
             if (str_contains($field, '*')) {
                 $this->castWildcardRegexes[$field] = WildcardPath::toRegex($field);
             }
@@ -1011,7 +1051,7 @@ trait HasValidatorInternals
         $this->effectiveSanitizers = $this->mergeSanitizerMaps();
         $this->sanitizerWildcardRegexes = [];
 
-        foreach ($this->effectiveSanitizers as $field => $pipeline) {
+        foreach (array_keys($this->effectiveSanitizers) as $field) {
             if (str_contains($field, '*')) {
                 $this->sanitizerWildcardRegexes[$field] = WildcardPath::toRegex($field);
             }
@@ -1061,11 +1101,17 @@ trait HasValidatorInternals
         array_shift($this->wildcardSchemaCache);
     }
 
+    /**
+     * @throws \RuntimeException
+     */
     protected function resolveCacheHashAlgorithm(): string
     {
         return HashAlgorithm::require('xxh3');
     }
 
+    /**
+     * @throws \LogicException
+     */
     protected function resolveCallableMaxArity(callable $callback): ?int
     {
         $cacheKey = $this->callableArityCacheKey($callback);
@@ -1082,7 +1128,7 @@ trait HasValidatorInternals
         try {
             $reflection = match (true) {
                 is_array($callback) => new \ReflectionMethod($callback[0], $callback[1]),
-                is_string($callback) && str_contains($callback, '::') => new \ReflectionMethod($callback),
+                is_string($callback) && str_contains($callback, '::') => \ReflectionMethod::createFromMethodName($callback),
                 is_object($callback) && !($callback instanceof \Closure) && method_exists($callback, '__invoke') => new \ReflectionMethod($callback, '__invoke'),
                 default => new \ReflectionFunction(\Closure::fromCallable($callback)),
             };
@@ -1181,7 +1227,12 @@ trait HasValidatorInternals
         return $this->resolveLocaleMessage($ruleName);
     }
 
-    /** @param array<int|string,mixed> $activeRules */
+    /**
+     * @param array<int|string,mixed> $activeRules
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
+     */
     protected function resolvePlanForRules(
         array $activeRules,
         string $activeRulesCacheKey,
@@ -1204,6 +1255,9 @@ trait HasValidatorInternals
      * @param array<string, mixed> $whenCallback
      * @param array<int|string, mixed> $data
      * @param RuleMap $activeRules
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function resolveWhenCallback(
         array $whenCallback,

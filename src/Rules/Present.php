@@ -6,19 +6,24 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Present Rule - Cost: 1
+ *
+ * @api
  */
 class Present extends BaseRule
 {
+    #[\Override]
     public function cost(): int
     {
         return 1;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be present.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

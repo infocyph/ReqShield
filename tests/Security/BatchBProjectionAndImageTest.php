@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
+use Infocyph\ReqShield\CompiledValidator;
 use Infocyph\ReqShield\Support\ValidationContext;
 use Infocyph\ReqShield\Validator;
+use PHPUnit\Framework\Assert;
 
 test('stripped unknown descendants cannot survive in validated parent output', function () {
     $result = Validator::make([
@@ -70,9 +72,10 @@ test('image and dimensions reject every unsafe upload path', function (mixed $pa
 
 test('MIME rules reject unsafe paths before invoking stream wrappers', function (string $rule) {
     $wrapper = new class {
-        public mixed $context;
+        public mixed $context = null;
 
-        public function url_stat(string $path, int $flags): array
+        /** @throws \RuntimeException */
+        public function url_stat(string $path, int $flags): never
         {
             throw new RuntimeException(sprintf('MIME validation must not stat %s (flags %d).', $path, $flags));
         }
@@ -115,10 +118,8 @@ test('local uploaded image still passes image and dimension validation', functio
         throw new RuntimeException('Cannot create test image');
     }
 
-    $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jB3kAAAAASUVORK5CYII=', true);
-    if ($bytes === false) {
-        throw new RuntimeException('Invalid image fixture');
-    }
+    $bytes = pack('H*', '89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da63fcff1f0003030200efa307790000000049454e44ae426082');
+    expect(substr($bytes, 0, 8))->toBe("\x89PNG\r\n\x1a\n");
     file_put_contents($path, $bytes);
 
     try {
@@ -135,10 +136,8 @@ test('local uploaded image still passes image and dimension validation', functio
 
 
 test('uploaded seekable memory stream preserves cursor and ignores remote metadata URI', function () {
-    $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jB3kAAAAASUVORK5CYII=', true);
-    if ($bytes === false) {
-        throw new RuntimeException('Invalid PNG test fixture');
-    }
+    $bytes = pack('H*', '89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da63fcff1f0003030200efa307790000000049454e44ae426082');
+    expect(substr($bytes, 0, 8))->toBe("\x89PNG\r\n\x1a\n");
 
     $handle = fopen('php://temp', 'w+b');
     if ($handle === false) {
@@ -149,6 +148,7 @@ test('uploaded seekable memory stream preserves cursor and ignores remote metada
     fseek($handle, 5);
 
     $stream = new class($handle) {
+        /** @param resource $handle */
         public function __construct(private mixed $handle) {}
 
         public function eof(): bool { return feof($this->handle); }
@@ -157,11 +157,28 @@ test('uploaded seekable memory stream preserves cursor and ignores remote metada
 
         public function isSeekable(): bool { return true; }
 
-        public function read(int $length): string { return fread($this->handle, $length) ?: ''; }
+        /** @throws \RuntimeException */
+        public function read(int $length): string
+        {
+            if ($length < 1) {
+                throw new RuntimeException('Invalid stream read length.');
+            }
+
+            $data = fread($this->handle, $length);
+            Assert::assertIsString($data);
+
+            return $data;
+        }
 
         public function seek(int $offset): void { fseek($this->handle, $offset); }
 
-        public function tell(): int { return ftell($this->handle); }
+        public function tell(): int
+        {
+            $position = ftell($this->handle);
+            Assert::assertIsInt($position);
+
+            return $position;
+        }
     };
 
     $upload = new class($stream) {
@@ -216,4 +233,104 @@ test('strict policy detects decoded unknowns even without a declared parent rule
         ->validate(['user' => '{"name":"ok","is_admin":true}']);
 
     expect($result->fails())->toBeTrue()->and($result->errors())->toHaveKey('user.is_admin');
+});
+
+test('cast descendants agree with validated ancestors without restoring stripped data', function () {
+    $builder = Validator::make([
+        'rows' => 'array',
+        'rows.*' => 'array',
+        'rows.*.quantity' => 'required|integer',
+        'rows.*.enabled' => 'required|boolean',
+    ])->stripUnknown()->setCasts([
+        'rows.2.quantity' => ['integer', static fn(int $quantity): int => $quantity + 1],
+        'rows.*.quantity' => ['integer', static fn(int $quantity): int => $quantity * 2],
+        'rows.*.enabled' => 'boolean',
+    ]);
+    $input = ['rows' => [
+        2 => ['quantity' => '2', 'enabled' => '0', 'private' => true],
+        'named' => ['quantity' => '4', 'enabled' => '1'],
+    ]];
+    $expectedRaw = [
+        2 => ['quantity' => '2', 'enabled' => '0'],
+        'named' => ['quantity' => '4', 'enabled' => '1'],
+    ];
+    $expectedTyped = [
+        2 => ['quantity' => 6, 'enabled' => false],
+        'named' => ['quantity' => 8, 'enabled' => true],
+    ];
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $result = $validator->validate($input);
+
+        expect($result->passes())->toBeTrue()
+            ->and($result->validated()['rows'])->toBe($expectedRaw)
+            ->and($result->safe()['rows'])->toBe($expectedRaw)
+            ->and($result->validated()['rows.2'])->toBe($expectedRaw[2])
+            ->and($result->safe()['rows.2'])->toBe($expectedRaw[2])
+            ->and($result->typed()['rows'])->toBe($expectedTyped)
+            ->and($result->typed()['rows.2'])->toBe($expectedTyped[2])
+            ->and($result->typed()['rows.named'])->toBe($expectedTyped['named'])
+            ->and($result->typed()['rows.2.quantity'])->toBe(6)
+            ->and($result->typed()['rows.2.enabled'])->toBeFalse()
+            ->and($result->typed())->not->toHaveKey('rows.2.private');
+    }
+});
+
+test('wildcard casts keep leaf-only result projections flat', function () {
+    $builder = Validator::make(['rows.*.quantity' => 'required|integer'])
+        ->stripUnknown()
+        ->setCasts(['rows.*.quantity' => 'integer']);
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $result = $validator->validate(['rows' => [2 => ['quantity' => '0', 'private' => true]]]);
+
+        expect($result->passes())->toBeTrue()
+            ->and($result->validated())->toBe(['rows.2.quantity' => '0'])
+            ->and($result->typed())->toBe(['rows.2.quantity' => 0]);
+    }
+});
+
+test('strict nested validation removes unknown descendants from unrelated array fields', function () {
+    $builder = Validator::make([
+        'user' => 'array',
+        'meta.id' => 'integer',
+    ])->strict()->setFailFast(false);
+    $input = ['user' => ['private' => true], 'meta' => ['id' => 1]];
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $result = $validator->validate($input);
+
+        expect($result->fails())->toBeTrue()
+            ->and($result->hasError('user.private'))->toBeTrue()
+            ->and($result->validated()['user'])->toBe([])
+            ->and($result->safe()['user'])->toBe([])
+            ->and($result->typed()['user'])->toBe([]);
+    }
+});
+
+test('import-style parent array casts are consistent across reused validators', function () {
+    $builder = Validator::make([
+        'items' => 'required|array',
+        'items.*.sku' => 'required|string',
+        'items.*.quantity' => 'required|integer|min:1|max:20',
+    ])->setCasts(['items.*.quantity' => 'integer'])->stripUnknown();
+    $input = ['items' => [
+        ['sku' => 'A', 'quantity' => '2', 'internal_price' => 0],
+        ['sku' => 'B', 'quantity' => '3'],
+    ], 'is_admin' => true];
+    $expected = [
+        ['sku' => 'A', 'quantity' => 2],
+        ['sku' => 'B', 'quantity' => 3],
+    ];
+    $invalid = $input;
+    $invalid['items'][1]['quantity'] = 0;
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $result = $validator->validate($input);
+        expect($result->passes())->toBeTrue()
+            ->and($result->typed()['items'])->toBe($expected)
+            ->and($result->typed()['items.0.quantity'])->toBe(2)
+            ->and($result->typed())->not->toHaveKey('is_admin')
+            ->and($validator->validate($invalid)->fails())->toBeTrue()
+            ->and($validator->validate($input)->typed()['items'])->toBe($expected);
+    }
 });

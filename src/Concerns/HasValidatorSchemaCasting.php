@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Concerns;
 
 use Infocyph\ReqShield\Exceptions\CastException;
 use Infocyph\ReqShield\Sanitizer;
+use Infocyph\ReqShield\Support\InputCaster;
+use Infocyph\ReqShield\Support\NestedValidator;
 use Infocyph\ReqShield\Support\RunwireExecution;
 
 /**
@@ -41,7 +43,12 @@ trait HasValidatorSchemaCasting
         $node['required'][] = $segment;
     }
 
-    /** @param list<callable(mixed):mixed> $castDefinition */
+    /**
+     * @param list<callable(mixed):mixed> $castDefinition
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     protected function applyCastDefinition(
         mixed $value,
         array $castDefinition,
@@ -60,6 +67,9 @@ trait HasValidatorSchemaCasting
     /**
      * @param DataMap $validated
      * @return DataMap
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function applyCasts(array $validated, ?RunwireExecution $execution = null): array
     {
@@ -69,9 +79,10 @@ trait HasValidatorSchemaCasting
         }
 
         $typed = $validated;
+        $castPaths = [];
 
         foreach ($castMap as $field => $castDefinition) {
-            if (str_contains((string) $field, '*')) {
+            if (str_contains($field, '*')) {
                 continue;
             }
 
@@ -84,6 +95,9 @@ trait HasValidatorSchemaCasting
                 $castDefinition,
                 $execution,
             );
+            if (str_contains($field, '.')) {
+                $castPaths[$field] = true;
+            }
         }
 
         $wildcardCasts = array_filter(
@@ -93,15 +107,17 @@ trait HasValidatorSchemaCasting
         );
 
         foreach ($wildcardCasts as $fieldPattern => $castDefinition) {
-            $pattern = $this->castWildcardRegexes[$fieldPattern];
+            $this->applyWildcardCast(
+                $typed,
+                $castPaths,
+                $this->castWildcardRegexes[$fieldPattern],
+                $castDefinition,
+                $execution,
+            );
+        }
 
-            foreach ($typed as $field => $value) {
-                if (preg_match($pattern, (string) $field) !== 1) {
-                    continue;
-                }
-
-                $typed[$field] = $this->applyCastDefinition($value, $castDefinition, $execution);
-            }
+        foreach (array_keys($castPaths) as $field) {
+            $this->synchronizeCastAncestors($typed, (string) $field);
         }
 
         return $typed;
@@ -284,6 +300,9 @@ trait HasValidatorSchemaCasting
         );
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function applyNamedSanitizerCast(string $cast, mixed $value): mixed
     {
         if (!method_exists(Sanitizer::class, $cast)) {
@@ -293,7 +312,12 @@ trait HasValidatorSchemaCasting
         return Sanitizer::{$cast}($value);
     }
 
-    /** @param list<callable(mixed):mixed> $pipeline */
+    /**
+     * @param list<callable(mixed):mixed> $pipeline
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     protected function applySanitizerPipeline(mixed $value, array $pipeline, ?RunwireExecution $execution = null): mixed
     {
         if ($execution !== null) {
@@ -340,6 +364,9 @@ trait HasValidatorSchemaCasting
         }
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function castDateTime(mixed $value): \DateTimeImmutable
     {
         $date = $this->castToDateTimeImmutable($value);
@@ -350,6 +377,9 @@ trait HasValidatorSchemaCasting
         return $date;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function castJson(mixed $value): mixed
     {
         if (!is_string($value)) {
@@ -382,6 +412,7 @@ trait HasValidatorSchemaCasting
     /**
      * @template T of \UnitEnum
      * @param class-string<T> $enumClass
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
      */
     protected function castToEnum(mixed $value, string $enumClass): mixed
     {
@@ -389,26 +420,13 @@ trait HasValidatorSchemaCasting
             return $value;
         }
 
-        if ($value instanceof $enumClass) {
-            return $value;
-        }
-
-        if (is_subclass_of($enumClass, \BackedEnum::class) && (is_int($value) || is_string($value))) {
-            $case = $enumClass::tryFrom($value);
-            if ($case instanceof \BackedEnum) {
-                return $case;
-            }
-        }
-
-        if (is_string($value) && defined($enumClass . '::' . $value)) {
-            $case = constant($enumClass . '::' . $value);
-
-            return $case instanceof \UnitEnum ? $case : $value;
-        }
-
-        throw new CastException("Value cannot be cast to enum '{$enumClass}'.");
+        return InputCaster::tryEnum($value, $enumClass)
+            ?? throw new CastException("Value cannot be cast to enum '{$enumClass}'.");
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function castToFloat(mixed $value): float
     {
         if (is_float($value)) {
@@ -426,6 +444,9 @@ trait HasValidatorSchemaCasting
         throw new CastException('Value cannot be cast to float.');
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function castToInt(mixed $value): int
     {
         $cast = \Infocyph\ReqShield\Support\InputCaster::tryInteger($value);
@@ -448,6 +469,7 @@ trait HasValidatorSchemaCasting
     /**
      * @param array<string,mixed> $map
      * @return array<string,list<callable(mixed):mixed>>
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
      */
     protected function compileCastMap(array $map): array
     {
@@ -464,7 +486,10 @@ trait HasValidatorSchemaCasting
         return $compiled;
     }
 
-    /** @return callable(mixed):mixed */
+    /**
+     * @return callable(mixed):mixed
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function compileSingleCast(mixed $cast): callable
     {
         if (is_callable($cast)) {
@@ -538,5 +563,55 @@ trait HasValidatorSchemaCasting
         return str_contains((string) $rawValue, '.')
             ? (float) $rawValue
             : (int) $rawValue;
+    }
+
+    /**
+     * @param DataMap $typed
+     * @param array<int|string,true> $castPaths
+     * @param non-empty-string $pattern
+     * @param list<callable(mixed):mixed> $castDefinition
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
+    private function applyWildcardCast(
+        array &$typed,
+        array &$castPaths,
+        string $pattern,
+        array $castDefinition,
+        ?RunwireExecution $execution,
+    ): void {
+        foreach ($typed as $field => $value) {
+            if (preg_match($pattern, (string) $field) !== 1) {
+                continue;
+            }
+
+            $typed[$field] = $this->applyCastDefinition($value, $castDefinition, $execution);
+            if (str_contains((string) $field, '.')) {
+                $castPaths[$field] = true;
+            }
+        }
+    }
+
+    /** @param DataMap $typed */
+    private function synchronizeCastAncestors(array &$typed, string $field): void
+    {
+        $segments = explode('.', $field);
+        $count = count($segments);
+
+        for ($index = $count - 1; $index > 0; --$index) {
+            $parent = implode('.', array_slice($segments, 0, $index));
+            if (!isset($typed[$parent]) || !is_array($typed[$parent])) {
+                continue;
+            }
+
+            $relative = implode('.', array_slice($segments, $index));
+            if (array_key_exists($relative, $typed[$parent])) {
+                $typed[$parent][$relative] = $typed[$field];
+            }
+            if (NestedValidator::has($typed[$parent], $relative)) {
+                NestedValidator::setValue($typed[$parent], $relative, $typed[$field]);
+            }
+        }
     }
 }

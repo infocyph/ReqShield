@@ -12,6 +12,7 @@ final class RuleDefinitionSnapshot
     /**
      * @param array<int,array{field:string,rules:string|array<int,mixed>,condition:callable}> $rules
      * @return array<int,array{field:string,rules:string|array<int,mixed>,condition:callable}>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     public static function conditionalRules(array $rules): array
     {
@@ -29,6 +30,7 @@ final class RuleDefinitionSnapshot
      * @template TKey of array-key
      * @param array<TKey,mixed> $definitions
      * @return array<TKey,mixed>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     public static function map(array $definitions): array
     {
@@ -41,6 +43,9 @@ final class RuleDefinitionSnapshot
         return $snapshot;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public static function rule(Rule $rule, string $field = 'rule'): Rule
     {
         if (!new \ReflectionObject($rule)->isCloneable()) {
@@ -52,7 +57,7 @@ final class RuleDefinitionSnapshot
         $snapshot = clone $rule;
         $copies = [];
         self::collectObjects($snapshot, $copies, $field);
-        foreach ($copies as $id => $object) {
+        foreach (array_keys($copies) as $id) {
             if (isset($originals[$id])) {
                 throw InvalidSchemaException::forField(
                     $field,
@@ -64,6 +69,9 @@ final class RuleDefinitionSnapshot
         return $snapshot;
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     private static function assertInspectable(object $value, string $field): void
     {
         $reflection = new \ReflectionObject($value);
@@ -78,6 +86,7 @@ final class RuleDefinitionSnapshot
     /**
      * @param array<array-key,mixed> $values
      * @param array<int,object> $objects
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     private static function collectArray(array $values, array &$objects, string $field, int $depth): void
     {
@@ -89,7 +98,10 @@ final class RuleDefinitionSnapshot
         }
     }
 
-    /** @param array<int,object> $objects */
+    /**
+     * @param array<int,object> $objects
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     private static function collectObjects(mixed $value, array &$objects, string $field, int $depth = 0): void
     {
         if ($depth > 64 || is_resource($value)) {
@@ -116,6 +128,9 @@ final class RuleDefinitionSnapshot
             || ($value::class === \DateTimeImmutable::class && new \ReflectionObject($value)->getProperties() === []);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     private static function value(mixed $definition, string $field): mixed
     {
         if ($definition instanceof Rule) {

@@ -14,6 +14,7 @@ abstract class AbstractComparisonConditionRule extends BaseRule
     /** @param array<array-key, mixed> $data */
     abstract protected function passesWhenConditionApplies(mixed $value, string $field, array $data): bool;
 
+    #[\Override]
     public function cost(): int
     {
         return 2;
@@ -24,6 +25,7 @@ abstract class AbstractComparisonConditionRule extends BaseRule
         return $this->otherField;
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

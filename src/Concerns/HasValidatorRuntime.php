@@ -242,7 +242,10 @@ trait HasValidatorRuntime
             : $this->interpolateMessage($rule->message($fieldLabel), $tokens);
     }
 
-    /** @param RuleMap $rules */
+    /**
+     * @param RuleMap $rules
+     * @throws \RuntimeException
+     */
     protected function buildRulesCacheKey(array $rules): string
     {
         return hash(
@@ -251,6 +254,9 @@ trait HasValidatorRuntime
         );
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     protected function castToBoolean(mixed $value): bool
     {
         return InputCaster::toBoolean($value);
@@ -354,6 +360,9 @@ trait HasValidatorRuntime
     /**
      * @param array<int|string, mixed> $data
      * @param RuleMap $rules
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function evaluateCondition(
         mixed $condition,
@@ -387,9 +396,14 @@ trait HasValidatorRuntime
      *     value:mixed,
      *     field:string,
      *     field_label:string,
+     *     field_fail_fast?:bool,
      *     message_resolver:callable():string
-     *   }>
+     *   }>,
+     *   execution?:RunwireExecution|null
      * } $context
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
      */
     protected function executeBatchedRules(array &$context, ?RunwireExecution $execution = null): void
     {

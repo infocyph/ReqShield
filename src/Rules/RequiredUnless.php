@@ -7,9 +7,12 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * RequiredUnless Rule - Cost: 2
  * Field is required unless another field equals a specific value
+ *
+ * @api
  */
 class RequiredUnless extends AbstractComparisonConditionRule
 {
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} field is required unless {$this->otherField} is "
@@ -17,6 +20,7 @@ class RequiredUnless extends AbstractComparisonConditionRule
     }
 
     /** @param array<array-key, mixed> $data */
+    #[\Override]
     protected function passesWhenConditionApplies(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($field, $data);

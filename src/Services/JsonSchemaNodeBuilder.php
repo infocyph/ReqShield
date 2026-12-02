@@ -157,7 +157,9 @@ final class JsonSchemaNodeBuilder
             $node['items'] = ['type' => 'object', 'properties' => []];
         }
 
-        return $node['items'];
+        $items = &$node['items'];
+
+        return $items;
     }
 
     /**
@@ -172,7 +174,9 @@ final class JsonSchemaNodeBuilder
             $node['properties'] = [];
         }
 
-        return $node['properties'];
+        $properties = &$node['properties'];
+
+        return $properties;
     }
 
     /**

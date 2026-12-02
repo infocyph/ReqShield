@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Infocyph\ReqShield\CompiledValidator;
 use Infocyph\ReqShield\Exceptions\InputLimitException;
 use Infocyph\ReqShield\Support\HashAlgorithm;
 use Infocyph\ReqShield\Support\NestedValidator;
@@ -182,3 +183,209 @@ test('wildcard captures cannot inject rule delimiters into dependency expression
         ->toThrow(InvalidArgumentException::class);
 })->with(['comma' => 'alice,1', 'pipe injection' => 'alice,1|exclude|same:ignored'])
     ->with([false, true])->with([false, true]);
+
+test('wildcard sanitizers use the transformed parent rather than stale descendants', function () {
+    $builder = Validator::make([
+        'rows' => 'array',
+        'rows.*' => 'array',
+        'rows.*.label' => 'required|string',
+    ])->setSanitizers([
+        'rows.*' => [static fn(mixed $row): array => is_array($row) ? ['label' => ' NEW '] : []],
+        'rows.*.label' => ['trim', 'lowercase'],
+    ]);
+    $input = ['rows' => [2 => ['label' => ' OLD ', 'private' => true]]];
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $result = $validator->validate($input);
+
+        expect($result->passes())->toBeTrue()
+            ->and($result->safe()['rows'])->toBe([2 => ['label' => 'new']])
+            ->and($result->safe()['rows.2'])->toBe(['label' => 'new'])
+            ->and($result->safe()['rows.2.label'])->toBe('new');
+    }
+    expect($input)->toBe(['rows' => [2 => ['label' => ' OLD ', 'private' => true]]]);
+});
+
+test('wildcard sanitizers preserve scalar replacement and flat input normalization', function () {
+    $builder = Validator::make(['rows.*' => 'required|string'])
+        ->setSanitizers(['rows.*' => ['jsonEncode']]);
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['rows' => [3 => ['value' => 1]]])->safe())
+            ->toBe(['rows.3' => '{"value":1}']);
+    }
+
+    $flat = Validator::make(['rows.*.label' => 'required|string'])
+        ->setSanitizers(['rows.*.label' => ['trim', 'lowercase']]);
+    foreach ([$flat, new CompiledValidator($flat)] as $validator) {
+        expect($validator->validate(['rows.2.label' => ' A '])->safe())
+            ->toBe(['rows.2.label' => 'a']);
+    }
+});
+
+test('wildcard sanitizer expansion is bounded before a subsequent pipeline', function () {
+    $calls = 0;
+    $builder = Validator::make(['rows.*.*' => 'integer'])
+        ->limits(maxFields: 6)
+        ->setSanitizers([
+            'rows.*' => [static fn(mixed $row): array => is_array($row) ? range(1, 20) : []],
+            'rows.*.*' => [static function (mixed $value) use (&$calls): mixed {
+                ++$calls;
+
+                return $value;
+            }],
+        ]);
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        expect(fn() => $validator->validate(['rows' => [[1]]]))->toThrow(InputLimitException::class);
+    }
+    expect($calls)->toBe(0);
+});
+
+test('dotted input paths obey logical depth limits before sanitizer callbacks', function () {
+    $calls = 0;
+    $builder = Validator::make(['a.b.c' => 'required|integer'])
+        ->limits(maxDepth: 3)
+        ->setSanitizers(['a.b.c' => [static function (mixed $value) use (&$calls): mixed {
+            ++$calls;
+
+            return $value;
+        }]]);
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['a.b.c' => 1])->passes())->toBeTrue()
+            ->and(fn() => $validator->validate(['a.b.c.d' => 1]))->toThrow(InputLimitException::class)
+            ->and(fn() => $validator->validate(['a.b' => ['c.d' => 1]]))->toThrow(InputLimitException::class);
+    }
+    expect($calls)->toBe(2);
+});
+
+test('wildcard budget counts generated targets independent of direct field order', function () {
+    $input = ['tenant' => 'a', 'rows' => [1, 2]];
+    foreach ([
+        ['tenant' => 'required|string', 'rows.*' => 'required|integer'],
+        ['rows.*' => 'required|integer', 'tenant' => 'required|string'],
+    ] as $rules) {
+        $builder = Validator::make($rules)->limits(maxWildcardExpansions: 2);
+        foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+            expect($validator->validate($input)->passes())->toBeTrue()
+                ->and(fn() => $validator->validate(['tenant' => 'a', 'rows' => [1, 2, 3]]))
+                ->toThrow(InputLimitException::class);
+        }
+    }
+});
+
+test('wildcard budgets count overlapping patterns and isolate cached plans by limit', function () {
+    $rules = ['rows.*.value' => 'integer', 'rows.0.*' => 'integer'];
+    $input = ['rows' => [['value' => 1]]];
+    $builder = Validator::make($rules)->limits(maxWildcardExpansions: 2);
+
+    expect($builder->validate($input)->passes())->toBeTrue();
+    $strict = $builder->limits(maxWildcardExpansions: 1);
+    foreach ([$strict, new CompiledValidator($strict), Validator::make($rules)->limits(maxWildcardExpansions: 1)] as $validator) {
+        expect(fn() => $validator->validate($input))->toThrow(InputLimitException::class);
+    }
+    expect($builder->limits(maxWildcardExpansions: 2)->validate($input)->passes())->toBeTrue();
+});
+
+test('concrete field rules take precedence over wildcard defaults in either schema order', function () {
+    $concrete = ['rows.0.qty' => 'required|integer'];
+    $wildcard = ['rows.*.qty' => 'required|string'];
+
+    foreach ([$concrete + $wildcard, $wildcard + $concrete] as $rules) {
+        $builder = Validator::make($rules)->strict()->limits(maxWildcardExpansions: 2);
+        foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+            expect($validator->validate(['rows' => [['qty' => 2], ['qty' => 'other']]])->passes())->toBeTrue()
+                ->and($validator->validate(['rows' => [['qty' => 'wrong'], ['qty' => 'other']]])->errors())
+                ->toHaveKeys(['rows.0.qty'])
+                ->and($validator->validate(['rows.0.qty' => 2, 'rows.1.qty' => 2])->errors())
+                ->toHaveKeys(['rows.1.qty']);
+        }
+    }
+});
+
+test('wildcard member names cannot be empty or masquerade as schema wildcards', function (string $key) {
+    $builder = Validator::make(['rows.*.value' => 'required|integer']);
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        expect(fn() => $validator->validate(['rows' => [$key => ['value' => 1]]]))
+            ->toThrow(InvalidArgumentException::class);
+    }
+})->with(['', '*', 'a*b']);
+
+test('shared nested lookup preserves missing null false and zero distinctions', function () {
+    $data = ['parent' => ['null' => null, 'false' => false, 'zero' => 0]];
+
+    expect(NestedValidator::has($data, 'parent.null'))->toBeTrue()
+        ->and(NestedValidator::extractValue($data, 'parent.null'))->toBeNull()
+        ->and(NestedValidator::has($data, 'parent.missing'))->toBeFalse()
+        ->and(NestedValidator::has($data, 'parent.*'))->toBeFalse()
+        ->and(NestedValidator::extractValue($data, 'parent.false'))->toBeFalse()
+        ->and(NestedValidator::extractValue($data, 'parent.zero'))->toBe(0)
+        ->and(NestedValidator::flattenForPaths($data, ['parent.null', 'parent.zero', 'parent.missing']))
+        ->toBe(['parent.null' => null, 'parent.zero' => 0]);
+});
+
+test('direct then wildcard sanitizers preserve leaf-only dotted projection on reuse', function () {
+    $builder = Validator::make(['groups.*.members.*.code' => 'required|string'])
+        ->setSanitizers([
+            'groups.0.members.0.code' => [static fn(string $value): string => $value . '-direct'],
+            'groups.*.members.*.code' => ['trim', 'lowercase'],
+        ]);
+    $data = ['groups' => [
+        ['members' => [['code' => ' A'], ['code' => ' B ']]],
+        ['members' => [['code' => ' C ']]],
+    ]];
+    $expected = [
+        'groups.0.members.0.code' => 'a-direct',
+        'groups.0.members.1.code' => 'b',
+        'groups.1.members.0.code' => 'c',
+    ];
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $result = $validator->validate($data);
+        expect($result->passes())->toBeTrue()
+            ->and($result->safe())->toBe($expected)
+            ->and($validator->validate($data)->safe())->toBe($expected);
+    }
+    expect($data['groups'][0]['members'][0]['code'])->toBe(' A');
+});
+
+test('flat dotted wildcard inputs cannot skip expansion or validation', function () {
+    $builder = Validator::make([
+        'items' => 'required|array',
+        'items.*.id' => 'required|integer',
+    ])->stripUnknown();
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        $valid = $validator->validate(['items.2.id' => 7, 'items.2.private' => true]);
+        expect($valid->passes())->toBeTrue()
+            ->and($valid->validated()['items'])->toBe([2 => ['id' => 7]])
+            ->and($valid->validated()['items.2.id'])->toBe(7)
+            ->and($validator->validate(['items.2.id' => 'invalid'])->hasError('items.2.id'))->toBeTrue();
+
+        expect($validator->validate(['items.2.id' => 7, 'items' => [2 => ['id' => 7]]])->passes())->toBeTrue();
+    }
+});
+
+test('scalar ancestors cannot conflict with dotted paths in either insertion order', function () {
+    $builder = Validator::make(['items.*.id' => 'required|integer']);
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        foreach ([
+            ['items' => false, 'items.0.id' => 7],
+            ['items.0.id' => 7, 'items' => null],
+            ['items' => ['0' => 1, '0.id' => 7]],
+        ] as $input) {
+            expect(fn() => $validator->validate($input))->toThrow(InvalidArgumentException::class);
+        }
+    }
+});
+
+test('wildcard sanitizers do not canonicalize literal dotted member keys', function () {
+    $builder = Validator::make(['items.*.id' => 'required|integer'])
+        ->setSanitizers(['items.*.id' => ['trim']]);
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        expect(fn() => $validator->validate(['items' => ['alice.smith' => ['id' => '7']]]))
+            ->toThrow(InvalidArgumentException::class);
+    }
+});

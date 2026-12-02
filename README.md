@@ -55,7 +55,9 @@ if ($result->passes()) {
 composer require infocyph/reqshield
 ```
 
-**Requirements:** PHP 8.4+, `ext-hash` with `xxh3` support, `ext-mbstring`, and `ext-fileinfo`
+**Requirements:** PHP 8.4+, `ext-hash` with `xxh3` and SHA-256 support, `ext-ctype`, `ext-mbstring`, `ext-filter`, and `ext-fileinfo`
+
+Upgrading from 3.3.x? See the [3.4 migration guide](docs/upgrading-3.4.rst) for the limited subclass compatibility changes, nested output corrections and dependency requirements.
 
 ## Quick Start
 
@@ -289,10 +291,15 @@ $result = $validator->validate($data);
 Nested paths are detected automatically and optimized targeted traversal is the default.
 Use `setNestedFlattenMode('all')` only when full flattening is required.
 
-Associative wildcard keys are supported, but keys containing `.`, `,` or `|`
-throw `InvalidArgumentException` before rule evaluation because those delimiters
+Associative wildcard keys are supported, but empty keys and keys containing `.`, `,`, `|` or `*`
+throw `InvalidArgumentException` before rule evaluation because they
 cannot safely represent a captured dependency path. This applies to mutable
-and compiled validators. See [nested validation](docs/nested-validation.rst).
+and compiled validators. Root dotted input is normalized before wildcard expansion;
+conflicting scalar ancestors and logical depth overflow are rejected. Nested leaf
+results retain dotted keys; explicitly validated
+array parents contain the same cast descendants in `typed()`. `validated()` and
+`safe()` remain uncast. See [nested validation](docs/nested-validation.rst) and
+[handling results](docs/handling-results.rst).
 
 ### Custom Field Names
 
@@ -483,7 +490,7 @@ when it is absent. The contract contains only `batchExists()` and `batchUnique()
 ReqShield owns logical validation batching, while providers own query construction
 and driver-safe physical chunking. ReqShield is database-library agnostic: a
 provider may use PDO, DBLayer, Laravel, Doctrine, or another database layer.
-DBLayer **6.0** is the minimum supported native integration and remains optional for consumers. Development and reference tests use **6.1.3 or later**, which requires ArrayKit **5.3.2 or later**. ReqShield rejects DBLayer 5.x and leaves ArrayKit constraints to DBLayer. When DBLayer is installed, ReqShield ships a native resolver-first bridge:
+DBLayer **6.0** is the minimum supported native integration and remains optional for consumers. Development and reference tests use **6.2 or later**, which requires ArrayKit **5.4 or later**. ReqShield rejects DBLayer 5.x and leaves ArrayKit constraints to DBLayer. When DBLayer is installed, ReqShield ships a native resolver-first bridge:
 
 ```php
 use Infocyph\ReqShield\Bridge\DBLayerDatabaseProvider;
@@ -506,10 +513,10 @@ The resolver is invoked once per logical database operation. DBLayer 6 owns phys
 - **Update support** - `Rule::unique('users', 'email')->ignore(5)` ignores ID 5
 - **Explicit object syntax** - `Rule::unique('users', 'email')->ignore($id)->withoutTrashed()`
 
-### Optional Runwire 3.0 integration
+### Optional Runwire 4.0.1 integration
 
-DBLayer **6.1.3 or later** is the reference optional database bridge, and Runwire
-**3.0** supplies opt-in host-owned cancellation/deadline integration.
+DBLayer **6.2 or later** is the reference optional database bridge, and Runwire
+**4.0.1** supplies opt-in host-owned cancellation/deadline integration.
 Neither package is required for ordinary ReqShield validation.
 
 ```php
@@ -539,7 +546,7 @@ validation remains synchronous. When no active Runwire runtime is available,
 use `validate()`; intermediary libraries can forward optional host contexts
 and select the same normal path. ReqShield creates no workers or event loops. See
 [Runwire integration](docs/runwire-integration.rst) and
-[upgrading to 3.3](docs/upgrading-3.3.rst).
+[upgrading to 3.4](docs/upgrading-3.4.rst).
 
 ### Schema Export / Introspection
 
@@ -568,6 +575,8 @@ $result = $validator->validate($data);
 ReqShield is built for speed:
 
 ### 1. **Cost-Based Rule Sorting**
+Cheap checks precede more expensive work; compiled validators reuse frozen schema metadata.
+See [benchmarking](docs/benchmark.rst) for measured host results and workload limits.
 
 ### 2. **Intelligent Batching**
 Database rules are automatically batched:

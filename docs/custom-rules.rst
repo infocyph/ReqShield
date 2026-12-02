@@ -48,6 +48,11 @@ The ``Callback`` constructor accepts:
     ]);
     // $result->passes() will be true
 
+Built-in rule classes are public rule objects. They may be instantiated directly
+and supplied in rule lists; existing non-final built-ins remain extensible for
+backward compatibility. For new application-specific rules, prefer the Rule
+contract or BaseRule rather than depending on built-in implementation details.
+
 2. Reusable Rule Classes
 ------------------------
 
@@ -157,3 +162,12 @@ Ordinary mutable ``Validator`` construction retains its existing clone behavior.
 A custom rule used in a shared compiled validator must keep ``passes()`` and
 ``message()`` free of request-specific mutable state; freezing topology does not
 make arbitrary application rule code reentrant.
+
+Subclass compatibility
+----------------------
+
+Existing built-in rule subclasses may override the protected context hook
+``consumeRuleContext()``. The default hook is intentionally inert. Subclasses
+that override the protected cache-capacity constants on ``ActiveUrl`` or
+``Validator`` must declare the same native ``int`` type in ReqShield 3.4. See
+:doc:`upgrading-3.4` for the four affected constants and an example.

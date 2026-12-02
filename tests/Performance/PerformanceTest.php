@@ -28,8 +28,8 @@ test('performance benchmark completes', function () {
         $validator->validate($data);
     }
 
-    $duration = (microtime(true) - $start) * 1000;
+    $duration = (microtime(true) - $start) * 1000.0;
 
     expect($duration)->toBeGreaterThanOrEqual(0);
-    expect($duration)->toBeFloat();
+    expect(is_finite($duration))->toBeTrue();
 })->group('performance'); // Mark as performance test to be run optionally

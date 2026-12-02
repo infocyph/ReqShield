@@ -10,6 +10,7 @@ abstract class AbstractAffixValuesRule extends StringValuesRule
 
     abstract protected function useAnyMatch(): bool;
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

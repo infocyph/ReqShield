@@ -11,7 +11,10 @@ final readonly class ValidatedInput
         private array $data,
     ) {}
 
-    /** @param array<int,mixed> $arguments */
+    /**
+     * @param array<int,mixed> $arguments
+     * @throws \BadMethodCallException
+     */
     public function __call(string $name, array $arguments): mixed
     {
         if ($name !== 'array') {
@@ -77,24 +80,7 @@ final readonly class ValidatedInput
             return $default;
         }
 
-        if ($value instanceof $enumClass) {
-            return $value;
-        }
-
-        if (is_subclass_of($enumClass, \BackedEnum::class) && (is_int($value) || is_string($value))) {
-            $case = $enumClass::tryFrom($value);
-            if ($case instanceof \UnitEnum) {
-                return $case;
-            }
-        }
-
-        if (is_string($value) && defined($enumClass . '::' . $value)) {
-            $case = constant($enumClass . '::' . $value);
-
-            return $case instanceof \UnitEnum ? $case : $default;
-        }
-
-        return $default;
+        return InputCaster::tryEnum($value, $enumClass) ?? $default;
     }
 
     /**

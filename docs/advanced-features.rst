@@ -65,7 +65,9 @@ ReqShield can sanitize automatically before validation.
     ]);
 
 Global ``setSanitizers()`` merges with schema-level ``sanitize``/``sanitizers``.
-Wildcard pipelines are supported (example: ``contacts.*.email``).
+Wildcard pipelines are supported (example: ``contacts.*.email``). Direct
+pipelines precede wildcard pipelines; each wildcard pipeline sees the current
+transformed structure. See :doc:`sanitization`.
 
 Conditional Rules
 -----------------
@@ -182,8 +184,10 @@ Use ``setCasts()`` to convert validated values and ``setDtoClass()`` for DTO out
     ])->setDtoClass(App\DTO\UserInput::class);
 
     $result = $validator->validate($input);
-    $typed = $result->typed();
-    $dto = $result->toDTO();
+    if ($result->passes()) {
+        $typed = $result->typed();
+        $dto = $result->toDTO();
+    }
 
 Failure Metadata
 ----------------
@@ -212,4 +216,8 @@ Introspection is also available through ``schemaIntrospection()`` and rule stats
 JSON Schema export uses ``x-reqshield-*`` extensions for DNS, database,
 cross-field, conditional-presence, and custom date-format semantics that standard
 JSON Schema cannot represent exactly. Conditional fields are not incorrectly
-listed as unconditionally required.
+listed as unconditionally required. Regex export preserves the pattern body
+without PHP's delimiters or modifiers, including paired delimiters. PHP PCRE
+and JSON Schema's regular-expression dialect are not fully interchangeable;
+treat exported patterns as descriptive and use ReqShield for authoritative
+server-side validation.

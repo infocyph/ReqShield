@@ -8,6 +8,9 @@ use Infocyph\ReqShield\Exceptions\CastException;
 
 final class InputCaster
 {
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     public static function toBoolean(mixed $value): bool
     {
         if (is_bool($value)) {
@@ -67,6 +70,38 @@ final class InputCaster
         }
     }
 
+    /**
+     * @internal
+     * @template T of \UnitEnum
+     * @param class-string<T> $enumClass
+     * @return T|null
+     */
+    public static function tryEnum(mixed $value, string $enumClass): ?\UnitEnum
+    {
+        if ($value instanceof $enumClass) {
+            return $value;
+        }
+
+        if (is_subclass_of($enumClass, \BackedEnum::class) && (is_int($value) || is_string($value))) {
+            try {
+                $case = $enumClass::tryFrom($value);
+                if ($case instanceof $enumClass) {
+                    return $case;
+                }
+            } catch (\TypeError) {
+                // The backing type can differ from the type of a case name.
+            }
+        }
+
+        if (!is_string($value)) {
+            return null;
+        }
+
+        $constant = $enumClass . '::' . $value;
+
+        return defined($constant) ? self::enumInstance(constant($constant), $enumClass) : null;
+    }
+
     public static function tryFloat(mixed $value): ?float
     {
         if (is_int($value) || is_float($value)) {
@@ -103,5 +138,15 @@ final class InputCaster
         }
 
         return null;
+    }
+
+    /**
+     * @template T of \UnitEnum
+     * @param class-string<T> $enumClass
+     * @return T|null
+     */
+    private static function enumInstance(mixed $value, string $enumClass): ?\UnitEnum
+    {
+        return $value instanceof $enumClass ? $value : null;
     }
 }

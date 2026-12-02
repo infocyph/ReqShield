@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Path Rule - Cost: 5
  * Validates filesystem-like path strings.
+ *
+ * @api
  */
 class Path extends AbstractTrimmedStringRule
 {
@@ -14,11 +16,13 @@ class Path extends AbstractTrimmedStringRule
         protected ?string $mode = null, // absolute|relative|null
     ) {}
 
+    #[\Override]
     public function cost(): int
     {
         return 5;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be a valid path.";
@@ -31,6 +35,7 @@ class Path extends AbstractTrimmedStringRule
             || str_starts_with($path, '\\\\');
     }
 
+    #[\Override]
     protected function passesNormalized(string $value): bool
     {
         $isAbsolute = $this->isAbsolutePath($value);

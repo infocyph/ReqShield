@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * UploadId Rule - Cost: 5
  * Validates chunk/session upload identifiers.
+ *
+ * @api
  */
 class UploadId extends BaseRule
 {
@@ -18,16 +20,19 @@ class UploadId extends BaseRule
         $this->maxLength = $candidate > 0 ? $candidate : 128;
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 5;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be a valid upload id.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

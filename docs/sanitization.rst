@@ -38,6 +38,10 @@ Sanitized Structures and Unknown Fields
 Sanitizers run before rule evaluation. Input limits are checked again after
 sanitization, and ``strict()`` / ``stripUnknown()`` inspect fields introduced
 by decoding or custom transformations as well as the original input.
+Direct field pipelines run before wildcard pipelines. Each wildcard pipeline
+observes the current structure, including parent replacements and removals by
+prior pipelines. Bounds are enforced before subsequent wildcard traversal;
+removed descendants are not reconstructed from a stale flattened snapshot.
 
 .. code-block:: php
 

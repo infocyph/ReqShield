@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Infocyph\ReqShield\Services;
 
 use Infocyph\ReqShield\Support\NestedValidator;
+use Infocyph\ReqShield\Support\WildcardPath;
 
 final class SanitizerMapApplier
 {
@@ -33,15 +34,12 @@ final class SanitizerMapApplier
             $applyPipeline,
         );
 
-        if ($assertBounds !== null && $this->hasWildcardSanitizers($sanitizerMap)) {
-            $assertBounds($data);
-        }
-
         return $this->applyWildcardFieldSanitizers(
             $data,
             $sanitizerMap,
             $applyPipeline,
             $wildcardPatternToRegex,
+            $assertBounds,
         );
     }
 
@@ -116,6 +114,7 @@ final class SanitizerMapApplier
      * @param array<string,list<callable(mixed):mixed>> $sanitizerMap
      * @param callable(mixed,list<callable(mixed):mixed>):mixed $applyPipeline
      * @param callable(string): string $wildcardPatternToRegex
+     * @param (callable(array<int|string,mixed>):void)|null $assertBounds
      * @return array<int|string, mixed>
      */
     protected function applyWildcardFieldSanitizers(
@@ -123,12 +122,13 @@ final class SanitizerMapApplier
         array $sanitizerMap,
         callable $applyPipeline,
         callable $wildcardPatternToRegex,
+        ?callable $assertBounds,
     ): array {
         if (!$this->hasWildcardSanitizers($sanitizerMap)) {
             return $data;
         }
 
-        $flattened = NestedValidator::flattenData($data);
+        $data = $this->normalizeWildcardInput($data, $assertBounds);
 
         foreach ($sanitizerMap as $field => $pipeline) {
             if (!str_contains($field, '*')) {
@@ -144,10 +144,13 @@ final class SanitizerMapApplier
                 continue;
             }
 
-            $this->applyWildcardPipeline($flattened, $regex, $pipeline, $applyPipeline);
+            $this->applyWildcardPipeline($data, $regex, $pipeline, $applyPipeline);
+            if ($assertBounds !== null) {
+                $assertBounds($data);
+            }
         }
 
-        return NestedValidator::unflattenData($flattened);
+        return $data;
     }
 
     /** @param array<string,list<callable(mixed):mixed>> $sanitizerMap */
@@ -160,20 +163,49 @@ final class SanitizerMapApplier
     }
 
     /**
-     * @param array<string,mixed> $flattened
+     * @param array<int|string,mixed> $data
+     * @param non-empty-string $regex
      * @param list<callable(mixed):mixed> $pipeline
      * @param callable(mixed,list<callable(mixed):mixed>):mixed $applyPipeline
      */
     private function applyWildcardPipeline(
-        array &$flattened,
+        array &$data,
         string $regex,
         array $pipeline,
         callable $applyPipeline,
+        string $prefix = '',
     ): void {
-        foreach ($flattened as $path => $value) {
-            if (preg_match($regex, (string) $path) === 1) {
-                $flattened[$path] = $applyPipeline($value, $pipeline);
+        foreach ($data as $key => $value) {
+            $path = $prefix === '' ? (string) $key : $prefix . '.' . $key;
+            if (preg_match($regex, $path) === 1) {
+                $data[$key] = $applyPipeline($value, $pipeline);
+            } elseif (is_array($value) && $value !== []) {
+                $this->applyWildcardPipeline($value, $regex, $pipeline, $applyPipeline, $path);
+                $data[$key] = $value;
             }
         }
+    }
+
+    /**
+     * @param array<int|string,mixed> $data
+     * @param (callable(array<int|string,mixed>):void)|null $assertBounds
+     * @return array<int|string,mixed>
+     */
+    private function normalizeWildcardInput(array $data, ?callable $assertBounds): array
+    {
+        if ($assertBounds !== null) {
+            $assertBounds($data);
+        }
+
+        $normalized = WildcardPath::normalizeInput($data);
+        if ($normalized === null) {
+            return $data;
+        }
+
+        if ($assertBounds !== null) {
+            $assertBounds($normalized);
+        }
+
+        return $normalized;
     }
 }

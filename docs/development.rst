@@ -57,21 +57,21 @@ Hooks are also installed automatically on ``post-autoload-dump``.
 Database Reference Tests
 ------------------------
 
-DBLayer 6.1.3 or later is installed only as a development dependency and backs the reference
+DBLayer ^6.2 is installed only as a development dependency and backs the reference
 ``DatabaseProvider`` integration tests. Those tests exercise driver-aware
 physical batching, constrained ``security.max_params`` configurations, unique
 ignore bindings, soft deletes, scalar edge cases, wildcard batches, and DBLayer
 runtime reset between tests. ReqShield's production API remains independent of
 DBLayer.
 
-Runwire **^3.0** is used for development integration tests and remains
+Runwire **^4.0.1** is used for development integration tests and remains
 optional for consumers. The Runwire regressions cover callback cancellation,
 deadline expiry, resolver/query cancellation, temporary binding restoration,
 automatic yielding with and without advertised coroutine support, and
 exactly-once null-returning callbacks. Security regressions cover wildcard
 rule delimiters and decoded unknown fields in both nested traversal modes.
 
-Run the suite on native PHP 8.4 and 8.5 with ``E_ALL``, including slug behavior
+Run the suite on native PHP 8.4, 8.5 and 8.6 with ``E_ALL``, including slug behavior
 under glibc/libiconv and optional Intl availability. Recheck production-only
 validation without DBLayer or Runwire installed.
 

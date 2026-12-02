@@ -11,11 +11,13 @@ abstract class AbstractRequiredIfStateRule extends AbstractOtherFieldRule
     /** @return list<string|int|bool> */
     abstract protected function triggerValues(): array;
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} is required when {$this->otherField} is {$this->triggerLabel()}.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

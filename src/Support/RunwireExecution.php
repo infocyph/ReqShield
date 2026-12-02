@@ -18,6 +18,11 @@ final readonly class RunwireExecution
 {
     private ?TaskLocal $scopeProbe;
 
+    /**
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     public function __construct(
         public RuntimeContext $runtime,
         public ?RequestContext $request = null,
@@ -27,7 +32,12 @@ final readonly class RunwireExecution
         $this->checkpoint();
     }
 
-    /** @param list<callable(mixed):mixed> $pipeline */
+    /**
+     * @param list<callable(mixed):mixed> $pipeline
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     public function applyPipeline(mixed $value, array $pipeline): mixed
     {
         foreach ($pipeline as $callback) {
@@ -37,6 +47,11 @@ final readonly class RunwireExecution
         return $value;
     }
 
+    /**
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     public function checkpoint(bool $yield = false): void
     {
         $pid = getmypid();
@@ -69,6 +84,9 @@ final readonly class RunwireExecution
      * @template T
      * @param callable():T $callback
      * @return T
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     public function invoke(callable $callback): mixed
     {

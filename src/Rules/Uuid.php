@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Rules;
 
+/** @api */
 class Uuid extends BaseRule
 {
     /** @var array<int, int> */
@@ -13,17 +14,22 @@ class Uuid extends BaseRule
 
     protected string $versionPattern;
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     public function __construct(string|int|null $version = null)
     {
         $this->parseVersionSpec($version);
         $this->versionPattern = $this->buildVersionPattern();
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 15;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         $count = count($this->allowedVersions);
@@ -59,6 +65,7 @@ class Uuid extends BaseRule
         return "The {$field} must be a valid UUID (version {$versionList}).";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);
@@ -114,6 +121,9 @@ class Uuid extends BaseRule
         }
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     protected function parseMultipleVersions(string $version): void
     {
         $length = strlen($version);
@@ -140,11 +150,14 @@ class Uuid extends BaseRule
         throw new \InvalidArgumentException('UUID version must be between 1 and 5.');
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     protected function parseRangeVersion(string $version): void
     {
         $parts = explode('-', $version, 2);
         $start = filter_var($parts[0], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
-        $end = filter_var($parts[1], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
+        $end = filter_var($parts[1] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
         if ($start === false || $end === false) {
             throw new \InvalidArgumentException('UUID version range must be between 1 and 5.');
         }
@@ -152,6 +165,9 @@ class Uuid extends BaseRule
         $this->allowedVersions = range(min($start, $end), max($start, $end));
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     protected function parseVersionSpec(string|int|null $version): void
     {
         if ($version === null || $version === '') {

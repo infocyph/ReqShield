@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * CurrentPassword Rule - Cost: 150
+ *
+ * @api
  */
 class CurrentPassword extends BaseRule
 {
@@ -17,16 +19,19 @@ class CurrentPassword extends BaseRule
         $this->callback = $callback;
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 150;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} does not match current password.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

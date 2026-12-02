@@ -61,6 +61,24 @@ final class RuleExpressionParser
         return $parsed;
     }
 
+    /**
+     * Extract the native delimited pattern body for schema exporters.
+     *
+     * @internal
+     */
+    public static function regexBody(string $pattern): ?string
+    {
+        $length = strlen($pattern);
+        $opening = strspn($pattern, " \t\n\r\v\f");
+        if ($opening >= $length || !self::isRegexDelimiter($pattern[$opening])) {
+            return null;
+        }
+
+        $end = self::regexEnd($pattern, $opening, $length);
+
+        return $end === null ? null : substr($pattern, $opening + 1, $end - $opening - 2);
+    }
+
     /** @return array<int,string> */
     public static function splitRules(string $rules): array
     {
@@ -74,26 +92,14 @@ final class RuleExpressionParser
         }
 
         $tokens = [];
-        $current = '';
-        $state = self::newRegexState();
         $length = strlen($rules);
+        $offset = 0;
 
-        for ($index = 0; $index < $length; $index++) {
-            $char = $rules[$index];
-
-            if (self::isRuleBoundary($char, (bool) $state['inRegex'])) {
-                self::appendToken($tokens, $current);
-                $current = '';
-                $state = self::newRegexState();
-
-                continue;
-            }
-
-            $current .= $char;
-            self::updateRegexState($state, $current, $char);
+        while ($offset < $length) {
+            $end = self::ruleEnd($rules, $offset, $length);
+            self::appendToken($tokens, substr($rules, $offset, $end - $offset));
+            $offset = $end + 1;
         }
-
-        self::appendToken($tokens, $current);
 
         self::rememberSplitCache($rules, $tokens);
 
@@ -107,69 +113,6 @@ final class RuleExpressionParser
         if ($trimmed !== '') {
             $tokens[] = $trimmed;
         }
-    }
-
-    protected static function detectRegexDelimiter(string $token): ?string
-    {
-        $prefix = null;
-
-        if (str_starts_with($token, 'regex:')) {
-            $prefix = 'regex:';
-        } elseif (str_starts_with($token, 'not_regex:')) {
-            $prefix = 'not_regex:';
-        }
-
-        if ($prefix === null) {
-            return null;
-        }
-
-        $param = substr($token, strlen($prefix));
-        if ($param === '') {
-            return null;
-        }
-
-        $delimiter = $param[0];
-
-        if (
-            ctype_alnum($delimiter)
-            || ctype_space($delimiter)
-            || $delimiter === '\\'
-        ) {
-            return null;
-        }
-
-        return match ($delimiter) {
-            '{' => '}',
-            '(' => ')',
-            '[' => ']',
-            '<' => '>',
-            default => $delimiter,
-        };
-    }
-
-    protected static function isRuleBoundary(string $char, bool $inRegex): bool
-    {
-        return $char === '|' && !$inRegex;
-    }
-
-    /**
-     * @return array{
-     *   inRegex:bool,
-     *   regexLocked:bool,
-     *   regexDelimiter:string,
-     *   escaped:bool,
-     *   inCharacterClass:bool
-     * }
-     */
-    protected static function newRegexState(): array
-    {
-        return [
-            'inRegex' => false,
-            'regexLocked' => false,
-            'regexDelimiter' => '',
-            'escaped' => false,
-            'inCharacterClass' => false,
-        ];
     }
 
     /** @param array{0:string,1:array<int,string>} $parsed */
@@ -194,76 +137,64 @@ final class RuleExpressionParser
         );
     }
 
-    /**
-     * @param array{
-     *   inRegex:bool,
-     *   regexLocked:bool,
-     *   regexDelimiter:string,
-     *   escaped:bool,
-     *   inCharacterClass:bool
-     * } $state
-     */
-    protected static function tryEnterRegexMode(array &$state, string $current): void
+    private static function isRegexDelimiter(string $delimiter): bool
     {
-        if ($state['regexLocked']) {
-            return;
-        }
-
-        $detectedDelimiter = self::detectRegexDelimiter($current);
-        if ($detectedDelimiter === null) {
-            return;
-        }
-
-        $state['inRegex'] = true;
-        $state['regexLocked'] = true;
-        $state['regexDelimiter'] = $detectedDelimiter;
-        $state['escaped'] = false;
-        $state['inCharacterClass'] = false;
+        return !ctype_alnum($delimiter) && !ctype_space($delimiter)
+            && $delimiter !== '\\' && $delimiter !== "\0";
     }
 
-    /**
-     * @param array{
-     *   inRegex:bool,
-     *   regexLocked:bool,
-     *   regexDelimiter:string,
-     *   escaped:bool,
-     *   inCharacterClass:bool
-     * } $state
-     */
-    protected static function updateRegexState(array &$state, string $current, string $char): void
+    private static function regexEnd(string $rules, int $opening, int $length): ?int
     {
-        if (!$state['inRegex']) {
-            self::tryEnterRegexMode($state, $current);
+        $open = $rules[$opening];
+        $close = match ($open) {
+            '{' => '}',
+            '(' => ')',
+            '[' => ']',
+            '<' => '>',
+            default => $open,
+        };
+        $depth = 1;
 
-            return;
+        // PHP locates delimiters before PCRE interprets character classes.
+        for ($index = $opening + 1; $index < $length; ++$index) {
+            $char = $rules[$index];
+            if ($char === '\\') {
+                ++$index;
+
+                continue;
+            }
+
+            if ($char === $close && --$depth === 0) {
+                return $index + 1;
+            }
+
+            if ($char === $open && $open !== $close) {
+                ++$depth;
+            }
         }
 
-        if ($state['escaped']) {
-            $state['escaped'] = false;
+        return null;
+    }
 
-            return;
+    private static function ruleEnd(string $rules, int $offset, int $length): int
+    {
+        $start = $offset + strspn($rules, " \t\n\r\v", $offset);
+        $prefix = substr($rules, $start, 10);
+        $parameter = match (true) {
+            str_starts_with($prefix, 'regex:') => $start + 6,
+            str_starts_with($prefix, 'not_regex:') => $start + 10,
+            default => null,
+        };
+
+        if ($parameter !== null) {
+            $opening = $parameter + strspn($rules, " \t\n\r\v\f", $parameter);
+            if ($opening < $length && self::isRegexDelimiter($rules[$opening])) {
+                $offset = self::regexEnd($rules, $opening, $length) ?? $length;
+            }
         }
 
-        if ($char === '\\') {
-            $state['escaped'] = true;
+        $end = strpos($rules, '|', $offset);
 
-            return;
-        }
-
-        if ($char === '[') {
-            $state['inCharacterClass'] = true;
-
-            return;
-        }
-
-        if ($char === ']' && $state['inCharacterClass']) {
-            $state['inCharacterClass'] = false;
-
-            return;
-        }
-
-        if (!$state['inCharacterClass'] && $char === $state['regexDelimiter']) {
-            $state['inRegex'] = false;
-        }
+        return $end === false ? $length : $end;
     }
 }

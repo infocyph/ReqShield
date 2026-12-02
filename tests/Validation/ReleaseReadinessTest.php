@@ -30,6 +30,7 @@ test('wildcard bounds fail before database provider work begins', function () {
     $provider = new class implements DatabaseProvider {
         public int $calls = 0;
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             unset($table, $checks);
@@ -38,6 +39,7 @@ test('wildcard bounds fail before database provider work begins', function () {
             return [];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             unset($table, $checks);
@@ -68,7 +70,9 @@ test('wildcard bounds fail before database provider work begins', function () {
 
 test('database infrastructure errors preserve previous exceptions without leaking details', function () {
     $provider = new class implements DatabaseProvider {
-        public function batchExists(string $table, array $checks): array
+        /** @throws \RuntimeException */
+        #[\Override]
+        public function batchExists(string $table, array $checks): never
         {
             unset($table, $checks);
 
@@ -77,6 +81,7 @@ test('database infrastructure errors preserve previous exceptions without leakin
             );
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             unset($table, $checks);
@@ -97,8 +102,8 @@ test('database infrastructure errors preserve previous exceptions without leakin
         $exception = $caught;
     }
 
-    expect($exception)->toBeInstanceOf(DatabaseValidationException::class)
-        ->and($exception?->getPrevious())->toBeInstanceOf(RuntimeException::class)
-        ->and($exception?->getMessage())->not->toContain('SELECT')
-        ->and($exception?->getMessage())->not->toContain('super-secret-binding');
+    \PHPUnit\Framework\Assert::assertInstanceOf(DatabaseValidationException::class, $exception);
+    expect($exception->getPrevious())->toBeInstanceOf(RuntimeException::class)
+        ->and($exception->getMessage())->not->toContain('SELECT')
+        ->and($exception->getMessage())->not->toContain('super-secret-binding');
 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Exceptions;
 
+/** @api Legacy validation exception available to consumers. */
 class ValidationFailedException extends ValidationException
 {
     /** @param array<string, array<int, string>> $errors */

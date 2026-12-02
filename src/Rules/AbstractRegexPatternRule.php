@@ -6,8 +6,15 @@ namespace Infocyph\ReqShield\Rules;
 
 abstract class AbstractRegexPatternRule extends BaseRule
 {
+    /**
+     * @throws \InvalidArgumentException
+     */
     public function __construct(protected string $pattern)
     {
+        if ($this->pattern === '') {
+            throw new \InvalidArgumentException('The regular expression is invalid.');
+        }
+
         set_error_handler(static fn(): bool => true);
 
         try {
@@ -23,11 +30,13 @@ abstract class AbstractRegexPatternRule extends BaseRule
 
     abstract protected function isPatternResultValid(int|false $result): bool;
 
+    #[\Override]
     public function cost(): int
     {
         return 20;
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);
@@ -35,6 +44,6 @@ abstract class AbstractRegexPatternRule extends BaseRule
             return false;
         }
 
-        return $this->isPatternResultValid(preg_match($this->pattern, (string) $value));
+        return $this->pattern !== '' && $this->isPatternResultValid(preg_match($this->pattern, (string) $value));
     }
 }

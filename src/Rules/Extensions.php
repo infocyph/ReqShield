@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Extensions Rule - Cost: 10
+ *
+ * @api
  */
 class Extensions extends BaseRule
 {
@@ -17,11 +19,13 @@ class Extensions extends BaseRule
         $this->extensions = array_values(array_map(strtolower(...), $extensions));
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 10;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must have one of these extensions: " . implode(
@@ -30,6 +34,7 @@ class Extensions extends BaseRule
         ) . '.';
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

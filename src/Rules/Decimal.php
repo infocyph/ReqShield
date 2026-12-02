@@ -7,9 +7,14 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Decimal Rule - Cost: 5
  * Validates that value has specified decimal places
+ *
+ * @api
  */
 class Decimal extends BaseRule
 {
+    /**
+     * @throws \InvalidArgumentException
+     */
     public function __construct(protected ?int $min = null, protected ?int $max = null)
     {
         if ($this->min !== null && $this->min < 0) {
@@ -25,11 +30,13 @@ class Decimal extends BaseRule
         }
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 5;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         if ($this->min !== null && $this->max !== null && $this->min !== $this->max) {
@@ -42,6 +49,7 @@ class Decimal extends BaseRule
         return "The {$field} must be a decimal number.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

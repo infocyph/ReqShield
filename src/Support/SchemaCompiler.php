@@ -10,6 +10,7 @@ use Infocyph\ReqShield\Exceptions\InvalidRuleParameterException;
 use Infocyph\ReqShield\Exceptions\InvalidSchemaException;
 use Infocyph\ReqShield\Exceptions\UnknownRuleException;
 
+/** @api Schema compiler available to Validator subclasses. */
 class SchemaCompiler
 {
     protected const int MAX_RESOLVED_RULE_CACHE = 256;
@@ -38,6 +39,9 @@ class SchemaCompiler
      * @param array<int|string,mixed> $rules
      *
      * @return array<string,FieldPlan>
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
      */
     public function compile(array $rules): array
     {
@@ -104,12 +108,12 @@ class SchemaCompiler
             return $builtin;
         }
 
-        $pos = strrpos($class, '\\');
-        $shortName = $pos === false ? $class : substr($class, $pos + 1);
-
-        return RuleNameResolver::canonicalRuleNameFromClass($shortName);
+        return RuleNameResolver::canonicalRuleNameFromClass($class);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function registerRule(string $name, string $class): void
     {
         $this->assertRuleClass($name, $class);
@@ -314,6 +318,7 @@ class SchemaCompiler
     /**
      * @param class-string<Rule>|string $class
      * @phpstan-assert class-string<Rule> $class
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function assertRuleClass(string $ruleName, string $class): void
     {
@@ -400,6 +405,9 @@ class SchemaCompiler
         return $params;
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     protected function coerceIntegerParameter(mixed $parameter): int
     {
         $value = filter_var($parameter, FILTER_VALIDATE_INT);
@@ -410,6 +418,9 @@ class SchemaCompiler
         return $value;
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     protected function coerceNumberParameter(mixed $parameter): int|float
     {
         if (!is_numeric($parameter)) {
@@ -421,7 +432,12 @@ class SchemaCompiler
             : (int) $parameter;
     }
 
-    /** @param array<int,mixed> $ruleSet */
+    /**
+     * @param array<int,mixed> $ruleSet
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
+     */
     protected function compileField(string $field, array $ruleSet): FieldPlan
     {
         $builder = new FieldPlanBuilder();
@@ -446,7 +462,12 @@ class SchemaCompiler
         return $builder->build();
     }
 
-    /** @param array<int,mixed> $params */
+    /**
+     * @param array<int,mixed> $params
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     protected function createRuleInstance(string $name, array $params): Rule
     {
         if ($name === 'unique' && count($params) > 2) {
@@ -456,7 +477,6 @@ class SchemaCompiler
             );
         }
 
-        /** @var class-string<Rule> $class */
         $class = $this->resolveRuleClass($name);
 
         // Cast parameters to appropriate types
@@ -558,6 +578,11 @@ class SchemaCompiler
         ));
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
+     */
     protected function parseRule(mixed $rule): Rule
     {
         // Already a Rule object
@@ -591,6 +616,11 @@ class SchemaCompiler
         return [$name, array_values($params)];
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     protected function parseStringRule(string $rule): Rule
     {
         [$name, $params] = $this->parseRuleString($rule);
@@ -600,6 +630,8 @@ class SchemaCompiler
 
     /**
      * @return class-string<Rule>
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     protected function resolveRuleClass(string $ruleName): string
     {

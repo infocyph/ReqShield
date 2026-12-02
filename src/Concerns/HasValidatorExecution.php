@@ -14,7 +14,8 @@ trait HasValidatorExecution
      *   errors:array<string,array<int,string>>,
      *   validated:array<string,mixed>,
      *   failures:array<int,array{field:string,rule:string,message:string,value:mixed}>,
-     *   expensiveBatch:array<int,mixed>
+     *   expensiveBatch:array<int,mixed>,
+     *   execution?:RunwireExecution|null
      * } $context
      */
     protected function finalizeValidatedProjection(array &$context, \Infocyph\ReqShield\Support\ValidationPlan $plan): void
@@ -23,9 +24,10 @@ trait HasValidatorExecution
             return;
         }
 
-        if (!$plan->hasExplicitAncestorFields && $this->afterCallbacks === []) {
+        if (!$plan->hasExplicitAncestorFields && $this->afterCallbacks === []
+            && ($this->allowUnknownFields || $this->stripUnknownFields || !$plan->hasNestedRules)) {
             foreach (array_keys($context['errors']) as $field) {
-                unset($context['validated'][(string) $field]);
+                unset($context['validated'][$field]);
             }
 
             return;
@@ -34,7 +36,14 @@ trait HasValidatorExecution
         $this->purgeValidatedDescendants($context['validated'], $plan->fields, $context['errors']);
     }
 
-    /** @param array<int|string,mixed> $data */
+    /**
+     * @param array<int|string,mixed> $data
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     protected function validateInternal(array $data, ?RunwireExecution $execution): ValidationResult
     {
         $execution?->checkpoint();

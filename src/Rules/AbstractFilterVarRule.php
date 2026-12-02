@@ -8,6 +8,7 @@ abstract class AbstractFilterVarRule extends BaseRule
 {
     abstract protected function filterType(): int;
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

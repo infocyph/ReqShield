@@ -31,8 +31,8 @@ Database and Rule Semantics
 ---------------------------
 
 DBLayer **6.0** is the minimum supported optional native integration.
-DBLayer 5.x and ArrayKit below 5.3 are no longer supported and are
-rejected by Composer; there is **no legacy adapter or fallback**. A
+DBLayer 5.x is rejected by Composer; there is **no legacy adapter or fallback**.
+DBLayer manages its own ArrayKit dependency. A
 non-database application does not need to install DBLayer.
 Batching preserves individual bound SQL values and the database engine's
 comparison semantics rather than coercing all candidates to one SQL type.
@@ -53,8 +53,8 @@ unsupported iconv implementations retain the documented fallback. See
 Optional Host-Owned Runwire
 ---------------------------
 
-Install ``infocyph/runwire:2.1.1`` only if the application's host uses
-Runwire. The additive method
+The original 3.3 release used Runwire 2.1.1; 3.3.1 used the 3.0
+reference chain. For a current installation use :doc:`installation`. The additive method
 
 ``validateWithRunwire($data, $runtime, $request, $scope)``
 
@@ -77,3 +77,5 @@ Validate strict-field behavior, safe results, SQL type parity, custom
 mutable-rule cloning, and host cancellation paths in your application.
 Use :doc:`benchmark` for the production-host
 throughput, engine matrix, soak and final-commit acceptance requirements.
+
+For changes following 3.3.1, see :doc:`upgrading-3.4`.

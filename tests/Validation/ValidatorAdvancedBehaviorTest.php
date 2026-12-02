@@ -2,14 +2,30 @@
 
 declare(strict_types=1);
 
+namespace Infocyph\ReqShield\Tests\Validation;
+
 use Infocyph\ReqShield\Contracts\DatabaseProvider;
 use Infocyph\ReqShield\Tests\Fixtures\Database\MockDatabaseProvider;
 use Infocyph\ReqShield\Rules\Unique;
 use Infocyph\ReqShield\Tests\Fixtures\ReqShieldCtorDto;
 use Infocyph\ReqShield\Tests\Fixtures\ReqShieldFeatureDto;
 use Infocyph\ReqShield\Validator;
+use PHPUnit\Framework\Assert;
 
-if (!function_exists('reqShieldDeleteTempFile')) {
+/** @param array<int|string,mixed> $schema */
+function reqShieldSchemaValue(array $schema, string ...$path): mixed
+{
+    $value = $schema;
+    foreach ($path as $key) {
+        Assert::assertIsArray($value);
+        Assert::assertArrayHasKey($key, $value);
+        $value = $value[$key];
+    }
+
+    return $value;
+}
+
+if (!function_exists(__NAMESPACE__ . '\\reqShieldDeleteTempFile')) {
     function reqShieldDeleteTempFile(string|false $path): void
     {
         if (!is_string($path) || $path === '' || !file_exists($path)) {
@@ -69,6 +85,7 @@ test('validation result exposes failed rule metadata', function () {
 
     expect($result->fails())->toBeTrue();
     expect($failures)->toHaveCount(1);
+    Assert::assertIsArray($failures[0]);
     expect($failures[0])->toHaveKeys(['field', 'rule', 'message', 'value']);
     expect($failures[0]['field'])->toBe('email');
     expect($result->failuresFor('email'))->toHaveCount(1);
@@ -201,14 +218,17 @@ test('unique rule forwards soft-delete options in batch payload', function () {
     $provider = new class implements DatabaseProvider {
         /** @var array<int, array<int, mixed>> */
         public array $contractCalls = [];
+        /** @var list<array{table:string,checks:list<array{id:int,field:string,column:string,value:mixed,ignore?:mixed,id_column?:string,include_trashed?:bool,soft_delete_column?:string|null}>}> */
         public array $uniquePayloads = [];
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchExists', $table, $checks];
             return [];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchUnique', $table, $checks];
@@ -216,7 +236,7 @@ test('unique rule forwards soft-delete options in batch payload', function () {
 
             $failed = [];
             foreach ($checks as $check) {
-                $withTrashed = (bool)($check['include_trashed'] ?? false);
+                $withTrashed = $check['include_trashed'] ?? false;
                 if ($withTrashed && ($check['value'] ?? null) === 'taken@example.com') {
                     $failed[] = $check['id'];
                 }
@@ -238,10 +258,10 @@ test('unique rule forwards soft-delete options in batch payload', function () {
     expect($softAware->validate(['email' => 'taken@example.com'])->passes())->toBeTrue();
     expect($withTrashed->validate(['email' => 'taken@example.com'])->fails())->toBeTrue();
     expect($provider->uniquePayloads)->toHaveCount(2);
-    expect($provider->uniquePayloads[0]['checks'][0]['include_trashed'])->toBeFalse();
-    expect($provider->uniquePayloads[0]['checks'][0]['soft_delete_column'])->toBe('deleted_at');
-    expect($provider->uniquePayloads[1]['checks'][0]['include_trashed'])->toBeTrue();
-    expect($provider->uniquePayloads[1]['checks'][0]['soft_delete_column'])->toBeNull();
+    expect(reqShieldSchemaValue($provider->uniquePayloads[0]['checks'][0], 'include_trashed'))->toBeFalse();
+    expect(reqShieldSchemaValue($provider->uniquePayloads[0]['checks'][0], 'soft_delete_column'))->toBe('deleted_at');
+    expect(reqShieldSchemaValue($provider->uniquePayloads[1]['checks'][0], 'include_trashed'))->toBeTrue();
+    expect(reqShieldSchemaValue($provider->uniquePayloads[1]['checks'][0], 'soft_delete_column'))->toBeNull();
 });
 
 test('unique string syntax rejects advanced positional options', function () {
@@ -255,14 +275,17 @@ test('unique batching preserves id column per check in payload', function () {
     $provider = new class implements DatabaseProvider {
         /** @var array<int, array<int, mixed>> */
         public array $contractCalls = [];
+        /** @var list<array{table:string,checks:list<array{id:int,field:string,column:string,value:mixed,ignore?:mixed,id_column?:string,include_trashed?:bool,soft_delete_column?:string|null}>}> */
         public array $uniquePayloads = [];
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchExists', $table, $checks];
             return [];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchUnique', $table, $checks];
@@ -285,12 +308,15 @@ test('unique batching preserves id column per check in payload', function () {
 
     expect($provider->uniquePayloads)->toHaveCount(1);
     expect($provider->uniquePayloads[0]['checks'])->toHaveCount(2);
-    expect($provider->uniquePayloads[0]['checks'][0]['id_column'])->toBe('id');
-    expect($provider->uniquePayloads[0]['checks'][1]['id_column'])->toBe('uuid');
+    expect(reqShieldSchemaValue($provider->uniquePayloads[0]['checks'][0], 'id_column'))->toBe('id');
+    expect(reqShieldSchemaValue($provider->uniquePayloads[0]['checks'][1], 'id_column'))->toBe('uuid');
 });
 
 test('file rules support uploaded file objects', function () {
     $path = tempnam(sys_get_temp_dir(), 'rqf');
+    if ($path === false) {
+        throw new \RuntimeException('Unable to create upload fixture.');
+    }
     file_put_contents($path, 'hello world');
 
     $stream = new class($path) {
@@ -351,6 +377,9 @@ test('file rules support uploaded file objects', function () {
 
 test('upload_meta rule supports uploaded file objects', function () {
     $path = tempnam(sys_get_temp_dir(), 'rqf');
+    if ($path === false) {
+        throw new \RuntimeException('Unable to create upload fixture.');
+    }
     file_put_contents($path, 'hello world');
 
     $stream = new class($path) {
@@ -411,6 +440,9 @@ test('upload_meta rule supports uploaded file objects', function () {
 
 test('secure_file rule supports uploaded file objects', function () {
     $path = tempnam(sys_get_temp_dir(), 'rqf');
+    if ($path === false) {
+        throw new \RuntimeException('Unable to create upload fixture.');
+    }
     file_put_contents($path, 'hello world');
 
     $stream = new class($path) {
@@ -471,6 +503,9 @@ test('secure_file rule supports uploaded file objects', function () {
 
 test('mimes rule prefers detected mime over client media type', function () {
     $path = tempnam(sys_get_temp_dir(), 'rqf');
+    if ($path === false) {
+        throw new \RuntimeException('Unable to create upload fixture.');
+    }
     file_put_contents($path, 'plain text content');
 
     $stream = new class($path) {
@@ -538,6 +573,9 @@ test('mimes rule prefers detected mime over client media type', function () {
 
 test('extensions rule supports uploaded file objects via client filename', function () {
     $path = tempnam(sys_get_temp_dir(), 'rqf');
+    if ($path === false) {
+        throw new \RuntimeException('Unable to create upload fixture.');
+    }
     file_put_contents($path, 'image-bytes');
 
     $stream = new class($path) {
@@ -613,7 +651,7 @@ test('typed output applies casts and dto mapping', function () {
 
     expect($typed['age'])->toBeInt();
     expect($typed['active'])->toBeBool();
-    expect($dto)->toBeInstanceOf(ReqShieldFeatureDto::class);
+    Assert::assertInstanceOf(ReqShieldFeatureDto::class, $dto);
     expect($dto->age)->toBe(42);
     expect($dto->active)->toBeTrue();
 });
@@ -635,7 +673,7 @@ test('casts support boolean false strings and constructor DTO mapping', function
     $dto = $result->toDTO();
 
     expect($typed['active'])->toBeFalse();
-    expect($dto)->toBeInstanceOf(ReqShieldCtorDto::class);
+    Assert::assertInstanceOf(ReqShieldCtorDto::class, $dto);
     expect($dto->age)->toBe(21);
     expect($dto->active)->toBeFalse();
 });
@@ -649,7 +687,7 @@ test('schema export and introspection include rule hints', function () {
     $jsonSchema = $validator->exportSchema('json_schema');
     $introspection = $validator->schemaIntrospection();
 
-    expect($jsonSchema['properties']['email']['format'])->toBe('email');
+    expect(reqShieldSchemaValue($jsonSchema, 'properties', 'email', 'format'))->toBe('email');
     expect($jsonSchema['required'])->toContain('email');
     expect($introspection['age']['rules'])->toContain('integer');
 });
@@ -661,7 +699,7 @@ test('schema export handles regex alternation in string rules', function () {
 
     $schema = $validator->exportSchema('json_schema');
 
-    expect($schema['properties']['mode']['pattern'])->toBe('^(foo|bar)$');
+    expect(reqShieldSchemaValue($schema, 'properties', 'mode', 'pattern'))->toBe('^(foo|bar)$');
 });
 
 test('schema export includes nested constraints and required chain', function () {
@@ -672,9 +710,9 @@ test('schema export includes nested constraints and required chain', function ()
 
     $schema = $validator->exportSchema('json_schema');
 
-    expect($schema['properties']['user']['required'])->toContain('email');
-    expect($schema['properties']['user']['required'])->toContain('profile');
-    expect($schema['properties']['user']['properties']['profile']['required'])->toContain('age');
-    expect($schema['properties']['user']['properties']['profile']['properties']['age']['minimum'])->toBe(18);
-    expect($schema['properties']['user']['properties']['profile']['properties']['age']['maximum'])->toBe(65);
+    expect(reqShieldSchemaValue($schema, 'properties', 'user', 'required'))->toContain('email');
+    expect(reqShieldSchemaValue($schema, 'properties', 'user', 'required'))->toContain('profile');
+    expect(reqShieldSchemaValue($schema, 'properties', 'user', 'properties', 'profile', 'required'))->toContain('age');
+    expect(reqShieldSchemaValue($schema, 'properties', 'user', 'properties', 'profile', 'properties', 'age', 'minimum'))->toBe(18);
+    expect(reqShieldSchemaValue($schema, 'properties', 'user', 'properties', 'profile', 'properties', 'age', 'maximum'))->toBe(65);
 });

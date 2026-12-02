@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Rules;
 
+/** @api */
 class Ip extends BaseRule
 {
     protected int $flags = 0;
@@ -16,6 +17,9 @@ class Ip extends BaseRule
 
     protected bool $publicOnly = false;
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     public function __construct(string ...$options)
     {
         $this->parseOptions($options);
@@ -23,11 +27,13 @@ class Ip extends BaseRule
         $this->buildFlags();
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 10;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         // Private IP messages (grouped)
@@ -65,6 +71,7 @@ class Ip extends BaseRule
         };
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);
@@ -88,6 +95,9 @@ class Ip extends BaseRule
         return filter_var($value, FILTER_VALIDATE_IP, $this->flags) !== false;
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     protected function assertCompatibleOptions(): void
     {
         if ($this->ipv4Only && $this->ipv6Only) {
