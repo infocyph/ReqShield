@@ -75,7 +75,7 @@ readonly class ValidationPlan
                 $requiresDatabase = true;
             }
 
-            $dependencyPaths = [...$dependencyPaths, ...$plan->dependencyPaths];
+            array_push($dependencyPaths, ...$plan->dependencyPaths);
         }
 
         $this->requiredPaths = $requiredPaths;
@@ -88,9 +88,8 @@ readonly class ValidationPlan
         $this->inputPathSegments = $inputPathSegments;
         $this->wildcardPatterns = $wildcardPatterns;
         $this->wildcardRegexes = array_map(WildcardPath::toRegex(...), $wildcardPatterns);
-        $allowedPaths = array_values(array_unique([...$this->fields, ...$this->dependencyPaths]));
-        $this->allowedFieldLookup = array_fill_keys($allowedPaths, true);
-        [$prefixes, $wildcardPrefixPatterns] = self::allowedPrefixes($allowedPaths);
+        $this->allowedFieldLookup = array_fill_keys($this->inputPaths, true);
+        [$prefixes, $wildcardPrefixPatterns] = self::allowedPrefixes($this->inputPaths);
         $this->hasExplicitAncestorFields = array_any(
             $this->fields,
             static fn(string $field): bool => isset($prefixes[$field]) || isset($wildcardPrefixPatterns[$field]),
@@ -118,12 +117,10 @@ readonly class ValidationPlan
             array_pop($segments);
             while ($segments !== []) {
                 $prefix = implode('.', $segments);
-                $target = str_contains($prefix, '*') ? $wildcards : $prefixes;
-                $target[$prefix] = true;
                 if (str_contains($prefix, '*')) {
-                    $wildcards = $target;
+                    $wildcards[$prefix] = true;
                 } else {
-                    $prefixes = $target;
+                    $prefixes[$prefix] = true;
                 }
                 array_pop($segments);
             }

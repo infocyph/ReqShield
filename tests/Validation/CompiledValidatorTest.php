@@ -172,3 +172,21 @@ test('compiled construction rejects shallow custom rule snapshots', function () 
     expect(fn() => Validator::compile(['value' => [$rule]]))
         ->toThrow(\Infocyph\ReqShield\Exceptions\InvalidSchemaException::class);
 });
+
+test('validation plans preserve stable dependency and ancestor ordering', function () {
+    $schema = (new \Infocyph\ReqShield\Support\SchemaCompiler())->compile([
+        'rows' => 'array',
+        'rows.*.value' => 'required_if:rows.*.active,1|same:rows.*.expected',
+        'rows.*.other' => 'same:rows.*.expected',
+        'meta.id' => 'required|integer',
+    ]);
+    $plan = new \Infocyph\ReqShield\Support\ValidationPlan($schema);
+
+    expect($plan->fields)->toBe(['rows', 'rows.*.value', 'rows.*.other', 'meta.id'])
+        ->and($plan->dependencyPaths)->toBe(['rows.*.active', 'rows.*.expected'])
+        ->and($plan->inputPaths)->toBe(['rows', 'rows.*.value', 'rows.*.other', 'meta.id', 'rows.*.active', 'rows.*.expected'])
+        ->and(array_keys($plan->allowedFieldLookup))->toBe($plan->inputPaths)
+        ->and($plan->allowedPrefixLookup)->toBe(['rows' => true, 'meta' => true])
+        ->and($plan->wildcardPrefixRegexes)->toBe([\Infocyph\ReqShield\Support\WildcardPath::toRegex('rows.*')])
+        ->and($plan->hasExplicitAncestorFields)->toBeTrue();
+});
