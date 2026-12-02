@@ -295,3 +295,16 @@ test('wildcard member names cannot be empty or masquerade as schema wildcards', 
             ->toThrow(InvalidArgumentException::class);
     }
 })->with(['', '*', 'a*b']);
+
+test('shared nested lookup preserves missing null false and zero distinctions', function () {
+    $data = ['parent' => ['null' => null, 'false' => false, 'zero' => 0]];
+
+    expect(NestedValidator::has($data, 'parent.null'))->toBeTrue()
+        ->and(NestedValidator::extractValue($data, 'parent.null'))->toBeNull()
+        ->and(NestedValidator::has($data, 'parent.missing'))->toBeFalse()
+        ->and(NestedValidator::has($data, 'parent.*'))->toBeFalse()
+        ->and(NestedValidator::extractValue($data, 'parent.false'))->toBeFalse()
+        ->and(NestedValidator::extractValue($data, 'parent.zero'))->toBe(0)
+        ->and(NestedValidator::flattenForPaths($data, ['parent.null', 'parent.zero', 'parent.missing']))
+        ->toBe(['parent.null' => null, 'parent.zero' => 0]);
+});

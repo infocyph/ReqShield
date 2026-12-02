@@ -23,10 +23,7 @@ final class NestedValidator
 
             foreach ($current as $key => $value) {
                 $path = $prefix === '' ? (string) $key : $prefix . '.' . $key;
-                if ($maxDepth !== null && substr_count($path, '.') >= $maxDepth) {
-                    throw new InputLimitException("Maximum input depth of {$maxDepth} exceeded.");
-                }
-                static::rememberInputPath($seen, $path, $value);
+                static::rememberInputPath($seen, $path, $value, $maxDepth);
                 if (is_array($value)) {
                     $stack[] = [$value, $path];
                 }
@@ -87,22 +84,7 @@ final class NestedValidator
      */
     public static function extractValue(array $data, string $path): mixed
     {
-        $segments = explode('.', $path);
-        $value = $data;
-
-        foreach ($segments as $segment) {
-            if ($segment === '*') {
-                return null; // Wildcard should be handled separately
-            }
-
-            if (!is_array($value) || !array_key_exists($segment, $value)) {
-                return null;
-            }
-
-            $value = $value[$segment];
-        }
-
-        return $value;
+        return static::findValue($data, explode('.', $path))[1];
     }
 
     /**
@@ -225,22 +207,7 @@ final class NestedValidator
      */
     public static function has(array $data, string $path): bool
     {
-        $segments = explode('.', $path);
-        $value = $data;
-
-        foreach ($segments as $segment) {
-            if ($segment === '*') {
-                return false; // Can't check existence with wildcard
-            }
-
-            if (!is_array($value) || !array_key_exists($segment, $value)) {
-                return false;
-            }
-
-            $value = $value[$segment];
-        }
-
-        return true;
+        return static::findValue($data, explode('.', $path))[0];
     }
 
     /**
@@ -321,20 +288,20 @@ final class NestedValidator
     /** @param array<int|string,mixed> $array */
     protected static function isAssociativeArray(array $array): bool
     {
-        if (empty($array)) {
-            return false;
-        }
-
-        // Check if keys are sequential integers starting from 0
-        return array_keys($array) !== range(0, count($array) - 1);
+        return !array_is_list($array);
     }
 
     /**
      * @param array<string,mixed> $seen
      * @throws \InvalidArgumentException
+     * @throws InputLimitException
      */
-    protected static function rememberInputPath(array &$seen, string $path, mixed $value): void
+    protected static function rememberInputPath(array &$seen, string $path, mixed $value, ?int $maxDepth = null): void
     {
+        if ($maxDepth !== null && substr_count($path, '.') >= $maxDepth) {
+            throw new InputLimitException("Maximum input depth of {$maxDepth} exceeded.");
+        }
+
         if (array_key_exists($path, $seen) && $seen[$path] !== $value) {
             throw new \InvalidArgumentException('Conflicting dotted and nested input representations.');
         }
