@@ -28,6 +28,7 @@
     "require": {
         "php": ">=8.4",
         "ext-fileinfo": "*",
+        "ext-filter": "*",
         "ext-hash": "*",
         "ext-mbstring": "*"
     },
@@ -40,6 +41,8 @@
         "infocyph/dblayer": "<6.0"
     },
     "suggest": {
+        "ext-iconv": "Optional transliteration for slug sanitization.",
+        "ext-intl": "Optional ICU transliteration for slug sanitization.",
         "infocyph/dblayer": "Optional DBLayer 6 exists/unique provider, including host-owned Runwire forwarding.",
         "infocyph/runwire": "Optional Runwire 3.0 host-owned cancellation/deadline and coroutine integration via validateWithRunwire()."
     },

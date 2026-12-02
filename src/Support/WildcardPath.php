@@ -64,6 +64,7 @@ final class WildcardPath
         return preg_replace('/\.\d+(?=\.|$)/', '.*', $field) ?? $field;
     }
 
+    /** @return non-empty-string */
     public static function toRegex(string $pattern): string
     {
         $escaped = preg_quote($pattern, '/');
@@ -123,7 +124,7 @@ final class WildcardPath
             $parameter = preg_replace_callback(
                 '/(^|\.)\*(?=\.|$)/',
                 static function (array $match) use ($captures, &$captureIndex): string {
-                    $capture = $captures[$captureIndex] ?? end($captures);
+                    $capture = $captures[$captureIndex] ?? ($captures[array_key_last($captures) ?? 0] ?? '');
                     ++$captureIndex;
 
                     return $match[1] . $capture;

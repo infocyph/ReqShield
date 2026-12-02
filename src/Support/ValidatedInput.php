@@ -86,7 +86,7 @@ final readonly class ValidatedInput
 
         if (is_subclass_of($enumClass, \BackedEnum::class) && (is_int($value) || is_string($value))) {
             $case = $enumClass::tryFrom($value);
-            if ($case instanceof \UnitEnum) {
+            if ($case instanceof $enumClass) {
                 return $case;
             }
         }
@@ -94,7 +94,7 @@ final readonly class ValidatedInput
         if (is_string($value) && defined($enumClass . '::' . $value)) {
             $case = constant($enumClass . '::' . $value);
 
-            return $case instanceof \UnitEnum ? $case : $default;
+            return $case instanceof $enumClass ? $case : $default;
         }
 
         return $default;

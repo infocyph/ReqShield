@@ -14,6 +14,8 @@ Requirements
 * ``ext-hash`` (canonical input shape hashing uses SHA-256)
 * ``ext-mbstring`` for string validation
 * ``ext-fileinfo`` for MIME detection
+* ``ext-filter`` for validation and sanitization
+* Optional: ``ext-iconv`` or ``ext-intl`` for slug transliteration
 
 Ordinary validation requires neither DBLayer nor Runwire.
 

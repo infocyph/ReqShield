@@ -55,7 +55,7 @@ if ($result->passes()) {
 composer require infocyph/reqshield
 ```
 
-**Requirements:** PHP 8.4+, `ext-hash` with `xxh3` support, `ext-mbstring`, and `ext-fileinfo`
+**Requirements:** PHP 8.4+, `ext-hash` with `xxh3` support, `ext-mbstring`, `ext-filter`, and `ext-fileinfo`
 
 ## Quick Start
 

@@ -61,14 +61,14 @@ abstract class BaseRule implements Rule
     {
         // Uploaded file arrays should be measured by file size in KB.
         if (is_array($value) && isset($value['size']) && is_numeric($value['size'])) {
-            return (float) $value['size'] / 1024;
+            return (float) $value['size'] / 1024.0;
         }
 
         // PSR-7 uploaded files should be measured by size in KB.
         if ($this->isUploadedFileObject($value)) {
             $size = $this->getUploadedFileSize($value);
             if ($size !== null) {
-                return (float) $size / 1024;
+                return (float) $size / 1024.0;
             }
         }
 

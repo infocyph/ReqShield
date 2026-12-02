@@ -11,6 +11,10 @@ abstract class AbstractRegexPatternRule extends BaseRule
      */
     public function __construct(protected string $pattern)
     {
+        if ($this->pattern === '') {
+            throw new \InvalidArgumentException('The regular expression is invalid.');
+        }
+
         set_error_handler(static fn(): bool => true);
 
         try {
@@ -40,6 +44,6 @@ abstract class AbstractRegexPatternRule extends BaseRule
             return false;
         }
 
-        return $this->isPatternResultValid(preg_match($this->pattern, (string) $value));
+        return $this->pattern !== '' && $this->isPatternResultValid(preg_match($this->pattern, (string) $value));
     }
 }

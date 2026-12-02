@@ -157,7 +157,7 @@ class Uuid extends BaseRule
     {
         $parts = explode('-', $version, 2);
         $start = filter_var($parts[0], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
-        $end = filter_var($parts[1], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
+        $end = filter_var($parts[1] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
         if ($start === false || $end === false) {
             throw new \InvalidArgumentException('UUID version range must be between 1 and 5.');
         }

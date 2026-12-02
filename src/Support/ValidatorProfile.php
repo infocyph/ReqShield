@@ -410,14 +410,16 @@ final readonly class ValidatorProfile
      */
     private function applyInput(Validator $validator): void
     {
-        if (($this->options['casts'] ?? []) !== []) {
-            $validator->setCasts($this->options['casts']);
+        $casts = $this->options['casts'] ?? [];
+        if ($casts !== []) {
+            $validator->setCasts($casts);
         }
         if (isset($this->options['locale'])) {
             $validator->setLocale($this->options['locale']);
         }
-        if (($this->options['locale_packs'] ?? []) !== []) {
-            $validator->setLocalePacks($this->options['locale_packs']);
+        $localepacks = $this->options['locale_packs'] ?? [];
+        if ($localepacks !== []) {
+            $validator->setLocalePacks($localepacks);
         }
         if (($this->options['nested'] ?? false) === true) {
             $validator->setNestedFlattenMode($this->options['nested_mode'] ?? 'all');
@@ -444,14 +446,17 @@ final readonly class ValidatorProfile
 
     private function applyMessages(Validator $validator): void
     {
-        if (($this->options['aliases'] ?? []) !== []) {
-            $validator->setFieldAliases($this->options['aliases']);
+        $aliases = $this->options['aliases'] ?? [];
+        if ($aliases !== []) {
+            $validator->setFieldAliases($aliases);
         }
-        if (($this->options['messages'] ?? []) !== []) {
-            $validator->setCustomMessages($this->options['messages']);
+        $messages = $this->options['messages'] ?? [];
+        if ($messages !== []) {
+            $validator->setCustomMessages($messages);
         }
-        if (($this->options['sanitizers'] ?? []) !== []) {
-            $validator->setSanitizers($this->options['sanitizers']);
+        $sanitizers = $this->options['sanitizers'] ?? [];
+        if ($sanitizers !== []) {
+            $validator->setSanitizers($sanitizers);
         }
     }
 

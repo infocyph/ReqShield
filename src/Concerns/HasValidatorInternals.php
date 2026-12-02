@@ -314,11 +314,7 @@ trait HasValidatorInternals
             return 'invokable:' . $callback::class . '#' . spl_object_id($callback);
         }
 
-        if (is_string($callback)) {
-            return 'callable:' . $callback;
-        }
-
-        throw new \LogicException('Unsupported callable type.');
+        return 'callable:' . $callback;
     }
 
     /**
@@ -542,7 +538,7 @@ trait HasValidatorInternals
     }
 
     /**
-     * @param array<string,mixed> $rules
+     * @param array<int|string,mixed> $rules
      *
      * @return array{
      *   0:array<string,mixed>,
@@ -1017,7 +1013,7 @@ trait HasValidatorInternals
     protected function refreshCastExecutionMetadata(): void
     {
         $this->castWildcardRegexes = [];
-        foreach ($this->mergeCastMaps() as $field => $pipeline) {
+        foreach (array_keys($this->mergeCastMaps()) as $field) {
             if (str_contains($field, '*')) {
                 $this->castWildcardRegexes[$field] = WildcardPath::toRegex($field);
             }
@@ -1029,7 +1025,7 @@ trait HasValidatorInternals
         $this->effectiveSanitizers = $this->mergeSanitizerMaps();
         $this->sanitizerWildcardRegexes = [];
 
-        foreach ($this->effectiveSanitizers as $field => $pipeline) {
+        foreach (array_keys($this->effectiveSanitizers) as $field) {
             if (str_contains($field, '*')) {
                 $this->sanitizerWildcardRegexes[$field] = WildcardPath::toRegex($field);
             }
@@ -1106,7 +1102,7 @@ trait HasValidatorInternals
         try {
             $reflection = match (true) {
                 is_array($callback) => new \ReflectionMethod($callback[0], $callback[1]),
-                is_string($callback) && str_contains($callback, '::') => new \ReflectionMethod($callback),
+                is_string($callback) && str_contains($callback, '::') => \ReflectionMethod::createFromMethodName($callback),
                 is_object($callback) && !($callback instanceof \Closure) && method_exists($callback, '__invoke') => new \ReflectionMethod($callback, '__invoke'),
                 default => new \ReflectionFunction(\Closure::fromCallable($callback)),
             };

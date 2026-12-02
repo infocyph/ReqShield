@@ -154,3 +154,7 @@ Verified baseline `febc2ba`: PHPStan zero; Psalm 367; all six QA matrix and thre
 ### B03m — remaining source and benchmark propagation
 
 Documented 83 exception findings across 37 methods, checked actual propagation sites against analysis job 143153968701. Existing exception behavior and performance subjects preserved. Remaining test-level exceptions and later transitive findings require fresh CI. COMPAT-04 / FLOW-02 / TYPE-02 pending verification.
+
+### B03n — native extension, rule and validation type boundaries
+
+Declared ext-filter as required (unconditional calls), iconv/intl optional; documented installation requirements. Corrected optional profile map narrowing, image result shapes, explicit dimensions truthiness, regex empty-pattern guards, UUID range bounds, enum class verification, wildcard capture fallback and reference returns; replaced deprecated ReflectionMethod form and redundant iteration values. Target approximately 50 diagnostics across source and manifest. No detector changes; existing public signatures retained. Hosted verification pending.

@@ -19,6 +19,12 @@ abstract class AbstractStringPatternRule extends BaseRule
     {
         $this->consumeRuleContext($value, $field, $data);
 
-        return is_string($value) && preg_match($this->pattern(), $value) === 1;
+        if (!is_string($value)) {
+            return false;
+        }
+
+        $pattern = $this->pattern();
+
+        return $pattern !== '' && preg_match($pattern, $value) === 1;
     }
 }

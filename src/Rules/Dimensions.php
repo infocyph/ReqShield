@@ -40,16 +40,16 @@ class Dimensions extends AbstractImageFileRule
         }
 
         [$width, $height] = $imageInfo;
-        if ($this->minWidth && $width < $this->minWidth) {
+        if ($this->minWidth !== null && $this->minWidth !== 0 && $this->minWidth !== '' && $this->minWidth !== '0' && $width < $this->minWidth) {
             return false;
         }
-        if ($this->minHeight && $height < $this->minHeight) {
+        if ($this->minHeight !== null && $this->minHeight !== 0 && $this->minHeight !== '' && $this->minHeight !== '0' && $height < $this->minHeight) {
             return false;
         }
-        if ($this->maxWidth && $width > $this->maxWidth) {
+        if ($this->maxWidth !== null && $this->maxWidth !== 0 && $this->maxWidth !== '' && $this->maxWidth !== '0' && $width > $this->maxWidth) {
             return false;
         }
-        if ($this->maxHeight && $height > $this->maxHeight) {
+        if ($this->maxHeight !== null && $this->maxHeight !== 0 && $this->maxHeight !== '' && $this->maxHeight !== '0' && $height > $this->maxHeight) {
             return false;
         }
 
