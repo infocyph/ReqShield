@@ -169,4 +169,5 @@ Subclass compatibility
 Existing built-in rule subclasses may override the protected context hook
 ``consumeRuleContext()``. The default hook is intentionally inert. Subclasses
 that override the protected cache-capacity constants on ``ActiveUrl`` or
-``Validator`` must declare the same native ``int`` type in the next release.
+``Validator`` must declare the same native ``int`` type in ReqShield 3.4. See
+:doc:`upgrading-3.4` for the four affected constants and an example.

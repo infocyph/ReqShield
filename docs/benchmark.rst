@@ -21,10 +21,10 @@ The suite covers:
 * compiled sanitizer and cast pipelines;
 * localized and wildcard failure messages;
 * wildcard scaling through 10,000 matches;
-* DBLayer 6.0 direct-query baseline, native provider resolver overhead, and
+* DBLayer 6 direct-query baseline, native provider resolver overhead, and
   SQLite exists/unique checks around connection-derived safe batch
   boundaries through 1,000 wildcard values;
-* DBLayer 6.0 unique-ignore validation under a constrained 32-parameter ceiling;
+* DBLayer 6 unique-ignore validation under a constrained 32-parameter ceiling;
 * built-in rule resolution.
 
 PhpBench reports timing variance and peak memory. Compare results only on a
@@ -43,8 +43,8 @@ Release RPM and Persistent-Worker Acceptance
 PhpBench and GitHub benchmark jobs are useful isolated runtime checks;
 they do not certify successful host requests per minute (RPM).
 
-For the 3.3 release compare matched, repeated successful median RPM
-against 3.2 under identical flat/nested/wildcard, cast/sanitizer,
+Compare matched, repeated successful median RPM against the immediate
+published predecessor and any retained historical baseline under identical flat/nested/wildcard, cast/sanitizer,
 compiled, distinct and SQL workloads. Record cold/warm cache conditions,
 bounded concurrency, p50/p95/p99 latency, errors, timeouts, CPU,
 whole-process-tree RSS, query/binding counts and connection pool occupancy.
@@ -123,8 +123,8 @@ passed without optional integrations and with the supported integration chain.
 This record describes that candidate; subsequent cleanup or release commits
 require their own final-revision checks.
 
-Production Remediation Candidate
---------------------------------
+3.4 Candidate Verification
+--------------------------
 
 The host comparison now runs independently against both exact tags 3.2 and
 3.3.1. The 3.3.1 lane is the immediate published predecessor; the 3.2 lane
@@ -134,3 +134,41 @@ bound apply to both lanes. Results and artifacts identify the baseline.
 DBLayer 6.2 and Runwire 4.0.1 are the current optional development integration
 chain for native parity and the worker soak. Do not infer broader throughput
 certification from the existing nested/wildcard HTTP fixture.
+
+Candidate ``639169ececfc331fd67b188c2b71ee42e9446c6f`` passed all six
+hosted workflows before the final documentation cleanup. The release guard
+ran 435 tests with 4,896 assertions and zero blocking PHPStan or Psalm
+diagnostics. PHP 8.4/8.5/8.6 stable/lowest QA, all nine native database
+parity jobs, the strict Sphinx build and representative benchmarks passed.
+Composer found zero security advisories and reported the development-only
+abandoned doctrine/annotations dependency. Psalm reported 209 non-blocking
+informational notices.
+
+The `3.4 HTTP comparison
+<https://github.com/infocyph/ReqShield/actions/runs/46812281885>`_ recorded
+the following stable changes in median successful RPM:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 35 35
+
+   * - Concurrency
+     - Versus 3.2
+     - Versus 3.3.1
+   * - 1
+     - +0.92%
+     - +2.73%
+   * - 4
+     - +3.03%
+     - +3.30%
+   * - 8
+     - +3.63%
+     - +2.83%
+
+All six measurements satisfied the unchanged acceptance thresholds. The
+`300-second soak
+<https://github.com/infocyph/ReqShield/actions/runs/46812281850>`_ with
+Runwire 4.0.1 and DBLayer 6.2 completed 28,342 request cycles and 1,492
+cancellation checks, with 12 MiB peak PHP allocation and zero retained active
+tasks. These figures describe the recorded code candidate, not the subsequent
+documentation-only revision or a published-package consumer certificate.

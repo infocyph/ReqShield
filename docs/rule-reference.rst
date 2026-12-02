@@ -20,7 +20,7 @@ The field under validation must be present and not empty.
 
 filled
 ~~~~~~
-The field under validation must be present and contain a non-empty value when it is present.
+If the field is present, its value must not be empty. Missing fields are allowed.
 
 .. code-block:: php
 
@@ -173,7 +173,9 @@ The field under validation must be a valid timezone identifier according to the 
 enum
 ~~~~
 The field under validation must be a valid enum case for the given enum class.
-Supports backed enums and unit enums.
+Supports backed enums and unit enums, including enum case instances and case
+names; backed values must be compatible with the backing type. Non-case enum
+constants are not accepted as cases.
 
 .. code-block:: php
 
@@ -184,7 +186,7 @@ String Rules (12)
 
 alpha
 ~~~~~
-The field under validation must be entirely alphabetic characters.
+The field under validation must contain ASCII letters only, without a trailing newline.
 
 .. code-block:: php
 
@@ -192,7 +194,7 @@ The field under validation must be entirely alphabetic characters.
 
 alpha_num
 ~~~~~~~~~
-The field under validation must be entirely alpha-numeric characters.
+The field under validation must contain ASCII letters and digits only.
 
 .. code-block:: php
 
@@ -200,7 +202,8 @@ The field under validation must be entirely alpha-numeric characters.
 
 alpha_dash
 ~~~~~~~~~~
-The field under validation may contain alpha-numeric characters, dashes, and underscores.
+The field under validation may contain ASCII letters, digits, dashes and underscores only.
+For Unicode letters/marks, use an explicit Unicode regex.
 
 .. code-block:: php
 
@@ -350,7 +353,7 @@ and surrounding whitespace are rejected, as with the other digit rules.
 
 min_digits
 ~~~~~~~~~~
-The field under validation must have a minimum number of digits.
+The field under validation must contain only ASCII digits and have at least the given number of digits.
 
 .. code-block:: php
 
@@ -358,7 +361,7 @@ The field under validation must have a minimum number of digits.
 
 max_digits
 ~~~~~~~~~~
-The field under validation must have a maximum number of digits.
+The field under validation must contain only ASCII digits and have at most the given number of digits.
 
 .. code-block:: php
 
@@ -394,7 +397,7 @@ Both operands must be numeric; use the date comparison rules for dates.
 
 gte (Greater Than or Equal)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-The field under validation must be greater than or equal to the given field.
+Both operands must be numeric, and the field must be greater than or equal to the reference field.
 
 .. code-block:: php
 
@@ -402,7 +405,7 @@ The field under validation must be greater than or equal to the given field.
 
 lt (Less Than)
 ~~~~~~~~~~~~~~
-The field under validation must be less than the given field.
+Both operands must be numeric, and the field must be less than the reference field.
 
 .. code-block:: php
 
@@ -410,7 +413,7 @@ The field under validation must be less than the given field.
 
 lte (Less Than or Equal)
 ~~~~~~~~~~~~~~~~~~~~~~~~~
-The field under validation must be less than or equal to the given field.
+Both operands must be numeric, and the field must be less than or equal to the reference field.
 
 .. code-block:: php
 
@@ -421,7 +424,8 @@ Date/Time Rules (7)
 
 date
 ~~~~
-The field under validation must be a valid date according to the ``strtotime()`` PHP function.
+The field under validation must be a DateTimeInterface instance or a string
+accepted by PHP's DateTime constructor. Use date_format for an exact format.
 
 .. code-block:: php
 
@@ -429,7 +433,8 @@ The field under validation must be a valid date according to the ``strtotime()``
 
 date_format
 ~~~~~~~~~~~
-The field under validation must match the given date format.
+The field under validation must round-trip through the given PHP date format.
+NUL-containing strings fail validation.
 
 .. code-block:: php
 
@@ -724,7 +729,7 @@ path
 The field under validation must be a valid filesystem-style path string.
 You may optionally require an absolute or relative path. This is a syntax check,
 not a containment, existence, storage-trust or authorization decision.
-Pathwise 4.1 owns canonical filesystem containment/trust decisions.
+Pathwise or the application's storage layer owns canonical filesystem containment/trust decisions.
 
 .. code-block:: php
 
@@ -734,7 +739,8 @@ Pathwise 4.1 owns canonical filesystem containment/trust decisions.
 
 image
 ~~~~~
-The field under validation must be an image (jpeg, png, bmp, gif, svg, or webp).
+The field under validation must be an image recognized by PHP's image inspection
+functions. A filename extension or client MIME value alone is insufficient.
 
 .. code-block:: php
 
@@ -787,7 +793,7 @@ safe_filename
 The field under validation must be a safe client filename.
 It rejects path separators, traversal-like names, control characters, and reserved
 characters often abused in upload attacks. Passing this rule does not authorize a
-storage path or establish filesystem containment; Pathwise 4.1 owns that boundary.
+storage path or establish filesystem containment; Pathwise or application storage policy owns that boundary.
 
 .. code-block:: php
 
@@ -825,7 +831,7 @@ secure_file
 ~~~~~~~~~~~
 Composite upload rule that combines ``file`` and ``upload_meta`` checks.
 Use this as the default upload rule when you want both file validity and
-metadata hardening in one place. It is not a replacement for Pathwise 4.1
+metadata hardening in one place. It is not a replacement for Pathwise
 containment/storage trust or application-owned malware/quarantine policy.
 
 .. code-block:: php

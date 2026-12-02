@@ -143,4 +143,4 @@ Compatibility and Boundaries
 * Do not retain an execution's request or coroutine scope across requests;
   the host owns cancellation, disposal, transport mapping and worker resets.
 
-See :doc:`security-boundaries` and :doc:`upgrading-3.3`.
+See :doc:`security-boundaries` and :doc:`upgrading-3.4`.

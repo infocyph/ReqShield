@@ -39,7 +39,7 @@ ReqShield rules such as ``path``, ``safe_filename``, ``upload_id``,
 metadata and rule-specific file properties. Passing those rules is not a
 filesystem authorization or containment decision.
 
-**Pathwise 4.1** owns canonical path resolution/containment, trusted storage
+**Pathwise** or the application storage layer owns canonical path resolution/containment, trusted storage
 roots, filesystem publication trust and filesystem authorization. Application
 or storage policy owns malware/quarantine policy. ReqShield intentionally has
 no Pathwise dependency.
@@ -68,8 +68,8 @@ topology, execution-scoped database resolvers and application-owned capability
 authorization. ReqShield must not become a substitute for Runwire process
 isolation or Pathwise filesystem trust.
 
-Validated Parents and Image Sources (3.3)
------------------------------------------
+Validated Parents and Image Sources
+-----------------------------------
 
 Validated ancestor arrays are projected against each validated child.
 Unknown descendants rejected or stripped by policy, excluded descendants,
@@ -95,8 +95,8 @@ upload status, malformed temporary paths and oversized streamed images.
 Seekable uploaded streams use bounded reads and restore their cursor.
 These checks are not filesystem authorization or malware detection.
 
-Host-owned Runwire Contexts (3.3)
----------------------------------
+Host-owned Runwire Contexts
+--------------------------
 
 The optional Runwire entry point checks runtime PID, request identity,
 completion and cancellation, and live scope state. It does not create

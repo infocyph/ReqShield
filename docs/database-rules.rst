@@ -136,7 +136,8 @@ sanitized message and the original exception as its previous exception;
 applications should avoid exposing that exception chain to clients.
 DBLayer 5.x is **not supported**; there is no bridge fallback.
 The package requires an installed DBLayer 6 when native bridge functionality
-is used, and rejects older ArrayKit versions through Composer constraints. See
+is used. DBLayer owns its ArrayKit and CacheLayer constraints; ReqShield does
+not directly constrain those packages. See
 :doc:`runwire-integration`.
 
 The deterministic SQLite integration matrix covers flat, nested, wildcard,

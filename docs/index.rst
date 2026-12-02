@@ -73,5 +73,5 @@ Table of Contents
    benchmark
    upgrading-3.2
    upgrading-3.3
+   upgrading-3.4
    development
-   plans/reqshield-production-remediation

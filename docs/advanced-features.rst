@@ -65,7 +65,9 @@ ReqShield can sanitize automatically before validation.
     ]);
 
 Global ``setSanitizers()`` merges with schema-level ``sanitize``/``sanitizers``.
-Wildcard pipelines are supported (example: ``contacts.*.email``).
+Wildcard pipelines are supported (example: ``contacts.*.email``). Direct
+pipelines precede wildcard pipelines; each wildcard pipeline sees the current
+transformed structure. See :doc:`sanitization`.
 
 Conditional Rules
 -----------------
@@ -182,8 +184,10 @@ Use ``setCasts()`` to convert validated values and ``setDtoClass()`` for DTO out
     ])->setDtoClass(App\DTO\UserInput::class);
 
     $result = $validator->validate($input);
-    $typed = $result->typed();
-    $dto = $result->toDTO();
+    if ($result->passes()) {
+        $typed = $result->typed();
+        $dto = $result->toDTO();
+    }
 
 Failure Metadata
 ----------------

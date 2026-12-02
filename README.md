@@ -55,7 +55,9 @@ if ($result->passes()) {
 composer require infocyph/reqshield
 ```
 
-**Requirements:** PHP 8.4+, `ext-hash` with `xxh3` support, `ext-ctype`, `ext-mbstring`, `ext-filter`, and `ext-fileinfo`
+**Requirements:** PHP 8.4+, `ext-hash` with `xxh3` and SHA-256 support, `ext-ctype`, `ext-mbstring`, `ext-filter`, and `ext-fileinfo`
+
+Upgrading from 3.3.x? See the [3.4 migration guide](docs/upgrading-3.4.rst) for the limited subclass compatibility changes, nested output corrections and dependency requirements.
 
 ## Quick Start
 
@@ -292,7 +294,9 @@ Use `setNestedFlattenMode('all')` only when full flattening is required.
 Associative wildcard keys are supported, but empty keys and keys containing `.`, `,`, `|` or `*`
 throw `InvalidArgumentException` before rule evaluation because they
 cannot safely represent a captured dependency path. This applies to mutable
-and compiled validators. Nested leaf results retain dotted keys; explicitly validated
+and compiled validators. Root dotted input is normalized before wildcard expansion;
+conflicting scalar ancestors and logical depth overflow are rejected. Nested leaf
+results retain dotted keys; explicitly validated
 array parents contain the same cast descendants in `typed()`. `validated()` and
 `safe()` remain uncast. See [nested validation](docs/nested-validation.rst) and
 [handling results](docs/handling-results.rst).
@@ -542,7 +546,7 @@ validation remains synchronous. When no active Runwire runtime is available,
 use `validate()`; intermediary libraries can forward optional host contexts
 and select the same normal path. ReqShield creates no workers or event loops. See
 [Runwire integration](docs/runwire-integration.rst) and
-[upgrading to 3.3](docs/upgrading-3.3.rst).
+[upgrading to 3.4](docs/upgrading-3.4.rst).
 
 ### Schema Export / Introspection
 
@@ -571,6 +575,8 @@ $result = $validator->validate($data);
 ReqShield is built for speed:
 
 ### 1. **Cost-Based Rule Sorting**
+Cheap checks precede more expensive work; compiled validators reuse frozen schema metadata.
+See [benchmarking](docs/benchmark.rst) for measured host results and workload limits.
 
 ### 2. **Intelligent Batching**
 Database rules are automatically batched:

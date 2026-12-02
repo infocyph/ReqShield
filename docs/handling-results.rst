@@ -30,7 +30,7 @@ mapping. See :doc:`runwire-integration`.
     $result->typed();
     $result->only(['email', 'name']);
     $result->except(['password']);
-    $result->safe(['optional_field']);
+    $result->safe(['optional_field']); // adds null for missing, non-error requested keys
     $result->has('email');
     $result->get('email');
 
@@ -47,6 +47,9 @@ Errors and Failure Metadata
     $result->failuresFor('email');
 
 Failure entries contain ``field``, ``rule``, ``message``, and ``value``.
+The value may be sensitive or untrusted. Do not return or log raw failures
+without an application-owned redaction policy, particularly for passwords,
+credentials and personal data.
 API formatters include ``toFlatErrors()``, ``toApiErrors()``,
 ``toJsonApiErrors()``, and ``toProblemJson()``.
 

@@ -12,7 +12,7 @@ Requirements
 
 * PHP 8.4 or newer
 * ``ext-ctype`` for native regular-expression delimiter classification
-* ``ext-hash`` (canonical input shape hashing uses SHA-256)
+* ``ext-hash`` with xxh3 for schema-cache hashing and SHA-256 for input shape hashing
 * ``ext-mbstring`` for string validation
 * ``ext-fileinfo`` for MIME detection
 * ``ext-filter`` for validation and sanitization
@@ -46,3 +46,4 @@ DBLayer bridge is installed, it uses DBLayer 6 APIs directly. DBLayer
 remains optional for ordinary validation.
 
 See :doc:`runwire-integration` and :doc:`database-rules` for details.
+For migration from 3.3.x, see :doc:`upgrading-3.4`.
