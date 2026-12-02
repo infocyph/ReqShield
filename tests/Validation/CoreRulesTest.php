@@ -1375,7 +1375,7 @@ test('built-in rule subclass receives context through the existing hook', functi
         /** @var list<array{mixed,mixed,mixed}> */
         public array $contexts = [];
 
-        #[\\Override]
+        #[\Override]
         protected function consumeRuleContext(mixed $value = null, mixed $field = null, mixed $data = null): void
         {
             $this->contexts[] = [$value, $field, $data];

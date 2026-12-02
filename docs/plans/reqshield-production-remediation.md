@@ -218,3 +218,7 @@ Documented 15 remaining source exception sites across 5 methods on analyzer job 
 ### B03v — residual Pint ordering
 
 Release guard job 143171705070 passed 387 tests / 4540 assertions but reported two ordered_class_elements issues. Move new private helpers to their alphabetic/visibility position; no behavior change. Corrective commit, hosted verification pending.
+
+### B04p — correct regression-test attribute syntax
+
+Release guard job 143172235609 failed syntax validation at CoreRulesTest.php:1378 due to an accidentally doubled namespace separator. Restore the native Override attribute; the two new regression tests are retained. Hosted verification pending.
