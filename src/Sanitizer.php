@@ -228,7 +228,7 @@ class Sanitizer
             return '';
         }
 
-        return filter_var($value, FILTER_SANITIZE_EMAIL);
+        return self::filteredString(filter_var($value, FILTER_SANITIZE_EMAIL));
     }
 
     public static function escapeLike(mixed $value): string
@@ -568,7 +568,12 @@ class Sanitizer
             return '';
         }
 
-        return filter_var($value, FILTER_SANITIZE_URL);
+        return self::filteredString(filter_var($value, FILTER_SANITIZE_URL));
+    }
+
+    private static function filteredString(string|false $value): string
+    {
+        return $value === false ? '' : $value;
     }
 
     /** @param array<int, mixed> $allowedTags */

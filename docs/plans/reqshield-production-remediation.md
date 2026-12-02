@@ -202,3 +202,7 @@ Documented 90 benchmark throw-site diagnostics across 23 methods from analyzer j
 ### B03s — optional platform, probe and fixture boundaries
 
 Resolve iconv/ICU truthiness without dropping cross-platform libiconv handling, preserve legacy exception and public MIME utility extensibility, document the existing BaseRule context hook rather than deleting consumer override behavior, assert optional fixture keys through the existing checked path helper, document fixture exceptions, use explicit environment defaults (preserving literal zero), and keep the FPM probe at its repository-relative location in both baseline/candidate deployments. No quality-gate changes. This is a residual mixed queue smaller than 50; actual diagnostics to be confirmed. FLOW-02 / COMPAT-02 / OPS-07 pending CI.
+
+### B03t — filter result type reconciliation
+
+Release guard 143169655408 on `104e179` passed 387 tests / 4534 assertions; PHPStan reported two return-type regressions because its filter_var signature admits false where Psalm inferred only string. Explicitly normalize the native string|false result at a shared private boundary, preserving prior false-to-empty semantics without suppressions. Two-finding corrective commit; pending hosted verification.
