@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use Infocyph\ReqShield\Rules\CurrentPassword;
+use Infocyph\ReqShield\Rules\Required;
+use Infocyph\ReqShield\Support\FieldAlias;
+use Infocyph\ReqShield\Support\MessageBag;
 use Infocyph\ReqShield\Validator;
 
 test('basic validation passes', function () {
@@ -1364,4 +1367,35 @@ describe('Special Rules', function () {
           ->toBeTrue()
           ->and($result->errors()['email'])->toHaveCount(1);
     });
+});
+
+
+test('built-in rule subclass receives context through the existing hook', function () {
+    $rule = new class extends Required {
+        /** @var list<array{mixed,mixed,mixed}> */
+        public array $contexts = [];
+
+        #[\\Override]
+        protected function consumeRuleContext(mixed $value = null, mixed $field = null, mixed $data = null): void
+        {
+            $this->contexts[] = [$value, $field, $data];
+        }
+    };
+
+    expect($rule->passes('ok', 'name', ['name' => 'ok']))->toBeTrue()
+        ->and($rule->contexts)->toBe([['ok', 'name', ['name' => 'ok']]]);
+});
+
+test('public aliases and message bags preserve numeric field keys', function () {
+    $aliases = new FieldAlias();
+    $aliases->set('7', 'Seven');
+    $aliases->setBatch(['items.*.name' => 'Item name']);
+    expect($aliases->get('7'))->toBe('Seven')
+        ->and($aliases->get('items.2.name'))->toBe('Item name');
+
+    $bag = new MessageBag();
+    $bag->add('7', 'Invalid');
+    expect($bag->first('7'))->toBe('Invalid')
+        ->and($bag->last('7'))->toBe('Invalid')
+        ->and(iterator_to_array($bag))->toBe([7 => ['Invalid']]);
 });

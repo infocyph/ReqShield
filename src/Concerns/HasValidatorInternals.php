@@ -316,15 +316,11 @@ trait HasValidatorInternals
             return 'array:' . $target . '::' . $callback[1];
         }
 
-        if (is_object($callback)) {
-            return 'invokable:' . $callback::class . '#' . spl_object_id($callback);
-        }
-
         if (is_string($callback)) {
             return 'callable:' . $callback;
         }
 
-        throw new \LogicException('Unsupported callable type.');
+        return 'invokable:' . $callback::class . '#' . spl_object_id($callback);
     }
 
     /**
@@ -882,6 +878,9 @@ trait HasValidatorInternals
      *
      * @return array<int|string,mixed>
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function prepareRuntimeRules(array $data, ?RunwireExecution $execution = null): array
     {

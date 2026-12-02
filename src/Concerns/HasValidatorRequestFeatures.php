@@ -252,7 +252,7 @@ trait HasValidatorRequestFeatures
     /**
      * @param array<string,mixed> $validated
      * @param array<int,string> $fields
-     * @param array<string,array<int,string>> $errors
+     * @param array<int|string,array<int,string>> $errors
      */
     protected function purgeValidatedDescendants(array &$validated, array $fields, array $errors): void
     {

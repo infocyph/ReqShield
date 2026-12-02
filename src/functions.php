@@ -17,6 +17,8 @@ if (!function_exists(__NAMESPACE__ . '\\validator')) {
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     function validator(array $rules, ?DatabaseProvider $db = null): Validator
     {

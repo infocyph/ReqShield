@@ -79,7 +79,7 @@ trait HasValidatorSchemaCasting
         $typed = $validated;
 
         foreach ($castMap as $field => $castDefinition) {
-            if (str_contains((string) $field, '*')) {
+            if (str_contains($field, '*')) {
                 continue;
             }
 

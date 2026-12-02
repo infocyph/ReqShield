@@ -16,7 +16,7 @@ class ActiveUrl extends BaseRule
 {
     protected const int DNS_CACHE_TTL_SECONDS = 60;
 
-    protected const MAX_DNS_CACHE_ENTRIES = 256;
+    protected const int MAX_DNS_CACHE_ENTRIES = 256;
 
     /**
      * @var array<string,array{value:bool,expires_at:int}>

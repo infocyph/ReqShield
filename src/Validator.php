@@ -41,11 +41,11 @@ class Validator
     use HasValidatorRuntime;
     use HasValidatorSchemaCasting;
 
-    protected const MAX_COMPILED_SCHEMA_CACHE = 64;
+    protected const int MAX_COMPILED_SCHEMA_CACHE = 64;
 
-    protected const MAX_PROCESS_PLAN_CACHE = 64;
+    protected const int MAX_PROCESS_PLAN_CACHE = 64;
 
-    protected const MAX_WILDCARD_SCHEMA_CACHE = 64;
+    protected const int MAX_WILDCARD_SCHEMA_CACHE = 64;
 
     /** @var array<int|string,array<int|string,mixed>> */
     protected static array $fragments = [];
@@ -273,6 +273,8 @@ class Validator
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      * @throws \Infocyph\ReqShield\Exceptions\CastException
+     * @throws \InvalidArgumentException
+     * @throws \RuntimeException
      */
     public static function compile(
         array $rules,
@@ -952,6 +954,9 @@ class Validator
      *   expensiveBatch:array<int,mixed>,
      *   execution?:\Infocyph\ReqShield\Support\RunwireExecution|null
      * } $context
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
      */
     protected function buildValidationResult(array $context): ValidationResult
     {
@@ -993,6 +998,7 @@ class Validator
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \InvalidArgumentException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidRuleParameterException
+     * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
      */
     protected function prepareValidationDataAndSchema(array $data, ?\Infocyph\ReqShield\Support\RunwireExecution $execution = null): array
     {

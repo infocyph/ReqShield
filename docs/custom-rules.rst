@@ -162,3 +162,11 @@ Ordinary mutable ``Validator`` construction retains its existing clone behavior.
 A custom rule used in a shared compiled validator must keep ``passes()`` and
 ``message()`` free of request-specific mutable state; freezing topology does not
 make arbitrary application rule code reentrant.
+
+Subclass compatibility
+----------------------
+
+Existing built-in rule subclasses may override the protected context hook
+``consumeRuleContext()``. The default hook is intentionally inert. Subclasses
+that override the protected cache-capacity constants on ``ActiveUrl`` or
+``Validator`` must declare the same native ``int`` type in the next release.
