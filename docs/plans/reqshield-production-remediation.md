@@ -162,3 +162,7 @@ Declared ext-filter as required (unconditional calls), iconv/intl optional; docu
 ### B03o — next propagation wave and callable regression
 
 Verified B03n baseline on job 143159943561: Psalm 282 (down 49), PHPStan 2 (callable cache key narrowing regression). Restore explicit string guard to preserve PHPStan correctness and fail-closed behavior. Documented 82 propagated source throw-site findings across 44 declarations after checking callee sites. No gate changes; future transitive diagnostics require fresh CI. FLOW-02 / COMPAT-04 / TYPE-02 pending verification.
+
+### B04i — benchmark discovery and propagated exceptions
+
+Targeted 35 benchmark throw-site diagnostics and 11 externally discovered PhpBench classes (46), plus resolver closure nullability and protected-access diagnostics (48). Annotate actual framework-discovered entry points; no analyzer suppression. Use reflection only during resolver benchmark setup rather than an inaccessible bound call; measured closure still exercises the cached resolver, with result type validation. This changes benchmark harness overhead; compare only equivalent subjects/configurations and do not infer production regression from this change. FLOW-02 / PERF-06 pending CI.

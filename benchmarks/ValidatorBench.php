@@ -8,6 +8,11 @@ use Infocyph\ReqShield\Tests\Fixtures\Database\MockDatabaseProvider;
 use Infocyph\ReqShield\Validator;
 use PhpBench\Attributes as Bench;
 
+/**
+ * PhpBench discovers this entry point from the benchmark directory.
+ *
+ * @api
+ */
 #[Bench\Revs(200)]
 #[Bench\Iterations(5)]
 #[Bench\Warmup(1)]
@@ -48,6 +53,10 @@ final class ValidatorBench
     /** @var array<int,Validator> */
     private array $scalingValidators = [];
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function __construct()
     {
         $this->flatPayload = [

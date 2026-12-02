@@ -10,6 +10,11 @@ use Infocyph\ReqShield\Support\ValidatorProfile;
 use Infocyph\ReqShield\Validator;
 use PhpBench\Attributes as Bench;
 
+/**
+ * PhpBench discovers this entry point from the benchmark directory.
+ *
+ * @api
+ */
 #[Bench\Revs(100)]
 #[Bench\Iterations(5)]
 #[Bench\Warmup(1)]
@@ -29,6 +34,7 @@ final class RuntimeTopologyBench
 
     /**
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException
      */
     public function __construct()
     {
@@ -62,6 +68,9 @@ final class RuntimeTopologyBench
         $this->compiled->validate($this->validData);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     #[Bench\Groups(['runtime-topology', 'profile-apply'])]
     public function benchProfileApply(): void
     {
@@ -70,6 +79,8 @@ final class RuntimeTopologyBench
 
     /**
      * @throws \InvalidArgumentException
+     * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      */
     #[Bench\Groups(['runtime-topology', 'raw-setters'])]
     public function benchRawSetterConfiguration(): void

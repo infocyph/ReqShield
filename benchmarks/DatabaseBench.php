@@ -11,6 +11,11 @@ use Infocyph\ReqShield\Rule;
 use Infocyph\ReqShield\Validator;
 use PhpBench\Attributes as Bench;
 
+/**
+ * PhpBench discovers this entry point from the benchmark directory.
+ *
+ * @api
+ */
 #[Bench\Revs(50)]
 #[Bench\Iterations(5)]
 final class DatabaseBench

@@ -7,6 +7,11 @@ namespace Infocyph\ReqShield\Benchmarks;
 use Infocyph\ReqShield\Validator;
 use PhpBench\Attributes as Bench;
 
+/**
+ * PhpBench discovers this entry point from the benchmark directory.
+ *
+ * @api
+ */
 #[Bench\Revs(500)]
 #[Bench\Iterations(5)]
 final class NestedBench
@@ -21,6 +26,9 @@ final class NestedBench
 
     private Validator $validator;
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     */
     public function __construct()
     {
         $this->validator = Validator::make([
