@@ -29,6 +29,7 @@ use Infocyph\ReqShield\Support\WildcardPath;
 
 /**
  * @phpstan-consistent-constructor
+ * @psalm-consistent-constructor
  *
  * @api
  */
@@ -62,7 +63,7 @@ class Validator
     /** @var array<string,list<callable(mixed):mixed>> */
     protected array $casts = [];
 
-    /** @var array<string,string> */
+    /** @var array<string,non-empty-string> */
     protected array $castWildcardRegexes = [];
 
     /** @var array<string,ValidationPlan> */
@@ -88,7 +89,7 @@ class Validator
     /** @var array<string,string> */
     protected array $customMessageWildcard = [];
 
-    /** @var array<int,array{pattern:string,message:string}> */
+    /** @var array<int,array{pattern:non-empty-string,message:string}> */
     protected array $customMessageWildcardPatterns = [];
 
     protected ?string $dtoClass = null;
@@ -139,7 +140,7 @@ class Validator
     /** @var array<string,list<callable(mixed):mixed>> */
     protected array $sanitizers = [];
 
-    /** @var array<string,string> */
+    /** @var array<string,non-empty-string> */
     protected array $sanitizerWildcardRegexes = [];
 
     /** @var array<int|string,mixed> */
@@ -236,7 +237,7 @@ class Validator
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
      * @throws \Infocyph\ReqShield\Exceptions\UnknownRuleException
      */
-    public function __clone(): void
+    public function __clone()
     {
         $this->rules = RuleDefinitionSnapshot::map($this->rules);
         $this->conditionalRules = RuleDefinitionSnapshot::conditionalRules($this->conditionalRules);

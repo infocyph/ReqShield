@@ -396,8 +396,10 @@ trait HasValidatorRuntime
      *     value:mixed,
      *     field:string,
      *     field_label:string,
+     *     field_fail_fast?:bool,
      *     message_resolver:callable():string
-     *   }>
+     *   }>,
+     *   execution?:RunwireExecution|null
      * } $context
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      * @throws \Infocyph\ReqShield\Exceptions\DatabaseValidationException

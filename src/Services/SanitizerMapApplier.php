@@ -160,7 +160,8 @@ final class SanitizerMapApplier
     }
 
     /**
-     * @param array<string,mixed> $flattened
+     * @param array<int|string,mixed> $flattened
+     * @param non-empty-string $regex
      * @param list<callable(mixed):mixed> $pipeline
      * @param callable(mixed,list<callable(mixed):mixed>):mixed $applyPipeline
      */

@@ -81,7 +81,7 @@ final class RuleExpressionParser
         for ($index = 0; $index < $length; $index++) {
             $char = $rules[$index];
 
-            if (self::isRuleBoundary($char, (bool) $state['inRegex'])) {
+            if (self::isRuleBoundary($char, $state['inRegex'])) {
                 self::appendToken($tokens, $current);
                 $current = '';
                 $state = self::newRegexState();

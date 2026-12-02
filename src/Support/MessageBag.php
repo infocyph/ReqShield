@@ -10,8 +10,9 @@ use Iterator;
 use JsonSerializable;
 
 /**
- * @implements ArrayAccess<string, mixed>
- * @implements Iterator<string, array<int, string>>
+ * @implements ArrayAccess<int|string, mixed>
+ * @implements Iterator<int|string, array<int, string>>
+ * @api
  */
 class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, \Stringable
 {
@@ -19,14 +20,14 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
     /** @var array<int, string>|null */
     protected ?array $flatCache = null;
 
-    /** @var array<int, string> */
+    /** @var array<int, int|string> */
     protected array $iteratorKeys = [];
 
     protected int $iteratorPosition = 0;
 
     protected ?int $messageCount = null;
 
-    /** @param array<string, array<int, string>> $messages */
+    /** @param array<int|string, array<int, string>> $messages */
     public function __construct(protected array $messages = []) {}
 
     #[\Override]
@@ -47,7 +48,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
         foreach ($messages as $key => $message) {
             if (is_numeric($key)) {
                 $bag->add($defaultKey, self::normalizeMessage($message));
-            } elseif (is_string($key)) {
+            } else {
                 $bag->add($key, self::normalizeMessage($message));
             }
         }
@@ -111,7 +112,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
         return $this;
     }
 
-    /** @return array<string, array<int, string>> */
+    /** @return array<int|string, array<int, string>> */
     public function all(): array
     {
         return $this->messages;
@@ -141,7 +142,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
     {
         $key = $this->iteratorKeys[$this->iteratorPosition] ?? null;
 
-        return is_string($key) ? ($this->messages[$key] ?? []) : [];
+        return $key !== null ? ($this->messages[$key] ?? []) : [];
     }
 
     /** @param array<int, string> $keys */
@@ -169,7 +170,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
             // Get first message from any field
             foreach ($this->messages as $messages) {
                 if (!empty($messages)) {
-                    return (string) $messages[0];
+                    return $messages[0];
                 }
             }
 
@@ -223,7 +224,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
         return !empty($this->messages);
     }
 
-    /** @return array<string, array<int, string>> */
+    /** @return array<int|string, array<int, string>> */
     #[\Override]
     public function jsonSerialize(): array
     {
@@ -236,7 +237,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
         return $this->iteratorKeys[$this->iteratorPosition] ?? '';
     }
 
-    /** @return array<int, string> */
+    /** @return array<int, int|string> */
     public function keys(): array
     {
         return array_keys($this->messages);
@@ -253,14 +254,14 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
                 }
             }
 
-            return $lastMessage === null ? null : (string) $lastMessage;
+            return $lastMessage;
         }
 
         $messages = $this->get($key);
 
         $index = count($messages) - 1;
 
-        return $index >= 0 ? (string) $messages[$index] : null;
+        return $index >= 0 ? $messages[$index] : null;
     }
 
     /** @param callable(string): string $callback */
@@ -392,7 +393,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
         return $this;
     }
 
-    /** @return array<string, array<int, string>> */
+    /** @return array<int|string, array<int, string>> */
     public function toArray(): array
     {
         return $this->messages;
@@ -420,7 +421,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
             foreach ($messages as $message) {
                 $output .= str_replace(
                     [':key', ':message'],
-                    [(string) $key, (string) $message],
+                    [(string) $key, $message],
                     $messageFormat,
                 ) . $separator;
             }
@@ -441,7 +442,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
 
         foreach ($this->flatten() as $message) {
             $html .= '<li>' . htmlspecialchars(
-                (string) $message,
+                $message,
                 ENT_QUOTES,
                 'UTF-8',
             ) . '</li>';
@@ -457,13 +458,13 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
         return is_string($json) ? $json : '{}';
     }
 
-    /** @return array<string, string> */
+    /** @return array<int|string, string> */
     public function toSimpleArray(): array
     {
         $simple = [];
 
         foreach ($this->messages as $key => $messages) {
-            $simple[(string) $key] = $messages[0] ?? '';
+            $simple[$key] = $messages[0] ?? '';
         }
 
         return $simple;
@@ -487,7 +488,7 @@ class MessageBag implements ArrayAccess, Countable, Iterator, JsonSerializable, 
                 }
                 $output .= str_replace(
                     [':key', ':message'],
-                    [(string) $key, (string) $message],
+                    [(string) $key, $message],
                     $format,
                 );
                 $isFirst = false;

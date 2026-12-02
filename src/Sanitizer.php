@@ -228,9 +228,7 @@ class Sanitizer
             return '';
         }
 
-        $sanitized = filter_var($value, FILTER_SANITIZE_EMAIL);
-
-        return $sanitized !== false ? $sanitized : '';
+        return filter_var($value, FILTER_SANITIZE_EMAIL);
     }
 
     public static function escapeLike(mixed $value): string
@@ -570,12 +568,10 @@ class Sanitizer
             return '';
         }
 
-        $sanitized = filter_var($value, FILTER_SANITIZE_URL);
-
-        return $sanitized !== false ? $sanitized : '';
+        return filter_var($value, FILTER_SANITIZE_URL);
     }
 
-    /** @param array<int, string> $allowedTags */
+    /** @param array<int, mixed> $allowedTags */
     protected static function allowedTagString(array $allowedTags): string
     {
         $allowed = array_values(array_filter(
@@ -592,6 +588,7 @@ class Sanitizer
         return \Infocyph\ReqShield\Support\SanitizerCallableResolver::cacheKey($sanitizers);
     }
 
+    /** @param non-empty-string $pattern */
     protected static function pregReplace(
         string $pattern,
         string $replacement,

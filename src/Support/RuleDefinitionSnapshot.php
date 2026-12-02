@@ -57,7 +57,7 @@ final class RuleDefinitionSnapshot
         $snapshot = clone $rule;
         $copies = [];
         self::collectObjects($snapshot, $copies, $field);
-        foreach ($copies as $id => $object) {
+        foreach (array_keys($copies) as $id) {
             if (isset($originals[$id])) {
                 throw InvalidSchemaException::forField(
                     $field,

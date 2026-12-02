@@ -163,7 +163,7 @@ trait HasValidatorRequestFeatures
     {
         return array_any(
             $patterns,
-            static fn(string $pattern): bool => preg_match($pattern, $field) === 1,
+            static fn(string $pattern): bool => $pattern !== '' && preg_match($pattern, $field) === 1,
         );
     }
 
@@ -181,8 +181,10 @@ trait HasValidatorRequestFeatures
      *     value:mixed,
      *     field:string,
      *     field_label:string,
+     *     field_fail_fast?:bool,
      *     message_resolver:callable(): string
-     *   }>
+     *   }>,
+     *   execution?:\Infocyph\ReqShield\Support\RunwireExecution|null
      * } $context
      */
     protected function processUnknownFields(
@@ -334,6 +336,6 @@ trait HasValidatorRequestFeatures
             return NestedValidator::extractValue($data, $field);
         }
 
-        return $data[$field] ?? null;
+        return null;
     }
 }

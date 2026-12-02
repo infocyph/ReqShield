@@ -10,6 +10,7 @@ use Infocyph\ReqShield\Exceptions\InvalidRuleParameterException;
 use Infocyph\ReqShield\Exceptions\InvalidSchemaException;
 use Infocyph\ReqShield\Exceptions\UnknownRuleException;
 
+/** @api Schema compiler available to Validator subclasses. */
 class SchemaCompiler
 {
     protected const int MAX_RESOLVED_RULE_CACHE = 256;
@@ -479,7 +480,6 @@ class SchemaCompiler
             );
         }
 
-        /** @var class-string<Rule> $class */
         $class = $this->resolveRuleClass($name);
 
         // Cast parameters to appropriate types

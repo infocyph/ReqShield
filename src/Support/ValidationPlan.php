@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Support;
 
+/** @api Public constructor input accepted by Validator. */
 readonly class ValidationPlan
 {
     /** @var array<string,true> */

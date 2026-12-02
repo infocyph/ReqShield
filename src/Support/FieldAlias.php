@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Support;
 
+/** @api Field-alias resolution utility and Validator extension dependency. */
 class FieldAlias
 {
     /** @var array<string, string> */
     protected array $aliases = [];
 
-    /** @var array<int, array{pattern:string,alias:string}> */
+    /** @var array<int, array{pattern:non-empty-string,alias:string}> */
     protected array $wildcardPatterns = [];
 
     /** @param array<string, string> $aliases */

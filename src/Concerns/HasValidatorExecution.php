@@ -14,7 +14,8 @@ trait HasValidatorExecution
      *   errors:array<string,array<int,string>>,
      *   validated:array<string,mixed>,
      *   failures:array<int,array{field:string,rule:string,message:string,value:mixed}>,
-     *   expensiveBatch:array<int,mixed>
+     *   expensiveBatch:array<int,mixed>,
+     *   execution?:RunwireExecution|null
      * } $context
      */
     protected function finalizeValidatedProjection(array &$context, \Infocyph\ReqShield\Support\ValidationPlan $plan): void
@@ -25,7 +26,7 @@ trait HasValidatorExecution
 
         if (!$plan->hasExplicitAncestorFields && $this->afterCallbacks === []) {
             foreach (array_keys($context['errors']) as $field) {
-                unset($context['validated'][(string) $field]);
+                unset($context['validated'][$field]);
             }
 
             return;

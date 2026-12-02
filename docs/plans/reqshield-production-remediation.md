@@ -190,3 +190,7 @@ Hosted analysis job 143164896426 at `07f2c2b` verified PHPStan zero, Psalm 251 (
 ### B04m — cross-analyzer fixture compatibility
 
 Release guard on `8ff0df1` (job 143165534983) passed 387 tests / 4536 assertions but PHPStan exposed six regressions: four list-inference differences and two literal base64 guard disagreements. Build actual list fixtures with append loops instead of array_map, and preserve the identical PNG payload using a typed hex pack. No quality gate changes. Corrective commit below target because only six new findings; hosted verification pending.
+
+### B03r — validation context, regex metadata and compatibility boundaries
+
+Release guard on `3bb85fc` (job 143166721801) passed 387 tests / 4534 assertions; PHPStan zero, Psalm 182; six QA and three benchmark jobs passed. Reconcile context optional execution and per-field batch flags, document nonempty generated regexes, accurately account for numeric PHP array keys in MessageBag, remove redundant conversions, document consistent constructor already enforced by PHPStan, and preserve public/extension class finality. Four protected cache constants are intentionally not changed yet: adding a native type changes subclass override requirements. FLOW-02 / TYPE-01 / COMPAT-02 / STRUCT-14 pending CI; actual diagnostic delta to be recorded.
