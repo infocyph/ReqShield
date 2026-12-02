@@ -58,6 +58,7 @@ final class NestedValidator
             }
 
             $generated = [];
+
             try {
                 WildcardPath::expandWildcardSegments(
                     $generated,

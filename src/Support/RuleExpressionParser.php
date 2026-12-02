@@ -97,26 +97,26 @@ final class RuleExpressionParser
         }
     }
 
-    private static function ruleEnd(string $rules, int $offset, int $length): int
+    /** @param array{0:string,1:array<int,string>} $parsed */
+    protected static function rememberParseCache(string $rule, array $parsed): void
     {
-        $start = $offset + strspn($rules, " \t\n\r\v", $offset);
-        $prefix = substr($rules, $start, 10);
-        $parameter = match (true) {
-            str_starts_with($prefix, 'regex:') => $start + 6,
-            str_starts_with($prefix, 'not_regex:') => $start + 10,
-            default => null,
-        };
+        LruCache::remember(
+            self::$parseCache,
+            self::MAX_PARSED_RULE_CACHE,
+            $rule,
+            $parsed,
+        );
+    }
 
-        if ($parameter !== null) {
-            $opening = $parameter + strspn($rules, " \t\n\r\v\f", $parameter);
-            if ($opening < $length && self::isRegexDelimiter($rules[$opening])) {
-                $offset = self::regexEnd($rules, $opening, $length);
-            }
-        }
-
-        $end = strpos($rules, '|', $offset);
-
-        return $end === false ? $length : $end;
+    /** @param array<int,string> $tokens */
+    protected static function rememberSplitCache(string $rules, array $tokens): void
+    {
+        LruCache::remember(
+            self::$splitCache,
+            self::MAX_PARSED_RULE_CACHE,
+            $rules,
+            $tokens,
+        );
     }
 
     private static function isRegexDelimiter(string $delimiter): bool
@@ -158,25 +158,25 @@ final class RuleExpressionParser
         return $length;
     }
 
-    /** @param array{0:string,1:array<int,string>} $parsed */
-    protected static function rememberParseCache(string $rule, array $parsed): void
+    private static function ruleEnd(string $rules, int $offset, int $length): int
     {
-        LruCache::remember(
-            self::$parseCache,
-            self::MAX_PARSED_RULE_CACHE,
-            $rule,
-            $parsed,
-        );
-    }
+        $start = $offset + strspn($rules, " \t\n\r\v", $offset);
+        $prefix = substr($rules, $start, 10);
+        $parameter = match (true) {
+            str_starts_with($prefix, 'regex:') => $start + 6,
+            str_starts_with($prefix, 'not_regex:') => $start + 10,
+            default => null,
+        };
 
-    /** @param array<int,string> $tokens */
-    protected static function rememberSplitCache(string $rules, array $tokens): void
-    {
-        LruCache::remember(
-            self::$splitCache,
-            self::MAX_PARSED_RULE_CACHE,
-            $rules,
-            $tokens,
-        );
+        if ($parameter !== null) {
+            $opening = $parameter + strspn($rules, " \t\n\r\v\f", $parameter);
+            if ($opening < $length && self::isRegexDelimiter($rules[$opening])) {
+                $offset = self::regexEnd($rules, $opening, $length);
+            }
+        }
+
+        $end = strpos($rules, '|', $offset);
+
+        return $end === false ? $length : $end;
     }
 }
