@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Path Rule - Cost: 5
  * Validates filesystem-like path strings.
+ *
+ * @api
  */
 class Path extends AbstractTrimmedStringRule
 {

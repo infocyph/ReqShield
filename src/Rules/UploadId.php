@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * UploadId Rule - Cost: 5
  * Validates chunk/session upload identifiers.
+ *
+ * @api
  */
 class UploadId extends BaseRule
 {

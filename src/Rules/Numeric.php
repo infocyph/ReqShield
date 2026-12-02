@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Numeric Rule - Cost: 1
  * Validates that a value is numeric.
+ *
+ * @api
  */
 class Numeric extends BaseRule
 {

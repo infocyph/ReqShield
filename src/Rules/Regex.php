@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Regex Rule - Cost: 20
  * Validates that a value matches a regular expression.
+ *
+ * @api
  */
 class Regex extends AbstractRegexPatternRule
 {

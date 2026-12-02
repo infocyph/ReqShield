@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * RequiredWithoutAll Rule - Cost: 2
+ *
+ * @api
  */
 class RequiredWithoutAll extends AbstractRequiredRelatedFieldsRule
 {

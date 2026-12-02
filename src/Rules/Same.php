@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Same Rule - Cost: 2
  * Validates that a field matches another field.
+ *
+ * @api
  */
 class Same extends AbstractOtherFieldRule
 {

@@ -6,6 +6,7 @@ namespace Infocyph\ReqShield\Rules;
 
 use Infocyph\ReqShield\Support\MimeTypeResolver;
 
+/** @api */
 class Mimes extends AbstractMimeTypeListRule
 {
     #[\Override]

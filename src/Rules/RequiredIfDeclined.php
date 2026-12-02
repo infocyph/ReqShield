@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * RequiredIfDeclined Rule - Cost: 2
+ *
+ * @api
  */
 class RequiredIfDeclined extends AbstractRequiredIfStateRule
 {

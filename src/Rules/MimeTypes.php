@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * MimeTypes Rule - Cost: 30
+ *
+ * @api
  */
 class MimeTypes extends AbstractMimeTypeListRule
 {

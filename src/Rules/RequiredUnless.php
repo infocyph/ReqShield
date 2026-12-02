@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * RequiredUnless Rule - Cost: 2
  * Field is required unless another field equals a specific value
+ *
+ * @api
  */
 class RequiredUnless extends AbstractComparisonConditionRule
 {

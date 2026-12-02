@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * MaxDigits Rule - Cost: 5
+ *
+ * @api
  */
 class MaxDigits extends AbstractDigitCountRule
 {

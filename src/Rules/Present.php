@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Present Rule - Cost: 1
+ *
+ * @api
  */
 class Present extends BaseRule
 {

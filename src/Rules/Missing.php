@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Missing Rule - Cost: 1
+ *
+ * @api
  */
 class Missing extends BaseRule
 {

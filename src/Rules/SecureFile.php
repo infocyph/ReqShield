@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * SecureFile Rule - Cost: 65
  * Composite upload guard that combines file payload and metadata safety checks.
+ *
+ * @api
  */
 class SecureFile extends BaseRule
 {

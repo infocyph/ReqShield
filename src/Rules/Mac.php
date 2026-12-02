@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Mac Rule - Cost: 15
  * Value must be a valid MAC address
+ *
+ * @api
  */
 class Mac extends AbstractFilterVarRule
 {

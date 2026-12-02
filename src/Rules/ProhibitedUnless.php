@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * ProhibitedUnless Rule - Cost: 2
+ *
+ * @api
  */
 class ProhibitedUnless extends AbstractComparisonConditionRule
 {

@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * URL Rule - Cost: 10
  * Validates that a value is a valid URL.
+ *
+ * @api
  */
 class Url extends AbstractFilterVarRule
 {

@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Required Rule - Cost: 1
  * Validates that a value is not empty.
+ *
+ * @api
  */
 class Required extends BaseRule
 {

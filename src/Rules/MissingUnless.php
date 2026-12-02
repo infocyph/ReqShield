@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * MissingUnless Rule - Cost: 2
+ *
+ * @api
  */
 class MissingUnless extends AbstractComparisonConditionRule
 {

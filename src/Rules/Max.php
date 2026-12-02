@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Max Rule - Cost: 2
  * Validates maximum value/length.
+ *
+ * @api
  */
 class Max extends AbstractSizeRule
 {

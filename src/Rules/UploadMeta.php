@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Rules;
 
+/** @api */
 class UploadMeta extends BaseRule
 {
     protected int $maxFilenameLength;

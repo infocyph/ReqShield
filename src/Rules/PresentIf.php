@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * PresentIf Rule - Cost: 2
+ *
+ * @api
  */
 class PresentIf extends AbstractComparisonConditionRule
 {

@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Min Rule - Cost: 2
  * Validates minimum value/length.
+ *
+ * @api
  */
 class Min extends AbstractSizeRule
 {

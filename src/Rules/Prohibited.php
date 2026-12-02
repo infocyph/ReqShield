@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Prohibited Rule - Cost: 1
  * Field must not be present
+ *
+ * @api
  */
 class Prohibited extends BaseRule
 {

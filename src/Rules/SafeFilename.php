@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * SafeFilename Rule - Cost: 8
  * Validates a client-supplied filename for path traversal and control characters.
+ *
+ * @api
  */
 class SafeFilename extends AbstractTrimmedStringRule
 {

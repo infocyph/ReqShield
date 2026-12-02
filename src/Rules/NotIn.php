@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Rules;
 
+/** @api */
 class NotIn extends BaseRule
 {
     /** @param array<int, mixed> $values */

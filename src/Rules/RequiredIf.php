@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * RequiredIf Rule - Cost: 2
  * Field is required if another field equals a specific value
+ *
+ * @api
  */
 class RequiredIf extends AbstractComparisonConditionRule
 {

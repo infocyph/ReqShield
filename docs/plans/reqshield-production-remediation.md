@@ -124,3 +124,7 @@ Hosted analysis 143147376209 on `f3594d2`: PHPStan 225 / Psalm 495; all six QA j
 ### B03j — explicit public built-in rule contracts
 
 Marked the first 56 registered non-final built-in rule classes as public API. These are existing consumer-instantiable rule objects, not newly exported types; preserving subclass compatibility avoids a breaking release solely to satisfy ClassMustBeFinal. Verified against the enum registry and the 8.5 analysis 143147376209. Documented object use and preferred extension contracts. Psalm's documented @api semantics identify genuine public surface, not a blanket detector exemption (https://psalm.dev/docs/running_psalm/issues/ClassMustBeFinal/). Internal helpers are excluded from this decision. FLOW-02 / CORE-01 / COMPAT-02 / STRUCT-14: verification pending. One batch, one commit.
+
+### B03k — remaining public rule and primary API contracts
+
+Marked 49 remaining registered built-ins plus Validator and Sanitizer as existing public API (51 targeted ClassMustBeFinal diagnostics). These entry points are documented and available to consumers; existing inheritance remains compatible. No internal class finality decisions or detector changes. Combined B03j/k cover all 105 reported non-final builtin rule classes and two primary APIs. FLOW-02 / COMPAT-02 / STRUCT-14: verify on new head; one batch = one commit.

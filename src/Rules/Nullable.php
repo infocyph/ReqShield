@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Nullable Rule - Cost: 1
  * Allows null values (stops validation chain if null)
+ *
+ * @api
  */
 class Nullable extends BaseRule
 {

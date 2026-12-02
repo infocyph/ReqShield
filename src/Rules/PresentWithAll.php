@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * PresentWithAll Rule - Cost: 2
+ *
+ * @api
  */
 class PresentWithAll extends AbstractPresentWithRule
 {

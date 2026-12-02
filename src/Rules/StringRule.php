@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * String Rule - Cost: 1
  * Validates that a value is a string.
+ *
+ * @api
  */
 class StringRule extends BaseRule
 {

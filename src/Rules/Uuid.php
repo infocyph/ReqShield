@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Rules;
 
+/** @api */
 class Uuid extends BaseRule
 {
     /** @var array<int, int> */

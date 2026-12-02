@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Uppercase Rule - Cost: 5
  * String must be uppercase
+ *
+ * @api
  */
 class Uppercase extends AbstractCaseTransformRule
 {

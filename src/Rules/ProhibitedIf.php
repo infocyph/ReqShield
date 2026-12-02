@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * ProhibitedIf Rule - Cost: 2
  * Field is prohibited if another field equals a specific value
+ *
+ * @api
  */
 class ProhibitedIf extends AbstractComparisonConditionRule
 {

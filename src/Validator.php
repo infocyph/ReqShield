@@ -29,6 +29,8 @@ use Infocyph\ReqShield\Support\WildcardPath;
 
 /**
  * @phpstan-consistent-constructor
+ *
+ * @api
  */
 class Validator
 {

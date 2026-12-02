@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * RequiredArrayKeys Rule - Cost: 5
+ *
+ * @api
  */
 class RequiredArrayKeys extends StringValuesRule
 {

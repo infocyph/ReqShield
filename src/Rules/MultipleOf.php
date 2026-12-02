@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * MultipleOf Rule - Cost: 5
+ *
+ * @api
  */
 class MultipleOf extends BaseRule
 {

@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * Size Rule - Cost: 2
  * Validates exact size (string length, array count, file size in KB)
+ *
+ * @api
  */
 class Size extends AbstractSizeRule
 {

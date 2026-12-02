@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * RequiredWithout Rule - Cost: 2
  * Field is required if any of the other fields are NOT present
+ *
+ * @api
  */
 class RequiredWithout extends AbstractRequiredRelatedFieldsRule
 {

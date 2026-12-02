@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield;
 
+/** @api */
 class Sanitizer
 {
     // Common character sets

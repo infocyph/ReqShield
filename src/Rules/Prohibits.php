@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Prohibits Rule - Cost: 2
+ *
+ * @api
  */
 class Prohibits extends FieldListRule
 {

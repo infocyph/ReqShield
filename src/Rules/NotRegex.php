@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * NotRegex Rule - Cost: 20
+ *
+ * @api
  */
 class NotRegex extends AbstractRegexPatternRule
 {

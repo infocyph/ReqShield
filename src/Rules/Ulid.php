@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Ulid Rule - Cost: 15
+ *
+ * @api
  */
 class Ulid extends AbstractStringPatternRule
 {

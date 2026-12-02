@@ -7,6 +7,8 @@ namespace Infocyph\ReqShield\Rules;
 /**
  * StartsWith Rule - Cost: 5
  * String must start with one of the given values
+ *
+ * @api
  */
 class StartsWith extends AbstractAffixValuesRule
 {

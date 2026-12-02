@@ -6,6 +6,8 @@ namespace Infocyph\ReqShield\Rules;
 
 /**
  * Timezone Rule - Cost: 12
+ *
+ * @api
  */
 class Timezone extends BaseRule
 {
