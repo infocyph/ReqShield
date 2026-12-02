@@ -57,6 +57,7 @@ test('non database operation validation stays database cold', function () {
     $provider = new class implements DatabaseProvider {
         public int $calls = 0;
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             unset($table, $checks);
@@ -65,6 +66,7 @@ test('non database operation validation stays database cold', function () {
             return [];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             unset($table, $checks);

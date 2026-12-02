@@ -143,16 +143,19 @@ test('schema registry snapshots mutable rule objects on write and read', functio
     $rule = new class implements \Infocyph\ReqShield\Contracts\Rule {
         public bool $passes = true;
 
+        #[\Override]
         public function cost(): int
         {
             return 1;
         }
 
+        #[\Override]
         public function message(string $field): string
         {
             return "The {$field} is invalid.";
         }
 
+        #[\Override]
         public function passes(mixed $value, string $field, array $data): bool
         {
             unset($value, $field, $data);

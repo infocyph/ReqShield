@@ -201,6 +201,7 @@ test('validator profile application keeps non-database validation database-cold'
     $provider = new class implements \Infocyph\ReqShield\Contracts\DatabaseProvider {
         public int $calls = 0;
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             unset($table, $checks);
@@ -209,6 +210,7 @@ test('validator profile application keeps non-database validation database-cold'
             return [];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             unset($table, $checks);

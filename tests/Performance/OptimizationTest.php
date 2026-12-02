@@ -96,6 +96,7 @@ test('batch executor groups checks by table and uses structured batch payloads',
         public array $contractCalls = [];
         public array $existsPayloads = [];
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchExists', $table, $checks];
@@ -104,6 +105,7 @@ test('batch executor groups checks by table and uses structured batch payloads',
             return [];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchUnique', $table, $checks];
@@ -150,6 +152,7 @@ test('batch executor delegates physical chunking to the provider', function () {
         public array $contractCalls = [];
         public array $existsPayloads = [];
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchExists', $table, $checks];
@@ -158,6 +161,7 @@ test('batch executor delegates physical chunking to the provider', function () {
             return [];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchUnique', $table, $checks];
@@ -191,6 +195,7 @@ test('batch executor records failures returned by provider batch methods', funct
         public int $existsCalls = 0;
         public int $uniqueCalls = 0;
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchExists', $table, $checks];
@@ -199,6 +204,7 @@ test('batch executor records failures returned by provider batch methods', funct
             return [$checks[0]['id']];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchUnique', $table, $checks];

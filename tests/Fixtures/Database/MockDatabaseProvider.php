@@ -21,6 +21,7 @@ final class MockDatabaseProvider implements DatabaseProvider
         $this->data[$table] = $rows;
     }
 
+    #[\Override]
     public function batchExists(string $table, array $checks): array
     {
         $failed = [];
@@ -42,6 +43,7 @@ final class MockDatabaseProvider implements DatabaseProvider
         return $failed;
     }
 
+    #[\Override]
     public function batchUnique(string $table, array $checks): array
     {
         $failed = [];

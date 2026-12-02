@@ -203,12 +203,14 @@ test('unique rule forwards soft-delete options in batch payload', function () {
         public array $contractCalls = [];
         public array $uniquePayloads = [];
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchExists', $table, $checks];
             return [];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchUnique', $table, $checks];
@@ -257,12 +259,14 @@ test('unique batching preserves id column per check in payload', function () {
         public array $contractCalls = [];
         public array $uniquePayloads = [];
 
+        #[\Override]
         public function batchExists(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchExists', $table, $checks];
             return [];
         }
 
+        #[\Override]
         public function batchUnique(string $table, array $checks): array
         {
             $this->contractCalls[] = ['batchUnique', $table, $checks];
@@ -291,6 +295,9 @@ test('unique batching preserves id column per check in payload', function () {
 
 test('file rules support uploaded file objects', function () {
     $path = tempnam(sys_get_temp_dir(), 'rqf');
+    if ($path === false) {
+        throw new \RuntimeException('Unable to create upload fixture.');
+    }
     file_put_contents($path, 'hello world');
 
     $stream = new class($path) {
@@ -351,6 +358,9 @@ test('file rules support uploaded file objects', function () {
 
 test('upload_meta rule supports uploaded file objects', function () {
     $path = tempnam(sys_get_temp_dir(), 'rqf');
+    if ($path === false) {
+        throw new \RuntimeException('Unable to create upload fixture.');
+    }
     file_put_contents($path, 'hello world');
 
     $stream = new class($path) {
@@ -411,6 +421,9 @@ test('upload_meta rule supports uploaded file objects', function () {
 
 test('secure_file rule supports uploaded file objects', function () {
     $path = tempnam(sys_get_temp_dir(), 'rqf');
+    if ($path === false) {
+        throw new \RuntimeException('Unable to create upload fixture.');
+    }
     file_put_contents($path, 'hello world');
 
     $stream = new class($path) {
@@ -471,6 +484,9 @@ test('secure_file rule supports uploaded file objects', function () {
 
 test('mimes rule prefers detected mime over client media type', function () {
     $path = tempnam(sys_get_temp_dir(), 'rqf');
+    if ($path === false) {
+        throw new \RuntimeException('Unable to create upload fixture.');
+    }
     file_put_contents($path, 'plain text content');
 
     $stream = new class($path) {
@@ -538,6 +554,9 @@ test('mimes rule prefers detected mime over client media type', function () {
 
 test('extensions rule supports uploaded file objects via client filename', function () {
     $path = tempnam(sys_get_temp_dir(), 'rqf');
+    if ($path === false) {
+        throw new \RuntimeException('Unable to create upload fixture.');
+    }
     file_put_contents($path, 'image-bytes');
 
     $stream = new class($path) {

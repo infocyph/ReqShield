@@ -22,16 +22,19 @@ final class NestedStateRule implements Rule
         }
     }
 
+    #[\Override]
     public function cost(): int
     {
         return 1;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} is invalid.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         unset($value, $field, $data);
