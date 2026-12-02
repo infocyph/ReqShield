@@ -186,3 +186,7 @@ Targeted 50+ test/probe diagnostics from analyzer job 143163359431: replace inte
 ### B03q — source propagation wave four
 
 Hosted analysis job 143164896426 at `07f2c2b` verified PHPStan zero, Psalm 251 (down 131); six QA and three benchmark jobs passed. Added 61 exception-site contracts across 20 source methods after checking the exact unchanged source lines. B04l test/probe changes not yet reflected in these counts. FLOW-02 / TYPE-02 / COMPAT-04 pending hosted verification.
+
+### B04m — cross-analyzer fixture compatibility
+
+Release guard on `8ff0df1` (job 143165534983) passed 387 tests / 4536 assertions but PHPStan exposed six regressions: four list-inference differences and two literal base64 guard disagreements. Build actual list fixtures with append loops instead of array_map, and preserve the identical PNG payload using a typed hex pack. No quality gate changes. Corrective commit below target because only six new findings; hosted verification pending.

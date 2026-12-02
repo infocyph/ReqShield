@@ -285,15 +285,16 @@ test('DBLayer SQLite provider reports partial and repeated unique conflicts', fu
         ['id' => 3, 'field' => 'email', 'column' => 'email', 'value' => 'zero@example.com'],
         ['id' => 4, 'field' => 'email', 'column' => 'email', 'value' => 'alice@example.com'],
     ];
-    $checks = array_map(
-        static fn(array $check): array => $check + [
+    $augmented = [];
+    foreach ($checks as $check) {
+        $augmented[] = $check + [
             'ignore' => null,
             'id_column' => 'id',
             'include_trashed' => true,
             'soft_delete_column' => null,
-        ],
-        $checks,
-    );
+        ];
+    }
+    $checks = $augmented;
 
     expect($provider->batchUnique('users', $checks))->toBe([1, 3, 4])
         ->and($this->connection->getStats()['queries'])->toBe(1);
@@ -313,15 +314,15 @@ test('DBLayer SQLite provider preserves SQL scalar and null semantics', function
 
     expect($provider->batchExists('edge_values', $checks))->toBe([]);
 
-    $uniqueChecks = array_map(
-        static fn(array $check): array => $check + [
+    $uniqueChecks = [];
+    foreach ($checks as $check) {
+        $uniqueChecks[] = $check + [
             'ignore' => null,
             'id_column' => 'id',
             'include_trashed' => false,
             'soft_delete_column' => 'deleted_at',
-        ],
-        $checks,
-    );
+        ];
+    }
 
     expect($provider->batchUnique('edge_values', $uniqueChecks))->toBe([0, 1, 2, 3, 4]);
 });
@@ -476,7 +477,10 @@ test('DBLayer provider correlates database collation and numeric comparisons wit
     expect($provider->batchExists('comparison_values', $checks))->toBe([2])
         ->and($provider->batchUnique('comparison_values', $checks))->toBe([0, 1, 3, 4, 5]);
 
-    $ignored = array_map(static fn(array $check): array => $check + ['ignore' => 1], $checks);
+    $ignored = [];
+    foreach ($checks as $check) {
+        $ignored[] = $check + ['ignore' => 1];
+    }
     expect($provider->batchUnique('comparison_values', $ignored))->toBe([]);
 });
 
@@ -487,12 +491,15 @@ test('DBLayer provider accepts qualified columns with null ignore and soft delet
         ['id' => 1, 'field' => 'edge_values.token', 'column' => 'edge_values.token', 'value' => null],
         ['id' => 2, 'field' => 'edge_values.token', 'column' => 'edge_values.token', 'value' => 'missing'],
     ];
-    $unique = array_map(static fn(array $check): array => $check + [
-        'id_column' => 'edge_values.id',
-        'soft_delete_column' => 'edge_values.deleted_at',
-        'include_trashed' => false,
-        'ignore' => 3,
-    ], $checks);
+    $unique = [];
+    foreach ($checks as $check) {
+        $unique[] = $check + [
+            'id_column' => 'edge_values.id',
+            'soft_delete_column' => 'edge_values.deleted_at',
+            'include_trashed' => false,
+            'ignore' => 3,
+        ];
+    }
 
     expect($provider->batchExists('edge_values', $checks))->toBe([2])
         ->and($provider->batchUnique('edge_values', $unique))->toBe([1]);

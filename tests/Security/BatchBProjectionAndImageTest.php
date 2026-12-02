@@ -116,8 +116,7 @@ test('local uploaded image still passes image and dimension validation', functio
         throw new RuntimeException('Cannot create test image');
     }
 
-    $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jB3kAAAAASUVORK5CYII=', true);
-    Assert::assertNotFalse($bytes);
+    $bytes = pack('H*', '89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da63fcff1f0003030200efa307790000000049454e44ae426082');
     expect(substr($bytes, 0, 8))->toBe("\x89PNG\r\n\x1a\n");
     file_put_contents($path, $bytes);
 
@@ -135,8 +134,7 @@ test('local uploaded image still passes image and dimension validation', functio
 
 
 test('uploaded seekable memory stream preserves cursor and ignores remote metadata URI', function () {
-    $bytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jB3kAAAAASUVORK5CYII=', true);
-    Assert::assertNotFalse($bytes);
+    $bytes = pack('H*', '89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da63fcff1f0003030200efa307790000000049454e44ae426082');
     expect(substr($bytes, 0, 8))->toBe("\x89PNG\r\n\x1a\n");
 
     $handle = fopen('php://temp', 'w+b');
