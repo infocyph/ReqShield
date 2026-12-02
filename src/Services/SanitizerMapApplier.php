@@ -127,17 +127,7 @@ final class SanitizerMapApplier
             return $data;
         }
 
-        if ($assertBounds !== null) {
-            $assertBounds($data);
-        }
-
-        // Retain support for already-flattened input without copying ordinary trees.
-        if ($this->hasDottedKeys($data)) {
-            $data = NestedValidator::unflattenData(NestedValidator::flattenData($data));
-            if ($assertBounds !== null) {
-                $assertBounds($data);
-            }
-        }
+        $data = $this->normalizeWildcardInput($data, $assertBounds);
 
         foreach ($sanitizerMap as $field => $pipeline) {
             if (!str_contains($field, '*')) {
@@ -198,13 +188,29 @@ final class SanitizerMapApplier
     /** @param array<int|string,mixed> $data */
     private function hasDottedKeys(array $data): bool
     {
-        foreach ($data as $key => $value) {
-            if ((is_string($key) && str_contains($key, '.'))
-                || (is_array($value) && $value !== [] && $this->hasDottedKeys($value))) {
-                return true;
+        return array_any($data, fn(mixed $value, int|string $key): bool => (is_string($key) && str_contains($key, '.'))
+            || (is_array($value) && $value !== [] && $this->hasDottedKeys($value)));
+    }
+
+    /**
+     * @param array<int|string,mixed> $data
+     * @param (callable(array<int|string,mixed>):void)|null $assertBounds
+     * @return array<int|string,mixed>
+     */
+    private function normalizeWildcardInput(array $data, ?callable $assertBounds): array
+    {
+        if ($assertBounds !== null) {
+            $assertBounds($data);
+        }
+
+        // Retain support for already-flattened input without copying ordinary trees.
+        if ($this->hasDottedKeys($data)) {
+            $data = NestedValidator::unflattenData(NestedValidator::flattenData($data));
+            if ($assertBounds !== null) {
+                $assertBounds($data);
             }
         }
 
-        return false;
+        return $data;
     }
 }

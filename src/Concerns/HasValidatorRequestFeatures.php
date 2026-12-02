@@ -234,7 +234,11 @@ trait HasValidatorRequestFeatures
         }
     }
 
-    /** @param array<int|string,mixed> $validated */
+    /**
+     * @template TKey of array-key
+     * @param array<TKey,mixed> $validated
+     * @param-out array<TKey,mixed> $validated
+     */
     protected function pruneParentPath(array &$validated, string $field): void
     {
         $segments = explode('.', $field);
