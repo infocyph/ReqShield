@@ -914,7 +914,10 @@ The field under validation must match the given regular expression.
     'postal_code' => 'regex:/^\d{5}(-\d{4})?$/',  // US ZIP code
     'color' => 'regex:/^#[0-9A-F]{6}$/i',         // Hex color
 
-**Note:** Use any valid PHP regex delimiter.
+**Note:** PHP regex delimiters, including paired delimiters, escaped
+characters and a pipe delimiter, are supported in pipe-separated rules.
+Unicode ``\p{L}`` matches letters, not combining marks; use ``\p{M}`` as
+well when the intended character policy permits marks.
 
 not_regex
 ~~~~~~~~~

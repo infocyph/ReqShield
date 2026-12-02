@@ -1412,3 +1412,36 @@ test('exact size compares numeric magnitude in mutable and compiled validation',
         }
     }
 });
+
+test('regex expressions follow native delimiter nesting and retain trailing rules', function (string $pattern, string $valid, string $invalid) {
+    $definition = 'required|regex:' . $pattern . '|max:3';
+    expect(\Infocyph\ReqShield\Support\RuleExpressionParser::splitRules($definition))
+        ->toBe(['required', 'regex:' . $pattern, 'max:3']);
+
+    $builder = Validator::make(['value' => $definition]);
+    foreach ([$builder, new \Infocyph\ReqShield\CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['value' => $valid])->passes())->toBeTrue()
+            ->and($validator->validate(['value' => $invalid])->hasError('value'))->toBeTrue()
+            ->and($validator->validate([])->hasError('value'))->toBeTrue();
+    }
+})->with([
+    'paired braces' => ['{^(?:ab{2}|c)$}D', 'abb', 'ab'],
+    'paired parentheses' => ['(^(?:a|b)+$)D', 'aba', 'abc'],
+    'paired brackets' => ['[^[a|b]+$]D', 'a|b', 'abc'],
+    'paired angles' => ['<^(?:a|b)+$>D', 'aba', 'abc'],
+    'pipe delimiter' => ['|^a+$|D', 'aaa', 'bbb'],
+    'escaped delimiter' => ['/^a\/b$/D', 'a/b', 'abc'],
+    'escaped pipe' => ['/^a\|b$/D', 'a|b', 'ab'],
+    'quoted bracket' => ['/\Q[\E(?:a|b)$/D', '[a', '[c'],
+    'unicode letters' => ['/^\p{L}+$/uD', '中文', '文1'],
+    'unicode letters and marks' => ['/^[\p{L}\p{M}]+$/uD', 'বা', 'বা1'],
+]);
+
+test('regex expression whitespace and negative rules preserve native semantics', function () {
+    $builder = Validator::make(['value' => 'required| not_regex: ~(?:root|admin)~iD|max:6']);
+    foreach ([$builder, new \Infocyph\ReqShield\CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['value' => 'member'])->passes())->toBeTrue()
+            ->and($validator->validate(['value' => 'ADMIN'])->hasError('value'))->toBeTrue()
+            ->and($validator->validate(['value' => 'toolong'])->hasError('value'))->toBeTrue();
+    }
+});
