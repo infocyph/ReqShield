@@ -33,9 +33,9 @@
         "ext-mbstring": "*"
     },
     "require-dev": {
-        "infocyph/dblayer": "^6.1.3",
+        "infocyph/dblayer": "^6.2",
         "infocyph/phpforge": "dev-main@dev",
-        "infocyph/runwire": "^3.0"
+        "infocyph/runwire": "^4.0.1"
     },
     "conflict": {
         "infocyph/dblayer": "<6.0"
@@ -44,7 +44,7 @@
         "ext-iconv": "Optional transliteration for slug sanitization.",
         "ext-intl": "Optional ICU transliteration for slug sanitization.",
         "infocyph/dblayer": "Optional DBLayer 6 exists/unique provider, including host-owned Runwire forwarding.",
-        "infocyph/runwire": "Optional Runwire 3.0 host-owned cancellation/deadline and coroutine integration via validateWithRunwire()."
+        "infocyph/runwire": "Optional Runwire 4.0.1 host-owned cancellation/deadline and coroutine integration via validateWithRunwire()."
     },
     "minimum-stability": "stable",
     "prefer-stable": true,

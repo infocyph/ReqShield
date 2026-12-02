@@ -27,8 +27,8 @@ test('composer keeps native integrations optional and leaves ArrayKit constraint
     Assert::assertIsArray($conflict);
     Assert::assertIsArray($required);
 
-    expect($development['infocyph/dblayer'])->toBe('^6.1.3')
-        ->and($development['infocyph/runwire'])->toBe('^3.0')
+    expect($development['infocyph/dblayer'])->toBe('^6.2')
+        ->and($development['infocyph/runwire'])->toBe('^4.0.1')
         ->and($conflict['infocyph/dblayer'])->toBe('<6.0')
         ->and($conflict)->not->toHaveKey('infocyph/arraykit')
         ->and($required)->not->toHaveKey('infocyph/dblayer')
