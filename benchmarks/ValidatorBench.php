@@ -56,6 +56,7 @@ final class ValidatorBench
     /**
      * @throws \Infocyph\ReqShield\Exceptions\FrozenValidatorException
      * @throws \Infocyph\ReqShield\Exceptions\InvalidSchemaException
+     * @throws \Infocyph\ReqShield\Exceptions\DatabaseProviderRequiredException
      */
     public function __construct()
     {
@@ -157,6 +158,13 @@ final class ValidatorBench
         ])->setFailFast(false);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['validator', 'collect-all'])]
     public function benchCollectAllFailures(): void
     {
@@ -167,60 +175,130 @@ final class ValidatorBench
         ]);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['validator', 'db-heavy-batched'])]
     public function benchDatabaseHeavyBatched(): void
     {
         $this->databaseValidator->validate($this->databasePayload);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['validator', 'failure-final-rule'])]
     public function benchFailureFinalRule(): void
     {
         $this->failureFinalValidator->validate(['value' => 21]);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['validator', 'failure-first-rule'])]
     public function benchFailureFirstRule(): void
     {
         $this->failureFirstValidator->validate(['value' => 'invalid']);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['validator', 'failure-middle-rule'])]
     public function benchFailureMiddleRule(): void
     {
         $this->failureMiddleValidator->validate(['value' => 5]);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['validator', 'flat-fast-rules'])]
     public function benchFlatFastRules(): void
     {
         $this->flatValidator->validate($this->flatPayload);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['validator', 'flat-50'])]
     public function benchFlatFiftyFields(): void
     {
         $this->scalingValidators[50]->validate($this->scalingPayloads[50]);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['validator', 'flat-1'])]
     public function benchFlatOneField(): void
     {
         $this->scalingValidators[1]->validate($this->scalingPayloads[1]);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['validator', 'flat-100'])]
     public function benchFlatOneHundredFields(): void
     {
         $this->scalingValidators[100]->validate($this->scalingPayloads[100]);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['validator', 'flat-10'])]
     public function benchFlatTenFields(): void
     {
         $this->scalingValidators[10]->validate($this->scalingPayloads[10]);
     }
 
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
+     * @throws \Infocyph\ReqShield\Exceptions\ValidationException
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     #[Bench\Groups(['validator', 'nested-wildcard'])]
     public function benchNestedWildcard(): void
     {

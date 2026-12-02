@@ -174,3 +174,7 @@ Verified analysis 143163359431: PHPStan zero again; Psalm 382, increased by newl
 ### B04j — benchmark propagation and resolver QA
 
 Addressed 68 exception diagnostics across 31 methods on analyzer job 143163359431, excluding ValidatorBench for its own batch. Corrected ResolverBench import order (Pint failure job 143163359415), removed unused compiler property; bound method closure retains compiler for benchmark lifetime. No runtime library behavior or quality gate changes. FLOW-02 / PERF-06 pending hosted verification.
+
+### B04k — validator benchmark propagation
+
+Addressed 63 exception diagnostics across 12 ValidatorBench methods, from analyzer job 143163359431. Preserved all benchmark workload and measurement behavior. FLOW-02 / PERF-06 pending hosted verification.
