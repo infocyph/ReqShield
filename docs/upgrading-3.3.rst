@@ -102,11 +102,14 @@ the historical 3.3 release.
 * PHP regex delimiters and nested paired delimiters are parsed according to
   native PHP behavior. Schema exports are descriptive, not equivalent PCRE
   enforcement.
-* Applications subclassing Validator and SchemaCompiler must declare the
-  matching native ``int`` type if overriding the protected cache constants
+* Applications subclassing Validator or ActiveUrl must declare the matching
+  native ``int`` type when overriding the protected cache constants
   MAX_COMPILED_SCHEMA_CACHE, MAX_PROCESS_PLAN_CACHE, MAX_WILDCARD_SCHEMA_CACHE
-  or MAX_RESOLVED_RULE_CACHE. This is a subclass compatibility change and
-  must be considered in release version selection.
+  (Validator) or MAX_DNS_CACHE_ENTRIES (ActiveUrl). SchemaCompiler's
+  MAX_RESOLVED_RULE_CACHE was already typed in 3.3.1. This is a subclass
+  compatibility change; a major release is recommended under strict SemVer.
+* ``ext-ctype`` is explicitly required in Composer, matching the runtime
+  regex delimiter classification already used by ReqShield.
 
 See :doc:`handling-results`, :doc:`nested-validation`, :doc:`sanitization`
 and :doc:`advanced-features`.

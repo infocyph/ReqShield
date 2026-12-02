@@ -11,6 +11,7 @@ Requirements
 ------------
 
 * PHP 8.4 or newer
+* ``ext-ctype`` for native regular-expression delimiter classification
 * ``ext-hash`` (canonical input shape hashing uses SHA-256)
 * ``ext-mbstring`` for string validation
 * ``ext-fileinfo`` for MIME detection

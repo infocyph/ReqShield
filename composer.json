@@ -27,6 +27,7 @@
     ],
     "require": {
         "php": ">=8.4",
+        "ext-ctype": "*",
         "ext-fileinfo": "*",
         "ext-filter": "*",
         "ext-hash": "*",

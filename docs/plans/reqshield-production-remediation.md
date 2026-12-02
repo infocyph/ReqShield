@@ -315,3 +315,7 @@ All six workflows passed on 595ebda: standards 46808683838, guard 46808683508 (4
 ### B07e — wildcard normalization style correction
 
 Release guard 46810008727 / job 143217558075 passed 423 tests / 4796 assertions, including the new flat wildcard security regressions, then reported one Pint ordered_class_elements issue in WildcardPath. Move the public normalization method into lexical order and clarify the nullable callback PHPDoc; no behavior changes or thresholds relaxed. Hosted verification pending.
+
+### B02c — declare actual runtime extension and reconcile subclass compatibility
+
+RuleExpressionParser calls ctype_alnum/ctype_space unconditionally, while composer.json omitted ext-ctype. Declare the already-used native extension and assert the manifest contract; update installation, README and migration notes. Checked baseline 733b54e and the current Validator/ActiveUrl/SchemaCompiler declarations: three Validator cache constants plus ActiveUrl::MAX_DNS_CACHE_ENTRIES gained native int types; SchemaCompiler::MAX_RESOLVED_RULE_CACHE was already typed. Correct the migration list and recommend a major version under strict SemVer without tagging, publishing or choosing an authorized release number. TYPE-01 / CONFIG-02 / COMPAT-02: hosted verification pending. Optional DBLayer/Runwire and their version floors remain unchanged.

@@ -31,6 +31,7 @@ test('composer keeps native integrations optional and leaves ArrayKit constraint
         ->and($development['infocyph/runwire'])->toBe('^4.0.1')
         ->and($conflict['infocyph/dblayer'])->toBe('<6.0')
         ->and($conflict)->not->toHaveKey('infocyph/arraykit')
+        ->and($required['ext-ctype'])->toBe('*')
         ->and($required)->not->toHaveKey('infocyph/dblayer')
         ->and($required)->not->toHaveKey('infocyph/runwire')
         ->and($required)->not->toHaveKey('infocyph/arraykit');
