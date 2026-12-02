@@ -108,10 +108,7 @@ class SchemaCompiler
             return $builtin;
         }
 
-        $pos = strrpos($class, '\\');
-        $shortName = $pos === false ? $class : substr($class, $pos + 1);
-
-        return RuleNameResolver::canonicalRuleNameFromClass($shortName);
+        return RuleNameResolver::canonicalRuleNameFromClass($class);
     }
 
     /**

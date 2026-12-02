@@ -53,7 +53,12 @@ final readonly class ValidationResult
 
     public function errorMessageCount(): int
     {
-        return count($this->allErrors());
+        $count = 0;
+        foreach ($this->errors as $messages) {
+            $count += count($messages);
+        }
+
+        return $count;
     }
 
     /** @return array<string,array<int,string>> */

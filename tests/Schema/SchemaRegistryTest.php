@@ -185,16 +185,16 @@ test('frozen registry and compiled snapshots isolate custom cloned nested rule s
     foreach ([$registry->get('isolated'), $registry->schema('isolated'), $registry->all()['isolated']] as $schema) {
         Assert::assertIsArray($schema);
         Assert::assertIsArray($schema['value']);
+        Assert::assertInstanceOf(NestedStateRule::class, $schema['value'][0]);
         $snapshot = $schema['value'][0];
-        Assert::assertInstanceOf(NestedStateRule::class, $snapshot);
         expect($snapshot->config->allow)->toBeTrue();
         $snapshot->config->allow = false;
     }
 
     $fresh = $registry->get('isolated');
     Assert::assertIsArray($fresh['value']);
+    Assert::assertInstanceOf(NestedStateRule::class, $fresh['value'][0]);
     $snapshot = $fresh['value'][0];
-    Assert::assertInstanceOf(NestedStateRule::class, $snapshot);
     expect($snapshot->config->allow)->toBeTrue()
         ->and($compiled->validate(['value' => 'first'])->passes())->toBeTrue()
         ->and($compiled->validate(['value' => 'second'])->passes())->toBeTrue();

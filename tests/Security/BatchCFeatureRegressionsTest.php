@@ -50,9 +50,9 @@ test('terminal wildcard schema exports scalar and nested item properties', funct
     $nested = Validator::make(['groups.*.items.*' => 'required|string'])->exportSchema();
     $node = $nested;
     foreach (['properties', 'groups', 'items', 'properties', 'items', 'items'] as $key) {
-        Assert::assertIsArray($node);
+        Assert::assertArrayHasKey($key, $node);
+        Assert::assertIsArray($node[$key]);
         $node = $node[$key];
     }
-    Assert::assertIsArray($node);
     expect($node['type'])->toBe('string');
 });

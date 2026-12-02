@@ -296,3 +296,16 @@ test('schema statistics are calculated', function () {
     expect($username['cheap_rules'])->toBe(2);
     expect($password['cheap_rules'])->toBe(1);
 });
+
+test('error message counts include every message without changing field counts', function () {
+    $result = new \Infocyph\ReqShield\Support\ValidationResult([
+        'name' => ['first', 'second'],
+        'email' => ['third'],
+    ]);
+
+    expect($result->errorMessageCount())->toBe(3)
+        ->and($result->errorCount())->toBe(3)
+        ->and($result->errorFieldCount())->toBe(2)
+        ->and($result->allErrors())->toBe(['first', 'second', 'third'])
+        ->and((new \Infocyph\ReqShield\Support\ValidationResult([]))->errorCount())->toBe(0);
+});
