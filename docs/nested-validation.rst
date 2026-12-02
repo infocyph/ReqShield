@@ -17,6 +17,12 @@ Errors use concrete indexed paths such as
 ``groups.0.members.2.email``. Multiple wildcards, wildcard aliases, custom
 messages, sanitizers, casts, and database rules share the same expansion engine.
 
+For validation rules, a concrete path such as ``items.0.id`` takes precedence
+over a matching wildcard rule such as ``items.*.id`` in either declaration
+order. Other items still use the wildcard. When multiple wildcard patterns
+match a field without a concrete rule, the last declared pattern supplies its
+rules. Every generated target still counts toward the wildcard expansion limit.
+
 Associative member keys are supported, for example ``items.alice.value``.
 Empty wildcard member keys and keys containing ``.``, ``,``, ``|`` or
 ``*`` throw ``InvalidArgumentException`` before rule execution. These delimiters cannot

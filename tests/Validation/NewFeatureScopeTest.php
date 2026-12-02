@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Tests\Validation;
 
+use Infocyph\ReqShield\CompiledValidator;
+use Infocyph\ReqShield\Exceptions\CastException;
 use Infocyph\ReqShield\Rule;
+use Infocyph\ReqShield\Support\ValidatedInput;
 use Infocyph\ReqShield\Validator;
 use Infocyph\ReqShield\Exceptions\UnsupportedRequestObjectException;
 use Infocyph\ReqShield\Support\ValidationContext;
+use Infocyph\ReqShield\Tests\Fixtures\ReqShieldPriority;
 use Infocyph\ReqShield\Tests\Fixtures\ReqShieldState;
 use Infocyph\ReqShield\Tests\Fixtures\ReqShieldStatus;
 use PHPUnit\Framework\Assert;
@@ -259,3 +263,26 @@ test('enum validation rejects incompatible backing values and non-case constants
             ->and($validator->validate(['value' => 1])->hasError('value'))->toBeTrue();
     }
 });
+
+test('enum validation, casts and accessors resolve the same integer-backed cases', function () {
+    $class = ReqShieldPriority::class;
+    $builder = Validator::make(['value' => ['rules' => [Rule::enum($class)], 'cast' => $class]]);
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        foreach (['High', 2, ReqShieldPriority::High] as $input) {
+            $result = $validator->validate(['value' => $input]);
+            expect($result->passes())->toBeTrue()
+                ->and($result->typed()['value'])->toBe(ReqShieldPriority::High)
+                ->and($result->input(typed: false)->enum('value', $class))->toBe(ReqShieldPriority::High);
+        }
+    }
+});
+
+test('enum accessors return the default and casts throw CastException for invalid enum values', function (string $input) {
+    $class = ReqShieldPriority::class;
+    $builder = Validator::make(['value' => ['rules' => 'present', 'cast' => $class]]);
+
+    expect(new ValidatedInput(['value' => $input])->enum('value', $class, ReqShieldPriority::Low))
+        ->toBe(ReqShieldPriority::Low)
+        ->and(fn() => $builder->validate(['value' => $input]))->toThrow(CastException::class);
+})->with(['wrong backing type' => ['2'], 'unknown name' => ['Unknown'], 'non-case constant' => ['LABEL']]);

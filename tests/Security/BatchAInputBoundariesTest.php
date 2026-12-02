@@ -288,6 +288,22 @@ test('wildcard budgets count overlapping patterns and isolate cached plans by li
     expect($builder->limits(maxWildcardExpansions: 2)->validate($input)->passes())->toBeTrue();
 });
 
+test('concrete field rules take precedence over wildcard defaults in either schema order', function () {
+    $concrete = ['rows.0.qty' => 'required|integer'];
+    $wildcard = ['rows.*.qty' => 'required|string'];
+
+    foreach ([$concrete + $wildcard, $wildcard + $concrete] as $rules) {
+        $builder = Validator::make($rules)->strict()->limits(maxWildcardExpansions: 2);
+        foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+            expect($validator->validate(['rows' => [['qty' => 2], ['qty' => 'other']]])->passes())->toBeTrue()
+                ->and($validator->validate(['rows' => [['qty' => 'wrong'], ['qty' => 'other']]])->errors())
+                ->toHaveKeys(['rows.0.qty'])
+                ->and($validator->validate(['rows.0.qty' => 2, 'rows.1.qty' => 2])->errors())
+                ->toHaveKeys(['rows.1.qty']);
+        }
+    }
+});
+
 test('wildcard member names cannot be empty or masquerade as schema wildcards', function (string $key) {
     $builder = Validator::make(['rows.*.value' => 'required|integer']);
     foreach ([$builder, new CompiledValidator($builder)] as $validator) {

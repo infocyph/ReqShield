@@ -74,7 +74,10 @@ final class NestedValidator
 
             $remaining -= count($generated);
             foreach ($generated as $field => $definition) {
-                $expanded[$field] = $definition;
+                $concrete = $parsedRules[$field] ?? null;
+                $expanded[$field] = $concrete !== null && !$concrete['is_wildcard']
+                    ? $concrete['rule']
+                    : $definition;
             }
         }
 

@@ -6,6 +6,7 @@ namespace Infocyph\ReqShield\Concerns;
 
 use Infocyph\ReqShield\Exceptions\CastException;
 use Infocyph\ReqShield\Sanitizer;
+use Infocyph\ReqShield\Support\InputCaster;
 use Infocyph\ReqShield\Support\NestedValidator;
 use Infocyph\ReqShield\Support\RunwireExecution;
 
@@ -419,24 +420,8 @@ trait HasValidatorSchemaCasting
             return $value;
         }
 
-        if ($value instanceof $enumClass) {
-            return $value;
-        }
-
-        if (is_subclass_of($enumClass, \BackedEnum::class) && (is_int($value) || is_string($value))) {
-            $case = $enumClass::tryFrom($value);
-            if ($case instanceof \BackedEnum) {
-                return $case;
-            }
-        }
-
-        if (is_string($value) && defined($enumClass . '::' . $value)) {
-            $case = constant($enumClass . '::' . $value);
-
-            return $case instanceof \UnitEnum ? $case : $value;
-        }
-
-        throw new CastException("Value cannot be cast to enum '{$enumClass}'.");
+        return InputCaster::tryEnum($value, $enumClass)
+            ?? throw new CastException("Value cannot be cast to enum '{$enumClass}'.");
     }
 
     /**

@@ -123,6 +123,10 @@ patterns; explicit non-wildcard rules do not consume it. A changed budget
 cannot reuse a wildcard plan generated under a different limit. Review
 custom limits against real workloads rather than disabling limits.
 
+When a concrete validation path overlaps a wildcard, the concrete rules
+apply regardless of declaration order. Check schemas that previously placed
+a wildcard after a concrete path to override it.
+
 Input limits throw Infocyph\ReqShield\Exceptions\InputLimitException,
 not ValidationException. Catch it separately at your transport boundary.
 See :doc:`sanitization` and :doc:`nested-validation`.
@@ -142,8 +146,10 @@ Rule Behavior Corrections
 * gt, gte, lt and lte require numeric values on both sides. For dates use
   before/after or their inclusive variants.
 * date_format rejects NUL-containing input as a validation failure.
-* Enum validation rejects incompatible backing values and non-case enum
-  constants instead of leaking TypeError or treating constants as cases.
+* Enum rules, schema casts and typed accessors agree on case instances, case
+  names and backing values of the declared type. Invalid input fails enum
+  validation, throws CastException from a schema cast, or returns the typed
+  accessor's default.
 * Pipe-separated regex and not_regex expressions follow native PHP
   delimiter rules, including nested paired delimiters and escaped
   characters. Unicode letters and combining marks are distinct

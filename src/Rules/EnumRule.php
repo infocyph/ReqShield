@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Rules;
 
+use Infocyph\ReqShield\Support\InputCaster;
+
 final class EnumRule extends BaseRule
 {
     public function __construct(
@@ -33,37 +35,7 @@ final class EnumRule extends BaseRule
     {
         $this->consumeRuleContext($value, $field, $data);
 
-        if ($value === null || !enum_exists($this->enumClass)) {
-            return false;
-        }
-
-        if ($value instanceof $this->enumClass) {
-            return true;
-        }
-
-        if ($this->matchesBackedValue($value)) {
-            return true;
-        }
-
-        if (!is_string($value)) {
-            return false;
-        }
-
-        $case = $this->enumClass . '::' . $value;
-
-        return defined($case) && constant($case) instanceof $this->enumClass;
-    }
-
-    private function matchesBackedValue(mixed $value): bool
-    {
-        if ((!is_int($value) && !is_string($value)) || !is_subclass_of($this->enumClass, \BackedEnum::class)) {
-            return false;
-        }
-
-        try {
-            return $this->enumClass::tryFrom($value) instanceof \BackedEnum;
-        } catch (\TypeError) {
-            return false;
-        }
+        return $value !== null && is_a($this->enumClass, \UnitEnum::class, true)
+            && InputCaster::tryEnum($value, $this->enumClass) !== null;
     }
 }
