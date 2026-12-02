@@ -54,7 +54,7 @@ test('server request helper resolves psr style accessors', function () {
 });
 
 test('server request helper rejects unsupported objects', function () {
-    Validator::fromServerRequest(['email' => 'required|email'], new stdClass());
+    Validator::fromServerRequest(['email' => 'required|email'], new \stdClass());
 })->throws(UnsupportedRequestObjectException::class);
 
 test('strict unknown mode rejects non schema fields', function () {

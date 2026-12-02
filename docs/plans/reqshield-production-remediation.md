@@ -100,3 +100,7 @@ Head `7e5f55b`, [8.5 analysis](https://github.com/infocyph/ReqShield/actions/run
 ### B04b — align fixture consumer namespaces (2026-12-02)
 
 Target 52 fixture-internal diagnostics (InternalClass/InternalProperty/InternalMethod) across eight schema and validation tests from analyzer job 143141681758. Tests now reside in their existing ReqShield Tests directory namespaces, matching their first-party fixture ownership; qualify PHP built-in classes and preserve the namespaced cleanup helper guard. Assertions and production contracts unchanged. Excluded 19 Runwire internal API diagnostics deliberately: external dependency boundary must be investigated rather than concealed by namespace. FLOW-02 / COMPAT-02 / STRUCT-14: actual CI verification pending. One batch = one commit.
+
+### B04c — namespace regression correction
+
+Hosted run 46788244511 on `3073f50` reports Psalm 628 (down 105) and PHPStan 226 (up one), QA red because NewFeatureScopeTest's native stdClass was not qualified after namespacing. Qualify the native class; preserve the exception assertion. Reference integrity and Pest must be reverified. No gate changes. This is a one-defect corrective commit, not an artificially padded analyzer batch.
