@@ -116,3 +116,7 @@ The baseline reports false dead-code findings for dynamically assembled builtin 
 ### B03i — remaining source exception contracts
 
 Documented 54 baseline throw-site and native dependency propagation diagnostics across 24 methods in 12 source files, from PHP 8.5 analysis job 143143922031. Checked reported operations and enclosing declarations; DBLayer/Runwire dependency exceptions remain visible and native cancellation semantics unchanged. Existing PHPDoc types preserved. Newly visible transitive contracts require fresh CI. FLOW-02 / COMPAT-04 / TYPE-02 / DATA-01: pending verification.
+
+### B04d — typed assertions for advanced validation
+
+Hosted analysis 143147376209 on `f3594d2`: PHPStan 225 / Psalm 495; all six QA jobs passed. Explicit builtin registry reduced UnusedClass from 124 to 12. Addressed 54 PHPStan diagnostics in ValidatorAdvancedBehaviorTest (mixed failure entry, provider payload shapes, DTO runtime assertions and nested schema access). The independent path assertion checks every intermediate array/key and preserves exact expected values; DTO type assertions remain executable. No relaxed contracts or detector changes. FLOW-02 / TYPE-01 / COMPAT-04: hosted verification pending.

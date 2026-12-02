@@ -10,6 +10,20 @@ use Infocyph\ReqShield\Rules\Unique;
 use Infocyph\ReqShield\Tests\Fixtures\ReqShieldCtorDto;
 use Infocyph\ReqShield\Tests\Fixtures\ReqShieldFeatureDto;
 use Infocyph\ReqShield\Validator;
+use PHPUnit\Framework\Assert;
+
+/** @param array<int|string,mixed> $schema */
+function reqShieldSchemaValue(array $schema, string ...$path): mixed
+{
+    $value = $schema;
+    foreach ($path as $key) {
+        Assert::assertIsArray($value);
+        Assert::assertArrayHasKey($key, $value);
+        $value = $value[$key];
+    }
+
+    return $value;
+}
 
 if (!function_exists(__NAMESPACE__ . '\\reqShieldDeleteTempFile')) {
     function reqShieldDeleteTempFile(string|false $path): void
@@ -71,6 +85,7 @@ test('validation result exposes failed rule metadata', function () {
 
     expect($result->fails())->toBeTrue();
     expect($failures)->toHaveCount(1);
+    Assert::assertIsArray($failures[0]);
     expect($failures[0])->toHaveKeys(['field', 'rule', 'message', 'value']);
     expect($failures[0]['field'])->toBe('email');
     expect($result->failuresFor('email'))->toHaveCount(1);
@@ -203,6 +218,7 @@ test('unique rule forwards soft-delete options in batch payload', function () {
     $provider = new class implements DatabaseProvider {
         /** @var array<int, array<int, mixed>> */
         public array $contractCalls = [];
+        /** @var list<array{table:string,checks:list<array{id:int,field:string,column:string,value:mixed,ignore?:mixed,id_column?:string,include_trashed?:bool,soft_delete_column?:string|null}>}> */
         public array $uniquePayloads = [];
 
         #[\Override]
@@ -259,6 +275,7 @@ test('unique batching preserves id column per check in payload', function () {
     $provider = new class implements DatabaseProvider {
         /** @var array<int, array<int, mixed>> */
         public array $contractCalls = [];
+        /** @var list<array{table:string,checks:list<array{id:int,field:string,column:string,value:mixed,ignore?:mixed,id_column?:string,include_trashed?:bool,soft_delete_column?:string|null}>}> */
         public array $uniquePayloads = [];
 
         #[\Override]
@@ -634,7 +651,7 @@ test('typed output applies casts and dto mapping', function () {
 
     expect($typed['age'])->toBeInt();
     expect($typed['active'])->toBeBool();
-    expect($dto)->toBeInstanceOf(ReqShieldFeatureDto::class);
+    Assert::assertInstanceOf(ReqShieldFeatureDto::class, $dto);
     expect($dto->age)->toBe(42);
     expect($dto->active)->toBeTrue();
 });
@@ -656,7 +673,7 @@ test('casts support boolean false strings and constructor DTO mapping', function
     $dto = $result->toDTO();
 
     expect($typed['active'])->toBeFalse();
-    expect($dto)->toBeInstanceOf(ReqShieldCtorDto::class);
+    Assert::assertInstanceOf(ReqShieldCtorDto::class, $dto);
     expect($dto->age)->toBe(21);
     expect($dto->active)->toBeFalse();
 });
@@ -670,7 +687,7 @@ test('schema export and introspection include rule hints', function () {
     $jsonSchema = $validator->exportSchema('json_schema');
     $introspection = $validator->schemaIntrospection();
 
-    expect($jsonSchema['properties']['email']['format'])->toBe('email');
+    expect(reqShieldSchemaValue($jsonSchema, 'properties', 'email', 'format'))->toBe('email');
     expect($jsonSchema['required'])->toContain('email');
     expect($introspection['age']['rules'])->toContain('integer');
 });
@@ -682,7 +699,7 @@ test('schema export handles regex alternation in string rules', function () {
 
     $schema = $validator->exportSchema('json_schema');
 
-    expect($schema['properties']['mode']['pattern'])->toBe('^(foo|bar)$');
+    expect(reqShieldSchemaValue($schema, 'properties', 'mode', 'pattern'))->toBe('^(foo|bar)$');
 });
 
 test('schema export includes nested constraints and required chain', function () {
@@ -693,9 +710,9 @@ test('schema export includes nested constraints and required chain', function ()
 
     $schema = $validator->exportSchema('json_schema');
 
-    expect($schema['properties']['user']['required'])->toContain('email');
-    expect($schema['properties']['user']['required'])->toContain('profile');
-    expect($schema['properties']['user']['properties']['profile']['required'])->toContain('age');
-    expect($schema['properties']['user']['properties']['profile']['properties']['age']['minimum'])->toBe(18);
-    expect($schema['properties']['user']['properties']['profile']['properties']['age']['maximum'])->toBe(65);
+    expect(reqShieldSchemaValue($schema, 'properties', 'user', 'required'))->toContain('email');
+    expect(reqShieldSchemaValue($schema, 'properties', 'user', 'required'))->toContain('profile');
+    expect(reqShieldSchemaValue($schema, 'properties', 'user', 'properties', 'profile', 'required'))->toContain('age');
+    expect(reqShieldSchemaValue($schema, 'properties', 'user', 'properties', 'profile', 'properties', 'age', 'minimum'))->toBe(18);
+    expect(reqShieldSchemaValue($schema, 'properties', 'user', 'properties', 'profile', 'properties', 'age', 'maximum'))->toBe(65);
 });
