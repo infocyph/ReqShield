@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace Infocyph\ReqShield\Tests\Validation;
+
 use Infocyph\ReqShield\Tests\Fixtures\Database\MockDatabaseProvider;
 use Infocyph\ReqShield\Exceptions\ValidationException;
 use Infocyph\ReqShield\Rules\Callback;

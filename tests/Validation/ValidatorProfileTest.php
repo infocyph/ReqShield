@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace Infocyph\ReqShield\Tests\Validation;
+
 use Infocyph\ReqShield\Exceptions\InputLimitException;
 use Infocyph\ReqShield\Exceptions\InvalidValidatorProfileException;
 use Infocyph\ReqShield\Support\ValidatorProfile;

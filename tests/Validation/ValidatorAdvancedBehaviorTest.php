@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace Infocyph\ReqShield\Tests\Validation;
+
 use Infocyph\ReqShield\Contracts\DatabaseProvider;
 use Infocyph\ReqShield\Tests\Fixtures\Database\MockDatabaseProvider;
 use Infocyph\ReqShield\Rules\Unique;
@@ -9,7 +11,7 @@ use Infocyph\ReqShield\Tests\Fixtures\ReqShieldCtorDto;
 use Infocyph\ReqShield\Tests\Fixtures\ReqShieldFeatureDto;
 use Infocyph\ReqShield\Validator;
 
-if (!function_exists('reqShieldDeleteTempFile')) {
+if (!function_exists(__NAMESPACE__ . '\\reqShieldDeleteTempFile')) {
     function reqShieldDeleteTempFile(string|false $path): void
     {
         if (!is_string($path) || $path === '' || !file_exists($path)) {

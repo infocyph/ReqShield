@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace Infocyph\ReqShield\Tests\Schema;
+
 use Infocyph\ReqShield\Exceptions\FrozenSchemaRegistryException;
 use Infocyph\ReqShield\Exceptions\InvalidSchemaException;
 use Infocyph\ReqShield\Schema\SchemaRegistry;
@@ -109,13 +111,13 @@ test('schema registry instances and interleaved Fiber reads remain isolated', fu
         'shared' => ['value' => 'required|integer'],
     ]))->freeze();
 
-    $fiberA = new Fiber(static function () use ($first): array {
-        Fiber::suspend('a');
+    $fiberA = new \Fiber(static function () use ($first): array {
+        \Fiber::suspend('a');
 
         return $first->get('shared');
     });
-    $fiberB = new Fiber(static function () use ($second): array {
-        Fiber::suspend('b');
+    $fiberB = new \Fiber(static function () use ($second): array {
+        \Fiber::suspend('b');
 
         return $second->get('shared');
     });

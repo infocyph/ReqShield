@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace Infocyph\ReqShield\Tests\Validation;
+
 use Infocyph\ReqShield\CompiledValidator;
 use Infocyph\ReqShield\Exceptions\FrozenValidatorException;
 use Infocyph\ReqShield\Support\ValidationContext;
@@ -30,7 +32,7 @@ test('compiled validator snapshots mutable compiled rule objects', function () {
     ]);
     $compiled = new CompiledValidator($builder);
 
-    $schemaProperty = new ReflectionProperty(Validator::class, 'schema');
+    $schemaProperty = new \ReflectionProperty(Validator::class, 'schema');
     $schema = $schemaProperty->getValue($builder);
     $builderRule = $schema['value']->getAllRules()[0];
     expect($builderRule)->toBeInstanceOf(MutableAuditRule::class);
@@ -74,12 +76,12 @@ test('same compiled validator remains isolated across interleaved Fibers', funct
         Validator::make([
             'token' => 'required|string',
         ])->after(static function (ValidationContext $context): void {
-            Fiber::suspend($context->get('token'));
+            \Fiber::suspend($context->get('token'));
         }),
     );
 
-    $first = new Fiber(static fn() => $compiled->validate(['token' => 'first']));
-    $second = new Fiber(static fn() => $compiled->validate(['token' => 'second']));
+    $first = new \Fiber(static fn() => $compiled->validate(['token' => 'first']));
+    $second = new \Fiber(static fn() => $compiled->validate(['token' => 'second']));
 
     expect($first->start())->toBe('first')
         ->and($second->start())->toBe('second');
@@ -139,12 +141,12 @@ test('compiled validator keeps conditional and wildcard plan caches bounded', fu
         $wildcard->validate(['rows' => $rows]);
     }
 
-    $compiledProperty = new ReflectionProperty(CompiledValidator::class, 'validator');
+    $compiledProperty = new \ReflectionProperty(CompiledValidator::class, 'validator');
     $conditionalValidator = $compiledProperty->getValue($conditional);
     $wildcardValidator = $compiledProperty->getValue($wildcard);
 
-    $compiledCache = new ReflectionProperty(Validator::class, 'compiledSchemaCache');
-    $wildcardCache = new ReflectionProperty(Validator::class, 'wildcardSchemaCache');
+    $compiledCache = new \ReflectionProperty(Validator::class, 'compiledSchemaCache');
+    $wildcardCache = new \ReflectionProperty(Validator::class, 'wildcardSchemaCache');
 
     expect($compiledCache->getValue($conditionalValidator))->toHaveCount(64)
         ->and($wildcardCache->getValue($wildcardValidator))->toHaveCount(64);

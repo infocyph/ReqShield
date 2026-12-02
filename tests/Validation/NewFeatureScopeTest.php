@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace Infocyph\ReqShield\Tests\Validation;
+
 use Infocyph\ReqShield\Rule;
 use Infocyph\ReqShield\Validator;
 use Infocyph\ReqShield\Exceptions\UnsupportedRequestObjectException;

@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace Infocyph\ReqShield\Tests\Schema;
+
 use Infocyph\ReqShield\Exceptions\InvalidSchemaException;
 use Infocyph\ReqShield\Support\RuleDefinitionSnapshot;
 use Infocyph\ReqShield\Tests\Fixtures\Validation\NestedStateRule;
@@ -31,7 +33,7 @@ test('rule snapshots reject cycles that still reach the original mutable graph',
 test('rule snapshots preserve documented callback ownership and immutable values', function () {
     $rule = new NestedStateRule();
     $rule->config->callback = static fn(): bool => true;
-    $rule->config->date = new DateTimeImmutable('2026-01-01');
+    $rule->config->date = new \DateTimeImmutable('2026-01-01');
     $rule->config->enum = \Infocyph\ReqShield\Tests\Fixtures\ReqShieldStatus::cases()[0];
     $copy = RuleDefinitionSnapshot::rule($rule);
 
@@ -44,7 +46,7 @@ test('rule snapshots preserve documented callback ownership and immutable values
 
 test('rule snapshots reject opaque internal containers instead of sharing hidden objects', function () {
     $rule = new NestedStateRule();
-    $rule->config->storage = new SplObjectStorage();
+    $rule->config->storage = new \SplObjectStorage();
     $rule->config->storage->offsetSet((object) ['allow' => true]);
 
     expect(fn() => RuleDefinitionSnapshot::rule($rule))->toThrow(InvalidSchemaException::class);

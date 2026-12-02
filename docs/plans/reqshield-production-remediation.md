@@ -96,3 +96,7 @@ Addressed 64 MissingOverrideAttribute diagnostics from baseline job 143137362806
 ### B04a — test contract and fixture boundary fixes (2026-12-02)
 
 Head `7e5f55b`, [8.5 analysis](https://github.com/infocyph/ReqShield/actions/runs/46787567793/job/143141681758): Psalm 733, PHPStan 225; all six QA and three benchmark jobs passed; documentation and DB parity passed, release guard red. Corrected 44 remaining test MissingOverrideAttribute diagnostics across 12 files, matching actual Rule/DatabaseProvider implementations; guard five tempnam failures before fixture writes and constructor calls (10 PossiblyFalseArgument diagnostics). 54 targeted diagnostics, one commit. Existing assertions preserved, explicit fixture setup failure; no production behavior or detector changes. FLOW-02, TYPE-01, COMPAT-01/02: hosted verification pending.
+
+### B04b — align fixture consumer namespaces (2026-12-02)
+
+Target 52 fixture-internal diagnostics (InternalClass/InternalProperty/InternalMethod) across eight schema and validation tests from analyzer job 143141681758. Tests now reside in their existing ReqShield Tests directory namespaces, matching their first-party fixture ownership; qualify PHP built-in classes and preserve the namespaced cleanup helper guard. Assertions and production contracts unchanged. Excluded 19 Runwire internal API diagnostics deliberately: external dependency boundary must be investigated rather than concealed by namespace. FLOW-02 / COMPAT-02 / STRUCT-14: actual CI verification pending. One batch = one commit.
