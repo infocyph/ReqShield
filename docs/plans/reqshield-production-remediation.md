@@ -1,0 +1,66 @@
+# ReqShield production remediation and release-readiness plan
+
+Status: open / planning baseline, 2026-12-02. Base main `733b54e98d76b43b9b651dae0b859e5bf8152bb8`; published release 3.3.1. Release version is deliberately undecided. Scope: ReqShield only; upstream dependency defects and Foundation/testbed fixture work must be recorded separately, not silently worked around. No merge/tag/publish in this PR without separate authorization.
+
+## Inputs and evidence
+
+- [Production handoff REQ-001–004](https://github.com/infocyph/infbyte-app-experiment/blob/main/feedbacks/reqshield.md)
+- [PHPForge engineering principles](https://github.com/infocyph/PHPForge/blob/main/resources/engineering-principles.md)
+- [Security & Standards baseline](https://github.com/infocyph/ReqShield/actions/runs/46234127000): 9 failed, 6 passed, 1 expected release skip; all six QA matrix jobs and all three analysis jobs failed. Benchmarks, clean install, matrix preparation and security report passed. Same main SHA passed on Nov 1 (run 41283533968), so dependency/tool drift is a candidate, not an excuse.
+- Representative QA [8.5 stable](https://github.com/infocyph/ReqShield/actions/runs/46234127000/job/141256274844) and [8.4 lowest](https://github.com/infocyph/ReqShield/actions/runs/46234127000/job/141256274812): Rector StringClassNameToClassConstantRector reports ValidationFailedException.php; Pint/PHPCS passed; verify exact proposed change and source revision before editing (inspected file contains no obvious string class reference).
+- [8.5 analysis](https://github.com/infocyph/ReqShield/actions/runs/46234127000/job/141256274792): PHPStan 225, Psalm 994 diagnostics (not unique defects); Psalm categories include source MissingOverrideAttribute 322, ClassMustBeFinal 113, UnusedClass 113, MissingThrowsDocblock 103; test overrides, internal access, types and fixture errors. PHPStan exit 1, Psalm exit 2. 8.6 Psalm also reports 994. Avoid blindly making public extension types final or deleting public rule classes. Identify detector false positives, preserve contracts, prefer source corrections; no suppression/baseline/scan exclusions to pass.
+- [Dependabot PR #22](https://github.com/infocyph/ReqShield/pull/22) broadens Runwire ^3.0 to ^3.0 || ^4.0. Existing require-dev DBLayer ^6.1.3 and Runwire ^3.0, PHP >=8.4. Verify actual published dependency APIs and floors, not simply constraints. Coordinate overlap without merging #22.
+- Tree inventory: 307 tracked files: 193 source, 41 tests, 11 benchmarks, 5 probes, 24 docs, 23 .github and 10 root files. Initial targeted inspection of orchestration, casting, sanitizing, wildcard, parser, sizing, result, DB/Runwire boundaries and workflow configurations; full file-by-file source/test audit still pending B01–B08. No hosted execution or production defect reproduction yet.
+
+## Production findings ledger
+
+All are candidates until reproduction and documented contract comparison; exact installed ReqShield version and fixture revision still require package inventory. Original [consumer run](https://github.com/infocyph/infbyte-app-experiment/actions/runs/45661843498) reports:
+
+| ID | Observed failure | Source hypothesis and required evidence |
+| --- | --- | --- |
+| REQ-001 P1 | Jobs 139376650621 wildcard cast failed; 139376720146 wildcard normalization/cast or unknown isolation failed; 139376719809 direct/wildcard cast order or stripping mismatch | Validator::prepareValidationDataAndSchema, HasValidatorExecution::validateInternal, HasValidatorInternals::prepareNestedData, HasValidatorSchemaCasting::applyCasts and ValidationResult::typed. Casts operate on flat validated keys, direct then wildcard; determine documented flat output versus consumer nested expectation, ancestor/leaf consistency and whether parent projection can retain uncast/unknown data. Test independent expected arrays, concrete paths and typed values on direct and compiled execution. Do not change public result shape casually. |
+| REQ-002 P2 | Jobs 139376717610 sanitizer composition failed; 139376719844 positive sizes rejected; 139376721267 InputLimitException max wildcard expansions 4 in WildcardPath.php:85 | SanitizerMapApplier applies direct then flattened wildcard and unflattens; inspect shape/empty array preservation, literal dotted keys and ancestor transformations. BaseRule::getSize checks array size metadata and numeric before string length; distinguish numeric strings, real upload structures vs ordinary arrays, UTF-8 characters vs bytes. NestedValidator::expandWildcards shares expanded map with direct rules; WildcardPath::appendExpanded counts the entire map before assignment; verify documented limit semantics and overlapping paths before changing accounting. Registry/profile isolation and bound exhaustion need direct/compiled tests. |
+| REQ-003 P2 | Job 139376722328 positive patterns rejected; 139376886688 and 139376887427 valid expression rejected direct/compiled | Bengali letters-only expression fixture excludes combining marks; keep as fixture correction, not automatic library defect. RuleExpressionParser::splitRules/detectRegexDelimiter/updateRegexState, AbstractRegexPatternRule, Alpha/AlphaDash/AlphaNum: test paired delimiters, nested delimiters, alternation, escaped characters/classes, Unicode marks/properties and invalid PCRE patterns; maintain fail-closed, bounded work. |
+| REQ-004 P1 | Security regression coverage requirement, not confirmed failure | HasValidatorExecution, ValidationPlan, SchemaCompiler, NestedValidator, FieldAlias, BatchExecutor, DBLayerDatabaseProvider, RunwireExecution; hostile nested inputs and limits, cancellation, tenant isolation, projection, unknown policy, schema composition, locale, JSON Schema/OpenAPI, native DB truth, Foundation contract; validation before DB/side effects, no hidden I/O or leaked request state. |
+
+## Implementation and tracker
+
+One logical batch = one commit; target 50–100 related analyzer diagnostics (not arbitrary edits) per analyzer batch, split if needed; never combine incompatible semantic changes. Each commit updates this tracker with evidence, exact SHA/run/job, affected public contracts, diagnostic delta and remaining work. Hosted GitHub Actions only. No auto merge, vendor patches, weakened assertions, skip/baseline workarounds, pinned dependency revisions or broad speculative rewrites. Keep composer.lock ignored.
+
+| Batch | Scope and required deliverables | Status |
+| --- | --- | --- |
+| B00 | Baseline inventory, feedback and representative CI logs, preliminary source mapping, open PR | Initial audit recorded; PR pending at commit time |
+| B01 | Reproduce consumer REQ-001–003 on exact installed package; compare fixture/contract and identify confirmed defects; inspect all remaining source/tests/docs/probes; track file coverage | Pending |
+| B02 | QA/tooling: exact Rector correction, PHPForge standard gates, PHP 8.4/8.5/8.6 matrix coverage, missing concurrency cancellation, action versions and release guard; verify dev dependency floors and latest compatible published DBLayer/Runwire, runtime optionality | Pending |
+| B03 | Static analysis source queue, real type/boundary/throws/override corrections in logical batches; distinguish extension/public contracts from internal final/unused candidates; audit ext requirements; PHPStan/Psalm counts per PHP | Pending |
+| B04 | Static analysis test/fixture/benchmark/probe queue, legitimate namespaces/overrides and checked resource creation, no reduced scan scope | Pending |
+| B05 | REQ-001 wildcard/cast/projection contract: direct/compiled parity, overlapping parent/leaf, unknown stripping, sparse/associative keys, invalid cast errors, exact output shape and ordering | Pending |
+| B06 | REQ-002/003 sanitizers, size, registry, Unicode/parser: verify ordering and zero/false/null, arrays/uploads, native PHP regex semantics and limits, rule metadata, direct/compiled parity | Pending |
+| B07 | REQ-004 security and DB/Runwire integration: hostile input, bounded expansion/flattening, isolation, native candidate comparisons in SQLite/MySQL/PostgreSQL, cancellation, lifecycle and optional integration | Pending |
+| B08 | Full PHPForge 13-family structural and hot-path review: remove only genuinely redundant internal types/files/call hops with caller evidence; preserve public contracts; measure allocation, regex/flatten/plan caches, repeated rule passes and DB batching | Pending |
+| B09 | Docs, README, upgrade/compatibility notes, examples, API/JSON Schema/OpenAPI exports and distribution; consumer feedback evidence/fixture handoff | Pending |
+| B10 | Hosted full QA/analyzer/benchmarks/docs/DB parity/persistent soak/host RPM/release acceptance; published-package consumer qualification (PHP 8.5 and supported upstream versions); choose version from proven compatibility impact; final tracker audit | Pending |
+
+## Engineering rule applicability and verification
+
+Each row starts pending; update per batch with affected symbols, exact ruling, evidence, and status verified/failed/blocked/pending. These are not blanket claims of compliance.
+
+| Rule IDs / ruling | Affected boundary | Required evidence |
+| --- | --- | --- |
+| EXEC-01–03; CORE-01/02: scope, correctness and public contracts first | All batches, validation semantics and extension points | Contract/affected callers, explicit decisions, final diff and verification revision |
+| FLOW-02/04/10: source-level detector fixes, PHPForge gates, verification | CI, src/test/probe/bench | Full unweakened matrix, analyzer artifact diagnostics, failure exits |
+| PERF-01–07: representative sustained successful throughput, regression budget | Mutable/compiled, nested, DB, host RPM and soak | Existing comparable host/probe workloads; define budgets per current PHPForge policy before measurement, report variance/correctness/peak memory; no claim from microbench only |
+| COMPAT-01–05: PHP 8.4+ and documented contracts | Public rules, constructors, schemas, optional PSR and integration | Floor/latest install, direct/compiled parity, migration impact, docs tests |
+| TYPE-01/02: explicit trust boundaries and failures | Casts, parser, uploads, provider outputs | Negative tests, exact errors, real types, false/null handling |
+| STRUCT-01–17: cohesion, call hops and extension boundaries | 193 src files incl. many small rule subclasses, traits and services | Inventory, public caller/BC evidence, benchmark justified changes; size review triggers not automatic defects |
+| REQUEST-01–05: request path and serialization | Input normalization, projection, schema export | Explicit bounded transformations, no repeated unnecessary work, hostile input regression |
+| MEM-01–09: allocation and bounded iteration | Flatten/expand/cast and process caches | Worst-case limits, memory/worker trend, measured alternatives |
+| SEC-01–10: safety and security primitives where applicable | Regex, key delimiters, uploads, hash utility, URL/DNS and validation | Trust boundary tests, fail-closed behavior; OTP/password-generation/crypto benchmarking not applicable unless that path changes (ReqShield does not own issuance); verify actual hash use |
+| DATA-01–07: DB and cache correctness | DBLayer bridge, batch executor, process/schema caches | Native engines, typed truth, tenant/context isolation, bounded cache and retry ownership |
+| OBS-01–04: extension and diagnostics | callbacks, failures, error metadata | No sensitive input logging, exact error metadata and cancellation |
+| CONFIG-01–06: dependency/config/autoload | composer, metadata, workflow matrices | Composer floor/stable, optional deps and package contents |
+| OPS-01–12: lifecycle, releases, production parity | Runwire execution, hosted workers and PHP-FPM | soak, cancellation, hosted release guard, consistent artifacts; administrative migrations not owned by this library unless introduced |
+
+## Acceptance
+
+All REQ findings classified with exact source/version and regression or fixture handoff; full unweakened required CI green on final SHA; no remaining unexplained analyzer errors, no unreviewed blocking rule, compatible release target selected only after evidence. Testbed's frozen 2,177 routine tuples and two native gRPC modes remain unchanged except separately justified regression additions. Upstream consumer qualification against published package is a post-publication dependency, not a claim this PR is already released. Do not mark B10 complete based on earlier SHA or on scheduled-only CI. No automatic merge.
