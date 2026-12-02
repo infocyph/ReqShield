@@ -241,3 +241,57 @@ test('wildcard sanitizer expansion is bounded before a subsequent pipeline', fun
     }
     expect($calls)->toBe(0);
 });
+
+test('dotted input paths obey logical depth limits before sanitizer callbacks', function () {
+    $calls = 0;
+    $builder = Validator::make(['a.b.c' => 'required|integer'])
+        ->limits(maxDepth: 3)
+        ->setSanitizers(['a.b.c' => [static function (mixed $value) use (&$calls): mixed {
+            ++$calls;
+
+            return $value;
+        }]]);
+
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        expect($validator->validate(['a.b.c' => 1])->passes())->toBeTrue()
+            ->and(fn() => $validator->validate(['a.b.c.d' => 1]))->toThrow(InputLimitException::class)
+            ->and(fn() => $validator->validate(['a.b' => ['c.d' => 1]]))->toThrow(InputLimitException::class);
+    }
+    expect($calls)->toBe(2);
+});
+
+test('wildcard budget counts generated targets independent of direct field order', function () {
+    $input = ['tenant' => 'a', 'rows' => [1, 2]];
+    foreach ([
+        ['tenant' => 'required|string', 'rows.*' => 'required|integer'],
+        ['rows.*' => 'required|integer', 'tenant' => 'required|string'],
+    ] as $rules) {
+        $builder = Validator::make($rules)->limits(maxWildcardExpansions: 2);
+        foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+            expect($validator->validate($input)->passes())->toBeTrue()
+                ->and(fn() => $validator->validate(['tenant' => 'a', 'rows' => [1, 2, 3]]))
+                ->toThrow(InputLimitException::class);
+        }
+    }
+});
+
+test('wildcard budgets count overlapping patterns and isolate cached plans by limit', function () {
+    $rules = ['rows.*.value' => 'integer', 'rows.0.*' => 'integer'];
+    $input = ['rows' => [['value' => 1]]];
+    $builder = Validator::make($rules)->limits(maxWildcardExpansions: 2);
+
+    expect($builder->validate($input)->passes())->toBeTrue();
+    $strict = $builder->limits(maxWildcardExpansions: 1);
+    foreach ([$strict, new CompiledValidator($strict), Validator::make($rules)->limits(maxWildcardExpansions: 1)] as $validator) {
+        expect(fn() => $validator->validate($input))->toThrow(InputLimitException::class);
+    }
+    expect($builder->limits(maxWildcardExpansions: 2)->validate($input)->passes())->toBeTrue();
+});
+
+test('wildcard member names cannot be empty or masquerade as schema wildcards', function (string $key) {
+    $builder = Validator::make(['rows.*.value' => 'required|integer']);
+    foreach ([$builder, new CompiledValidator($builder)] as $validator) {
+        expect(fn() => $validator->validate(['rows' => [$key => ['value' => 1]]]))
+            ->toThrow(InvalidArgumentException::class);
+    }
+})->with(['', '*', 'a*b']);

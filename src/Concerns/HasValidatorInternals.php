@@ -833,6 +833,7 @@ trait HasValidatorInternals
                 [
                     $rulesCacheKey,
                     $this->nestedFlattenMode,
+                    $this->maxWildcardExpansions,
                     HashAlgorithm::shapeCacheKey($data),
                 ],
             );

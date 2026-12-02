@@ -113,7 +113,7 @@ trait HasValidatorRequestFeatures
         }
 
         if ($hasDottedKey) {
-            NestedValidator::assertNoConflictingPaths($data);
+            NestedValidator::assertNoConflictingPaths($data, $this->maxDepth);
         }
     }
 

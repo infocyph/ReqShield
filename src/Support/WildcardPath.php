@@ -217,8 +217,8 @@ final class WildcardPath
         }
 
         foreach ($data as $key => $value) {
-            if (is_string($key) && strpbrk($key, '.,|') !== false) {
-                throw new \InvalidArgumentException('Wildcard input keys cannot contain dots, commas or pipes.');
+            if (is_string($key) && ($key === '' || strpbrk($key, '.,|*') !== false)) {
+                throw new \InvalidArgumentException('Wildcard input keys must be non-empty and cannot contain dots, commas, pipes or asterisks.');
             }
 
             static::expandWildcardSegments(

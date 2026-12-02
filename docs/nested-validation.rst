@@ -18,8 +18,8 @@ Errors use concrete indexed paths such as
 messages, sanitizers, casts, and database rules share the same expansion engine.
 
 Associative member keys are supported, for example ``items.alice.value``.
-Wildcard member keys containing ``.``, ``,`` or ``|`` throw
-``InvalidArgumentException`` before rule execution. These delimiters cannot
+Empty wildcard member keys and keys containing ``.``, ``,``, ``|`` or
+``*`` throw ``InvalidArgumentException`` before rule execution. These delimiters cannot
 be represented safely in a captured dependency expression such as
 ``required_if:items.*.enabled,1``. Use delimiter-free identifiers or numeric
 array indexes. The restriction applies to mutable and compiled validators.
@@ -49,6 +49,10 @@ known workload:
         maxFlattenedPaths: 10_000,
     );
 
-Crossing a limit throws ``InputLimitException``. Compiled and wildcard-plan
+Crossing a limit throws ``InputLimitException``. Dotted input paths count
+against logical depth just like nested arrays. The wildcard budget counts each
+concrete generated target per wildcard pattern, including overlapping patterns,
+but excludes explicit non-wildcard rules. Changing a validator's limit cannot
+reuse a plan generated under a different budget. Compiled and wildcard-plan
 caches are bounded and scoped so closure or mutable-object schemas are not put
 in the process-wide pure-schema cache.

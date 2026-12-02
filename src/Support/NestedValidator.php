@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Infocyph\ReqShield\Support;
 
+use Infocyph\ReqShield\Exceptions\InputLimitException;
+
 final class NestedValidator
 {
     /**
      * @param array<int|string,mixed> $data
      * @throws \InvalidArgumentException
+     * @throws InputLimitException
      */
-    public static function assertNoConflictingPaths(array $data): void
+    public static function assertNoConflictingPaths(array $data, ?int $maxDepth = null): void
     {
         $stack = [[$data, '']];
         $seen = [];
@@ -20,6 +23,9 @@ final class NestedValidator
 
             foreach ($current as $key => $value) {
                 $path = $prefix === '' ? (string) $key : $prefix . '.' . $key;
+                if ($maxDepth !== null && substr_count($path, '.') >= $maxDepth) {
+                    throw new InputLimitException("Maximum input depth of {$maxDepth} exceeded.");
+                }
                 static::rememberInputPath($seen, $path, $value);
                 if (is_array($value)) {
                     $stack[] = [$value, $path];
@@ -42,6 +48,7 @@ final class NestedValidator
         int $maxExpansions = 10_000,
     ): array {
         $expanded = [];
+        $remaining = $maxExpansions;
 
         foreach ($parsedRules as $key => $ruleData) {
             if (!$ruleData['is_wildcard']) {
@@ -50,15 +57,25 @@ final class NestedValidator
                 continue;
             }
 
-            WildcardPath::expandWildcardSegments(
-                $expanded,
-                $data,
-                $ruleData['segments'],
-                [],
-                $ruleData['segments'],
-                $ruleData['rule'],
-                $maxExpansions,
-            );
+            $generated = [];
+            try {
+                WildcardPath::expandWildcardSegments(
+                    $generated,
+                    $data,
+                    $ruleData['segments'],
+                    [],
+                    $ruleData['segments'],
+                    $ruleData['rule'],
+                    $remaining,
+                );
+            } catch (InputLimitException $error) {
+                throw new InputLimitException("Maximum wildcard expansion limit of {$maxExpansions} exceeded.", previous: $error);
+            }
+
+            $remaining -= count($generated);
+            foreach ($generated as $field => $definition) {
+                $expanded[$field] = $definition;
+            }
         }
 
         return $expanded;
