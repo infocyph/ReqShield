@@ -10,6 +10,9 @@ namespace Infocyph\ReqShield\Rules;
  */
 class Decimal extends BaseRule
 {
+    /**
+     * @throws \InvalidArgumentException
+     */
     public function __construct(protected ?int $min = null, protected ?int $max = null)
     {
         if ($this->min !== null && $this->min < 0) {

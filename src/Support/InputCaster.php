@@ -8,6 +8,9 @@ use Infocyph\ReqShield\Exceptions\CastException;
 
 final class InputCaster
 {
+    /**
+     * @throws \Infocyph\ReqShield\Exceptions\CastException
+     */
     public static function toBoolean(mixed $value): bool
     {
         if (is_bool($value)) {

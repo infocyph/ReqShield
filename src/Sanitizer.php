@@ -600,6 +600,7 @@ class Sanitizer
     /**
      * @param array<int, mixed> $sanitizers
      * @return list<callable(mixed):mixed>
+     * @throws \InvalidArgumentException
      */
     protected static function resolvePipelineCallables(array $sanitizers): array
     {

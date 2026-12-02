@@ -306,7 +306,10 @@ final class NestedValidator
         return array_keys($array) !== range(0, count($array) - 1);
     }
 
-    /** @param array<string,mixed> $seen */
+    /**
+     * @param array<string,mixed> $seen
+     * @throws \InvalidArgumentException
+     */
     protected static function rememberInputPath(array &$seen, string $path, mixed $value): void
     {
         if (array_key_exists($path, $seen) && $seen[$path] !== $value) {

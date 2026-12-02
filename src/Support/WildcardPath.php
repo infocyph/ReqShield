@@ -73,6 +73,7 @@ final class WildcardPath
      * @param array<string,mixed> $expanded
      * @param list<string> $path
      * @param list<string> $schemaSegments
+     * @throws \Infocyph\ReqShield\Exceptions\InputLimitException
      */
     protected static function appendExpanded(
         array &$expanded,
@@ -196,6 +197,7 @@ final class WildcardPath
      * @param list<string> $remaining
      * @param list<string> $path
      * @param list<string> $schemaSegments
+     * @throws \InvalidArgumentException
      */
     protected static function expandWildcardBranch(
         array &$expanded,

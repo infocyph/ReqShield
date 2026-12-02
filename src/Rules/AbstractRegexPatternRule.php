@@ -6,6 +6,9 @@ namespace Infocyph\ReqShield\Rules;
 
 abstract class AbstractRegexPatternRule extends BaseRule
 {
+    /**
+     * @throws \InvalidArgumentException
+     */
     public function __construct(protected string $pattern)
     {
         set_error_handler(static fn(): bool => true);

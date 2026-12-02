@@ -37,6 +37,11 @@ final readonly class RunwireExecution
         return $value;
     }
 
+    /**
+     * @throws \Infocyph\Runwire\Exception\CancelledException
+     * @throws \LogicException
+     * @throws \Throwable
+     */
     public function checkpoint(bool $yield = false): void
     {
         $pid = getmypid();

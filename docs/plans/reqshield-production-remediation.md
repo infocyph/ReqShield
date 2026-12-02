@@ -112,3 +112,7 @@ Documented 75 direct throw-site diagnostics across 56 methods in 10 source files
 ### B03h — explicit built-in rule references
 
 The baseline reports false dead-code findings for dynamically assembled builtin rule class names. Replace namespace concatenation with an explicit constant class map keyed by enum values; all 108 entries checked against tracked source, same public token and class name, no new class loads at lookup. Existing resolver test now verifies exact original class names in addition to existence and Rule conformance. Expected removal of many UnusedClass diagnostics, actual count pending; finality is separate and no public class made final. CORE-01 / FLOW-02 / CONFIG-01 / PERF-06: verify full QA, analysis and performance.
+
+### B03i — remaining source exception contracts
+
+Documented 54 baseline throw-site and native dependency propagation diagnostics across 24 methods in 12 source files, from PHP 8.5 analysis job 143143922031. Checked reported operations and enclosing declarations; DBLayer/Runwire dependency exceptions remain visible and native cancellation semantics unchanged. Existing PHPDoc types preserved. Newly visible transitive contracts require fresh CI. FLOW-02 / COMPAT-04 / TYPE-02 / DATA-01: pending verification.

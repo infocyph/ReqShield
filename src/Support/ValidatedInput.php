@@ -11,7 +11,10 @@ final readonly class ValidatedInput
         private array $data,
     ) {}
 
-    /** @param array<int,mixed> $arguments */
+    /**
+     * @param array<int,mixed> $arguments
+     * @throws \BadMethodCallException
+     */
     public function __call(string $name, array $arguments): mixed
     {
         if ($name !== 'array') {

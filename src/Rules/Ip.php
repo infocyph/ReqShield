@@ -91,6 +91,9 @@ class Ip extends BaseRule
         return filter_var($value, FILTER_VALIDATE_IP, $this->flags) !== false;
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     protected function assertCompatibleOptions(): void
     {
         if ($this->ipv4Only && $this->ipv6Only) {

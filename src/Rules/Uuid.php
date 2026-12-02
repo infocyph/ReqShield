@@ -117,6 +117,9 @@ class Uuid extends BaseRule
         }
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     protected function parseMultipleVersions(string $version): void
     {
         $length = strlen($version);
@@ -143,6 +146,9 @@ class Uuid extends BaseRule
         throw new \InvalidArgumentException('UUID version must be between 1 and 5.');
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     protected function parseRangeVersion(string $version): void
     {
         $parts = explode('-', $version, 2);
@@ -155,6 +161,9 @@ class Uuid extends BaseRule
         $this->allowedVersions = range(min($start, $end), max($start, $end));
     }
 
+    /**
+     * @throws \InvalidArgumentException
+     */
     protected function parseVersionSpec(string|int|null $version): void
     {
         if ($version === null || $version === '') {
