@@ -72,3 +72,7 @@ Baseline PR head `b7e56f3`: DB parity, persistent soak and PHP-FPM RPM passed; S
 ### B03a — source overrides (2026-12-02)
 
 Added 30 explicit `#[\\Override]` attributes across 10 direct BaseRule subclasses; confirmed all three method declarations and Rule interface contracts. Baseline Psalm job 143129916449. No public finality or behavior changes. FLOW-02, COMPAT-01/02, TYPE-01: hosted verification pending. Batch smaller than target to respect connector call limits.
+
+### B03b — source overrides (2026-12-02)
+
+Added 24 explicit `#[\\Override]` attributes across 8 additional direct BaseRule subclasses, verified against Rule interface. No public finality or behavior changes. FLOW-02, COMPAT-01/02, TYPE-01: hosted verification pending.

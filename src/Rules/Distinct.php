@@ -12,6 +12,7 @@ class Distinct extends BaseRule
 {
     public function __construct(private ?string $wildcardPattern = null) {}
 
+    #[\Override]
     public function cost(): int
     {
         return 10;
@@ -25,11 +26,13 @@ class Distinct extends BaseRule
         return $copy;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} field has duplicate values.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

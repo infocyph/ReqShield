@@ -12,16 +12,19 @@ class DateFormat extends BaseRule
 {
     public function __construct(protected string $format) {}
 
+    #[\Override]
     public function cost(): int
     {
         return 25;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} does not match the format $this->format.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

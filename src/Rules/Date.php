@@ -10,16 +10,19 @@ namespace Infocyph\ReqShield\Rules;
  */
 class Date extends BaseRule
 {
+    #[\Override]
     public function cost(): int
     {
         return 20;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} is not a valid date.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);

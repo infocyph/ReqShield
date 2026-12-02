@@ -9,16 +9,19 @@ namespace Infocyph\ReqShield\Rules;
  */
 class File extends BaseRule
 {
+    #[\Override]
     public function cost(): int
     {
         return 55;
     }
 
+    #[\Override]
     public function message(string $field): string
     {
         return "The {$field} must be a valid uploaded file.";
     }
 
+    #[\Override]
     public function passes(mixed $value, string $field, array $data): bool
     {
         $this->consumeRuleContext($value, $field, $data);
