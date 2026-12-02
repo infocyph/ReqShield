@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Infocyph\ReqShield\Enums;
 
 use Infocyph\ReqShield\Contracts\Rule;
+use Infocyph\ReqShield\Rules;
 
 enum BuiltinRule: string
 {
@@ -224,6 +225,118 @@ enum BuiltinRule: string
 
     case Uuid = 'uuid';
 
+    /** @var array<string, class-string<Rule>> */
+    private const array RULE_CLASSES = [
+        self::Accepted->value => Rules\Accepted::class,
+        self::AcceptedIf->value => Rules\AcceptedIf::class,
+        self::ActiveUrl->value => Rules\ActiveUrl::class,
+        self::After->value => Rules\After::class,
+        self::AfterOrEqual->value => Rules\AfterOrEqual::class,
+        self::Alpha->value => Rules\Alpha::class,
+        self::AlphaDash->value => Rules\AlphaDash::class,
+        self::AlphaNum->value => Rules\AlphaNum::class,
+        self::ArrayRule->value => Rules\ArrayRule::class,
+        self::Ascii->value => Rules\Ascii::class,
+        self::Bail->value => Rules\Bail::class,
+        self::Before->value => Rules\Before::class,
+        self::BeforeOrEqual->value => Rules\BeforeOrEqual::class,
+        self::Between->value => Rules\Between::class,
+        self::Boolean->value => Rules\Boolean::class,
+        self::Callback->value => Rules\Callback::class,
+        self::Confirmed->value => Rules\Confirmed::class,
+        self::Contains->value => Rules\Contains::class,
+        self::CurrentPassword->value => Rules\CurrentPassword::class,
+        self::Date->value => Rules\Date::class,
+        self::DateEquals->value => Rules\DateEquals::class,
+        self::DateFormat->value => Rules\DateFormat::class,
+        self::Decimal->value => Rules\Decimal::class,
+        self::Declined->value => Rules\Declined::class,
+        self::DeclinedIf->value => Rules\DeclinedIf::class,
+        self::Different->value => Rules\Different::class,
+        self::Digits->value => Rules\Digits::class,
+        self::DigitsBetween->value => Rules\DigitsBetween::class,
+        self::Dimensions->value => Rules\Dimensions::class,
+        self::Distinct->value => Rules\Distinct::class,
+        self::DoesntContain->value => Rules\DoesntContain::class,
+        self::DoesntEndWith->value => Rules\DoesntEndWith::class,
+        self::DoesntStartWith->value => Rules\DoesntStartWith::class,
+        self::Email->value => Rules\Email::class,
+        self::EndsWith->value => Rules\EndsWith::class,
+        self::EnumRule->value => Rules\EnumRule::class,
+        self::Exclude->value => Rules\Exclude::class,
+        self::ExcludeIf->value => Rules\ExcludeIf::class,
+        self::ExcludeUnless->value => Rules\ExcludeUnless::class,
+        self::ExcludeWith->value => Rules\ExcludeWith::class,
+        self::ExcludeWithout->value => Rules\ExcludeWithout::class,
+        self::Exists->value => Rules\Exists::class,
+        self::Extensions->value => Rules\Extensions::class,
+        self::File->value => Rules\File::class,
+        self::Filled->value => Rules\Filled::class,
+        self::GreaterThan->value => Rules\GreaterThan::class,
+        self::GreaterThanOrEqual->value => Rules\GreaterThanOrEqual::class,
+        self::HexColor->value => Rules\HexColor::class,
+        self::Image->value => Rules\Image::class,
+        self::In->value => Rules\In::class,
+        self::InArray->value => Rules\InArray::class,
+        self::IntegerRule->value => Rules\IntegerRule::class,
+        self::Ip->value => Rules\Ip::class,
+        self::IsList->value => Rules\IsList::class,
+        self::Json->value => Rules\Json::class,
+        self::LessThan->value => Rules\LessThan::class,
+        self::LessThanOrEqual->value => Rules\LessThanOrEqual::class,
+        self::Lowercase->value => Rules\Lowercase::class,
+        self::Mac->value => Rules\Mac::class,
+        self::Max->value => Rules\Max::class,
+        self::MaxDigits->value => Rules\MaxDigits::class,
+        self::Mimes->value => Rules\Mimes::class,
+        self::MimeTypes->value => Rules\MimeTypes::class,
+        self::Min->value => Rules\Min::class,
+        self::MinDigits->value => Rules\MinDigits::class,
+        self::Missing->value => Rules\Missing::class,
+        self::MissingIf->value => Rules\MissingIf::class,
+        self::MissingUnless->value => Rules\MissingUnless::class,
+        self::MultipleOf->value => Rules\MultipleOf::class,
+        self::NotIn->value => Rules\NotIn::class,
+        self::NotRegex->value => Rules\NotRegex::class,
+        self::Nullable->value => Rules\Nullable::class,
+        self::Numeric->value => Rules\Numeric::class,
+        self::Path->value => Rules\Path::class,
+        self::Present->value => Rules\Present::class,
+        self::PresentIf->value => Rules\PresentIf::class,
+        self::PresentUnless->value => Rules\PresentUnless::class,
+        self::PresentWith->value => Rules\PresentWith::class,
+        self::PresentWithAll->value => Rules\PresentWithAll::class,
+        self::Prohibited->value => Rules\Prohibited::class,
+        self::ProhibitedIf->value => Rules\ProhibitedIf::class,
+        self::ProhibitedUnless->value => Rules\ProhibitedUnless::class,
+        self::Prohibits->value => Rules\Prohibits::class,
+        self::Regex->value => Rules\Regex::class,
+        self::Required->value => Rules\Required::class,
+        self::RequiredArrayKeys->value => Rules\RequiredArrayKeys::class,
+        self::RequiredIf->value => Rules\RequiredIf::class,
+        self::RequiredIfAccepted->value => Rules\RequiredIfAccepted::class,
+        self::RequiredIfDeclined->value => Rules\RequiredIfDeclined::class,
+        self::RequiredUnless->value => Rules\RequiredUnless::class,
+        self::RequiredWith->value => Rules\RequiredWith::class,
+        self::RequiredWithAll->value => Rules\RequiredWithAll::class,
+        self::RequiredWithout->value => Rules\RequiredWithout::class,
+        self::RequiredWithoutAll->value => Rules\RequiredWithoutAll::class,
+        self::SafeFilename->value => Rules\SafeFilename::class,
+        self::Same->value => Rules\Same::class,
+        self::SecureFile->value => Rules\SecureFile::class,
+        self::Size->value => Rules\Size::class,
+        self::StartsWith->value => Rules\StartsWith::class,
+        self::StringRule->value => Rules\StringRule::class,
+        self::Timezone->value => Rules\Timezone::class,
+        self::Ulid->value => Rules\Ulid::class,
+        self::Unique->value => Rules\Unique::class,
+        self::UploadId->value => Rules\UploadId::class,
+        self::UploadMeta->value => Rules\UploadMeta::class,
+        self::Uppercase->value => Rules\Uppercase::class,
+        self::Url->value => Rules\Url::class,
+        self::Uuid->value => Rules\Uuid::class,
+    ];
+
     public static function isExistsRule(string $ruleName): bool
     {
         return $ruleName === self::Exists->value;
@@ -387,7 +500,7 @@ enum BuiltinRule: string
      */
     public function ruleClass(): string
     {
-        return 'Infocyph\\ReqShield\\Rules\\' . $this->name;
+        return self::RULE_CLASSES[$this->value];
     }
 
     /**

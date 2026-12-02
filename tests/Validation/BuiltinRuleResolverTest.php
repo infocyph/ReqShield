@@ -11,7 +11,8 @@ it('all builtin rules resolve to valid rule classes', function (): void {
     foreach (BuiltinRule::cases() as $rule) {
         $class = $rule->ruleClass();
 
-        expect(class_exists($class))->toBeTrue($rule->value);
+        expect($class)->toBe('Infocyph\\ReqShield\\Rules\\' . $rule->name)
+            ->and(class_exists($class))->toBeTrue($rule->value);
         expect(is_subclass_of($class, Rule::class))->toBeTrue($rule->value);
     }
 });

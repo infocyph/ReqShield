@@ -108,3 +108,7 @@ Hosted run 46788244511 on `3073f50` reports Psalm 628 (down 105) and PHPStan 226
 ### B03g — explicit source exception contracts
 
 Documented 75 direct throw-site diagnostics across 56 methods in 10 source files, from PHP 8.5 analysis job 143143922031. Each diagnostic line checked for an actual throw and enclosing method; existing parameter/return PHPDoc preserved. No exception behavior altered. Newly visible transitive contracts require later verification; FLOW-02, COMPAT-04, TYPE-02 pending CI.
+
+### B03h — explicit built-in rule references
+
+The baseline reports false dead-code findings for dynamically assembled builtin rule class names. Replace namespace concatenation with an explicit constant class map keyed by enum values; all 108 entries checked against tracked source, same public token and class name, no new class loads at lookup. Existing resolver test now verifies exact original class names in addition to existence and Rule conformance. Expected removal of many UnusedClass diagnostics, actual count pending; finality is separate and no public class made final. CORE-01 / FLOW-02 / CONFIG-01 / PERF-06: verify full QA, analysis and performance.
